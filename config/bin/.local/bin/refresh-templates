@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Merge the tracked templates/ into the live files their apps rewrite
+# themselves (so they cannot be stowed): only the template's keys are set, and
+# the template wins. Arrays are replaced, not appended.
+# Usage: refresh-templates
+set -euo pipefail
+
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
+TEMPLATES_DIR="$DOTFILES_DIR/templates"
+
+main() {
+  if [[ ! -d $TEMPLATES_DIR ]]; then
+    echo "refresh-templates: $TEMPLATES_DIR not found" >&2
+    exit 1
+  fi
+
+  # Claude Code rewrites settings.json (model, effort, theme). The claude-work
+  # account links its settings.json to this one.
+  merge_json_template "$TEMPLATES_DIR/claude/settings.json" "$HOME/.claude/settings.json"
+}
+
+merge_json_template() {
+  local template=$1
+  local target=$2
+  local merged
+
+  if [[ ! -f $target ]]; then
+    mkdir -p "$(dirname "$target")"
+    echo '{}' >"$target"
+  fi
+
+  if ! merged=$(jq --slurp '.[0] * .[1]' "$target" "$template"); then
+    echo "refresh-templates: cannot merge $template into $target" >&2
+    exit 1
+  fi
+
+  printf '%s\n' "$merged" >"$target"
+  printf 'Refreshed %s from %s\n' "$target" "$template"
+}
+
+main

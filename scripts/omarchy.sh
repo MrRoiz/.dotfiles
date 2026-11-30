@@ -496,20 +496,11 @@ stow_personal_dotfiles() {
   print_ok "Stowed: ${STOW_PACKAGES[*]}"
 }
 
-# Merge the tracked templates/claude/settings.json into Claude Code's
-# settings.json, which stays untracked because Claude rewrites it (model,
-# effort, theme): only the template's keys are set, and the template wins.
-# The claude-work account links its settings.json to this one.
+# Merge templates/claude/settings.json into Claude Code's untracked
+# settings.json; refresh-templates (bin package) owns the merge.
 setup_claude_settings() {
   print_substep "Merging the Claude Code settings template"
-  local template="$DOTFILES_DIR/templates/claude/settings.json"
-  local settings="$HOME/.claude/settings.json"
-  local merged
-  if [[ ! -f $settings ]]; then
-    echo '{}' >"$settings"
-  fi
-  merged=$(jq --slurp '.[0] * .[1]' "$settings" "$template")
-  printf '%s\n' "$merged" >"$settings"
+  "$DOTFILES_DIR/config/bin/.local/bin/refresh-templates"
 }
 
 # The `hypr` package only carries personal overrides (looknfeel + input +

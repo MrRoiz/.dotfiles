@@ -62,6 +62,7 @@ Change only the lines the task requires; anything else is noise that slows revie
 
 - Install / re-run: `~/.dotfiles/scripts/omarchy.sh`
 - Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `omarchy-themes`, `omarchy-menu` and `claude`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes` and `extensions` real directories.
+- Templates: `refresh-templates` merges `templates/` into the live files (e.g. `~/.claude/settings.json`) after editing a template; the installer runs it too.
 - Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
 - Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).
 - ntfy: `omarchy-ntfy show` prints the channel id; `omarchy-ntfy send "Title" "Body"` pushes a notification. The channel lives in `~/.config/ntfy-sender/config.json` (0600) and is never tracked in the repo.
@@ -105,7 +106,7 @@ Change only the lines the task requires; anything else is noise that slows revie
   `[DEB_Arch_Extra]` entry the install is foreign and never updates.
 - The Claude Code status line is `config/claude/.claude/statusline.sh`
   (ANSI color names only). `~/.claude/settings.json` stays untracked because
-  Claude rewrites it; `setup_claude_settings` in `omarchy.sh` merges
+  Claude rewrites it; `refresh-templates` (run by the installer) merges
   `templates/claude/settings.json` into it (status line,
   Concise output style, secret-path deny list), so add managed keys there.
   The merge replaces arrays, so the template's `permissions.deny` is the whole
