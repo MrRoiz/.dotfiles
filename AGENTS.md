@@ -39,7 +39,8 @@ Change only the lines the task requires; anything else is noise that slows revie
     `~/.claude/CLAUDE.md` (`config/claude` package). A rule that fits no file
     gets its own, added to both loaders. Keep them terse: each rule lives in
     one file and no other file restates it.
-  - `agent/skills/` — shared skills: `polish`, `commit` and `solve-comments`.
+  - `agent/skills/` — shared skills: `polish`, `commit`, `solve-comments` and
+    `solve-conflicts`.
     A skill relies on the global instructions instead of repeating them, and
     keeps its `description` short, since descriptions load every session.
     OpenCode loads the directory through
