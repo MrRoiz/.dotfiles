@@ -12,6 +12,15 @@ hl.config({
 -- 1.0 / 0.985). Keep every window fully opaque instead.
 o.window(".*", { opacity = "1 1" })
 
+-- Zen's Little Zen mini window for opened links (1.25b+) opens titled
+-- "Little Zen" before its page title loads; float it like Arc's Little Arc,
+-- wide and short.
+o.window({ class = "zen", initial_title = "^Little Zen$" }, {
+  float = true,
+  size = { "(monitor_w*0.7)", "(monitor_h*0.75)" },
+  center = true,
+})
+
 -- https://wiki.hypr.land/Configuring/Basics/Variables/#general
 -- hl.config({
 --   general = {
