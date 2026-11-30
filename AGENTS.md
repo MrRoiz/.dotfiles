@@ -110,7 +110,10 @@ Change only the lines the task requires; anything else is noise that slows revie
   Concise output style, secret-path deny list), so add managed keys there.
   The merge replaces arrays, so the template's `permissions.deny` is the whole
   list. OpenCode's `permissions` in `opencode.json` mirrors the same secret
-  paths in its own format: change both together. The plan segment reads
+  paths in its own format: change both together. Both let agents read and
+  edit `.env.example`: OpenCode's last matching rule wins, so an allow
+  follows its `*.env.*` deny, but Claude's deny always beats allow, so its
+  template lists the secret `.env.*` variants instead. The plan segment reads
   the login's plan from `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json`,
   so `claude-work` shows its own; `oauthAccount` in `.claude.json` is not
   used because both logins share one person, so it caches the same profile.
