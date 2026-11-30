@@ -20,6 +20,8 @@
       "Edit(**/.env.staging)",
       "Read(**/.env.test)",
       "Edit(**/.env.test)",
+      "Read(**/.env.vercel.*)",
+      "Edit(**/.env.vercel.*)",
       "Read(**/*.pem)",
       "Edit(**/*.pem)",
       "Read(**/*.key)",
