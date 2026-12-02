@@ -13,6 +13,8 @@
 #      clock.
 #   5. Installs the wired headset microphone helper.
 #   6. Installs the combined analog + HDMI audio profile.
+#   7. Clones the Omarchy plugins I own into ~/Projects and links them into
+#      the Omarchy shell.
 #
 # Usage:
 #   Direct:  bash ~/.dotfiles/scripts/omarchy.sh
@@ -43,6 +45,18 @@ SCRIPT_DIR="$DOTFILES_DIR/scripts"
 WORK_DIR="$HOME/Work"
 # Untracked: the work email is machine-specific, so it never enters the repo.
 WORK_GITCONFIG="$HOME/.config/git/work"
+# Plugins I own are developed in their own checkouts here and loaded by the
+# Omarchy shell through symlinks, so edits apply on a shell restart
+# (omarchy-restart-shell).
+PROJECTS_DIR="$HOME/Projects"
+OMARCHY_PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+
+# Omarchy bar-widget plugins I own (author and maintain), as opposed to ones
+# installed from the marketplace with `omarchy plugin add`. One
+# "<plugin id> <git URL>" per entry; each is cloned into ~/Projects/<repo name>.
+OWNED_PLUGINS=(
+  "roiz.omacabin https://github.com/MrRoiz/omacabin.git"  # Docker in the bar
+)
 
 # Stow packages applied on Omarchy. The rest of config/ (hyprland, swaync,
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
@@ -141,6 +155,42 @@ install_and_setup_tailscale() {
 
   # Adds the Tailscale widget (status + send/receive) to the Omarchy bar.
   omarchy-plugin-enable omarchy.tailscale
+}
+
+# Owned plugins: clone each into ~/Projects (a working checkout, left as it
+# is when present), link it into the shell's plugin folder and put it on the
+# bar. putBarWidget enables a widget only where it isn't on the bar yet, so a
+# re-run leaves one the user moved alone; each manifest picks its section.
+# Needs the shell running, as the Tailscale widget does.
+install_owned_plugins() {
+  print_header "INSTALLING OWNED PLUGINS"
+
+  mkdir -p "$PROJECTS_DIR" "$OMARCHY_PLUGINS_DIR"
+  local entry id repo checkout
+  for entry in "${OWNED_PLUGINS[@]}"; do
+    read -r id repo <<< "$entry"
+    checkout="$PROJECTS_DIR/$(basename "$repo" .git)"
+
+    if [ -d "$checkout/.git" ]; then
+      print_substep "$id already cloned at $checkout"
+    else
+      git clone "$repo" "$checkout"
+    fi
+    ln -sfn "$checkout" "$OMARCHY_PLUGINS_DIR/$id"
+    print_ok "Linked $OMARCHY_PLUGINS_DIR/$id -> $checkout"
+  done
+
+  omarchy-shell shell rescanPlugins >/dev/null
+  local result
+  for entry in "${OWNED_PLUGINS[@]}"; do
+    read -r id repo <<< "$entry"
+    result=$(omarchy-shell shell putBarWidget "$id" '{}')
+    if [[ $result != "ok" ]]; then
+      print_fail "Couldn't put $id on the bar: $result"
+      return 1
+    fi
+    print_ok "$id is on the bar"
+  done
 }
 
 # Clone the dotfiles repo at $DOTFILES_DIR if it isn't there already.
@@ -642,6 +692,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   install_and_setup_mega
   install_and_setup_tailscale
   setup_omarchy_docker
+  install_owned_plugins
 
   # -- Configuration --
   print_header "CONFIGURATION"
