@@ -20,6 +20,7 @@ Snapshot 2026-11-05: installed `omarchy 4.5.0-3` (stable), latest stable
 | FocalTech fingerprint reader | **accepted** — no local code; fingerprint setup unavailable | #11384 (issue), #11387 (PR); #14089, #8800, #16228 are adjacent | Stable's `omarchy-hw-fingerprint` detects `2808:a99a` and `omarchy setup security fingerprint` enrolls it |
 | Weather bar widget hidden | **accepted** — no local code; widget missing while a location is saved | #19820 (issue), #19133 (fix on `quattro`), #19357 (backport PR); #17404, #20035, #19348 are adjacent | Stable sends a User-Agent to Open-Meteo and the weather pill shows with a saved location |
 | Claude accounts share limits | **accepted** — no local code; agents panel shows one account's limits on both Claude rows | #15981 (issue), #16144 and #18681 (open PRs) | Stable keys each Claude account's limits by more than `accountUuid` and the two rows show their own numbers |
+| Claude Desktop sign-in not saved | **patched** — `claude-desktop` package pins `--password-store=gnome-libsecret` | `omacom/omarchy-pkgs` issue 1303, PRs 2346 and 1387 (all open); #10005 is adjacent | The stable `claude-desktop` launcher pins the password store and `main.log` shows a non-`basic_text` backend without our flags file |
 
 Re-check with the `gap-watch` skill or
 `.agents/skills/gap-watch/scripts/gap-status.sh`; do not remove a local piece
@@ -273,6 +274,37 @@ homes carry the same one (`ca6ee0a5…`), so both read and write
   per Claude login, and the two panel rows show different numbers after both
   logins run a session.
 - Removal: drop this row and section.
+
+## Claude Desktop sign-in not saved
+
+Claude Desktop (`claude-desktop` from the Omarchy package repo) bundles its own
+Electron, which picks its safeStorage backend from `XDG_CURRENT_DESKTOP`.
+Hyprland is not a desktop it recognises, so it falls back to `basic_text` even
+though gnome-keyring is running and unlocked. Claude then keeps its OAuth
+tokens only in memory and asks for a sign-in after a restart. Confirmed
+2026-12-02 on 4.5.0-3 with `claude-desktop 6.28899.6-1`: all 21 starts in
+`~/.config/Claude/logs/main.log` since 2026-10-26 log
+`isEncryptionAvailable=false … (backend=basic_text)`, and the 09:20 start
+logged `no persisted token cache found` before the login page. Omarchy pins
+the same flag for browsers (migration `1784508556`, `chromium-flags.conf`) but
+the packaged `/usr/bin/claude-desktop` launcher sets only the Ozone platform.
+
+- Local patch: `config/claude-desktop/.config/claude-desktop-flags.conf`, which
+  that launcher reads. It is stowed by `scripts/omarchy.sh` and `restow`.
+- Not covered: the server-side `session_stale_relogin` re-login
+  (anthropics/claude-code issue 80494) still happens with working storage.
+- Upstream (`omacom/omarchy-pkgs`, so `gap-status.sh` needs
+  `REPO=omacom/omarchy-pkgs` to check it): issue 1303 (open) is this bug; PRs
+  2346 and 1387 (both open) add the flag to the launcher. PR 274, which first
+  packaged the app with such a launcher, was closed unmerged. #10005 (open)
+  reports the same gap for Electron apps beyond browsers.
+- Closes when: the installed stable `/usr/bin/claude-desktop` passes
+  `--password-store`, and with our flags file unstowed `main.log` reports a
+  backend other than `basic_text` and the sign-in survives a restart.
+- Removal: drop this row and section, `config/claude-desktop`, and
+  `claude-desktop` from `STOW_PACKAGES` (`scripts/omarchy.sh`),
+  `DEFAULT_PACKAGES` (`restow`), `AGENTS.md` and the
+  `validate-gap` skill's app list.
 
 ## Adding a gap
 

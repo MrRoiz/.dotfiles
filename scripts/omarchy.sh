@@ -43,7 +43,7 @@ SCRIPT_DIR="$DOTFILES_DIR/scripts"
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
 # were never omarchy-relevant.
-STOW_PACKAGES=(kitty herdr opencode mega bin starship spotify omarchy-themes omarchy-menu claude)
+STOW_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude)
 
 # =============================================================================
 # Local Helpers

@@ -61,7 +61,7 @@ Change only the lines the task requires; anything else is noise that slows revie
 ## Commands
 
 - Install / re-run: `~/.dotfiles/scripts/omarchy.sh`
-- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `omarchy-themes`, `omarchy-menu` and `claude`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes` and `extensions` real directories.
+- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `claude-desktop`, `omarchy-themes`, `omarchy-menu` and `claude`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes` and `extensions` real directories.
 - Templates: `refresh-templates` merges `templates/` into the live files (e.g. `~/.claude/settings.json`) after editing a template; the installer runs it too.
 - Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
 - Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).

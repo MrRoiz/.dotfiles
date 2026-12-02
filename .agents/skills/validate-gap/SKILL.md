@@ -27,7 +27,7 @@ Read the overrides that touch the component before testing:
   `monitors` `.lua`, `xdph.conf`).
 - Audio: the `wireplumber` (`omarchy-headset-mic`) and `alsa-card-profile`
   packages, and the headset section in `README.md`.
-- Apps: `config/spotify`, `config/herdr`, `config/kitty`, `config/starship`,
+- Apps: `config/spotify`, `config/claude-desktop`, `config/herdr`, `config/kitty`, `config/starship`,
   `zsh/`; colours and backgrounds: `config/omarchy-themes`.
 - Patches already in `KNOWN-GAPS.md`. `~/.config/<app>` is often a symlink into
   this repo, so a value that looks like a default may be ours.
