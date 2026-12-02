@@ -457,6 +457,11 @@ stow_personal_dotfiles() {
   print_step "Stowing personal dotfiles"
 
   for pkg in "${STOW_PACKAGES[@]}"; do
+    # Wipe ~/.config/<pkg> only when this package provides that whole folder
+    # (config/<pkg>/.config/<pkg>/). Packages that provide single files, like
+    # spotify-flags.conf, must not delete a same-named folder the app itself
+    # uses: ~/.config/spotify holds Spotify's login.
+    [[ -d "$DOTFILES_DIR/config/$pkg/.config/$pkg" ]] || continue
     rm -rf "$HOME/.config/$pkg"
   done
   # Drop .config dirs whose apps are not installed on Omarchy.

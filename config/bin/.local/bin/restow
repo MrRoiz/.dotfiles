@@ -17,8 +17,8 @@ if (( $# == 0 )); then
   # are fine (stow creates them); a real directory means the installer has not
   # run yet.
   for pkg in "${DEFAULT_PACKAGES[@]}"; do
-    # Single-file packages own ~/.config/<file>, not ~/.config/<pkg>.
-    [[ $pkg == starship || $pkg == spotify ]] && continue
+    # Only packages that provide the whole ~/.config/<pkg> folder own it.
+    [[ -d "$DOTFILES_DIR/config/$pkg/.config/$pkg" ]] || continue
     target="$HOME/.config/$pkg"
     if [[ -e $target && ! -L $target ]]; then
       echo "restow: $target is not a stow symlink; run scripts/omarchy.sh first" >&2
