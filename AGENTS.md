@@ -123,6 +123,10 @@ Change only the lines the task requires; anything else is noise that slows revie
 - `~/.config/<app>` is usually a **symlink into the repo** (Stow). Tools that copy into `~/.config` write *through* the symlink into the repo, so re-sourcing the affected tool picks the change up.
 - The `omarchy-themes` and `omarchy-menu` packages stow into `~/.config/omarchy`, which Omarchy owns. `omarchy.sh` and `restow` create `~/.config/omarchy/themes` and `~/.config/omarchy/extensions` first so Stow descends into them instead of folding the whole directory into a repo symlink (which would make Omarchy write its own configs into the repo).
 - `omarchy.sh`: the Arch repos and the Omarchy package repo are reached through `omarchy-pkg-add`; AUR packages are not installed by the script.
+- Git identity: Omarchy sets the personal name and email in `~/.config/git/config`.
+  `setup_work_git_identity` in `omarchy.sh` asks for a work email and writes it to
+  the untracked `~/.config/git/work`, which the global config includes only for
+  repos under `~/Work` (`includeIf gitdir`). Personal code lives in `~/Projects`.
 - Commit style is Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`), as seen in `git log`.
 
 ## Colors

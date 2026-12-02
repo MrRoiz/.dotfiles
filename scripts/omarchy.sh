@@ -8,8 +8,9 @@
 #   2. Removes preinstalled Omarchy apps we don't use (personal cleaner).
 #   3. Installs the personal package set, always through omarchy commands,
 #      plus Tailscale.
-#   4. Ports dotfiles (stow), Hyprland overrides, zsh, defaults, and the status
-#      bar clock.
+#   4. Asks for a work email used by Git repos under ~/Work, then ports
+#      dotfiles (stow), Hyprland overrides, zsh, defaults, and the status bar
+#      clock.
 #   5. Installs the wired headset microphone helper.
 #   6. Installs the combined analog + HDMI audio profile.
 #
@@ -38,6 +39,10 @@ set -e
 DOTFILES_REPO="https://github.com/MrRoiz/.dotfiles.git"
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 SCRIPT_DIR="$DOTFILES_DIR/scripts"
+# Job and client code lives here; repos under it commit with the work email.
+WORK_DIR="$HOME/Work"
+# Untracked: the work email is machine-specific, so it never enters the repo.
+WORK_GITCONFIG="$HOME/.config/git/work"
 
 # Stow packages applied on Omarchy. The rest of config/ (hyprland, swaync,
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
@@ -147,6 +152,36 @@ check_or_clone_dotfiles() {
     print_substep "Cloning dotfiles repository..."
     git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
   fi
+}
+
+# Work Git identity: repos under $WORK_DIR commit with a work email; everything
+# else keeps the personal identity Omarchy's install/user/git.sh set. The
+# global config includes $WORK_GITCONFIG only for repos under $WORK_DIR.
+setup_work_git_identity() {
+  print_step "Setting up the work Git identity"
+  local current_email
+  current_email=$(git config --file "$WORK_GITCONFIG" user.email 2>/dev/null || true)
+  if [[ -n $current_email ]]; then
+    print_substep "Work email already set: $current_email (edit $WORK_GITCONFIG to change it)"
+    return
+  fi
+
+  local work_email
+  read -p "Work email for repos under ~/Work (leave empty to skip): " -r work_email
+  if [[ -z $work_email ]]; then
+    print_warn "Skipped: repos under ~/Work keep your personal email"
+    return
+  fi
+  if [[ $work_email != *@*.* ]]; then
+    print_warn "'$work_email' doesn't look like an email; skipped (re-run to set it)"
+    return
+  fi
+
+  mkdir -p "$WORK_DIR"
+  git config --file "$WORK_GITCONFIG" user.email "$work_email"
+  # Appended after Omarchy's [user] block, so the work email wins under ~/Work.
+  git config --global "includeIf.gitdir:$WORK_DIR/.path" "$WORK_GITCONFIG"
+  print_ok "Repos under ~/Work commit as $work_email"
 }
 
 # =============================================================================
@@ -610,7 +645,8 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 
   # -- Configuration --
   print_header "CONFIGURATION"
-  # Git identity is already set by Omarchy's install/user/git.sh.
+  # The personal Git identity is already set by Omarchy's install/user/git.sh.
+  setup_work_git_identity
   check_or_clone_dotfiles
   # Stow only the packages that apply to Omarchy (see STOW_PACKAGES); this
   # also removes the old .config entries Omarchy shipped so stow does not
