@@ -55,7 +55,8 @@ Change only the lines the task requires; anything else is noise that slows revie
   omarchy-zsh's starship and zsh-syntax-highlighting + history-search
   come from omarchy-zsh's zoptions; `zsh/setup.sh` adds dim history
   autosuggestions from the `zsh-autosuggestions` package (`fg=8`, so it
-  follows the theme). p10k and oh-my-zsh are
+  follows the theme) and re-inits `try` under `~/Projects/tries`
+  (omarchy-zsh uses `~/Work/tries`). p10k and oh-my-zsh are
   intentionally not used.
 
 ## Commands

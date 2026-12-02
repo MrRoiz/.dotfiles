@@ -19,6 +19,13 @@ for _zsh_alias_file in "$ZSH_PATH"/aliases/*.sh(N); do
 done
 unset _zsh_alias_file
 
+# omarchy-zsh inits `try` under ~/Work/tries; experiments are personal, so
+# re-init it under ~/Projects (personal code) instead of ~/Work (job code).
+if command -v try &>/dev/null; then
+  # `command`: `try` is already omarchy-zsh's function here; call the binary.
+  eval "$(command try init ~/Projects/tries)"
+fi
+
 source "$ZSH_PATH/keybindings.sh"
 
 source "$ZSH_PATH/functions.sh"
