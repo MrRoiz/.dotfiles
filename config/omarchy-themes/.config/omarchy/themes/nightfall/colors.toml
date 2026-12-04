@@ -1,0 +1,40 @@
+# Nightfall: Ayu Dark's backgrounds and syntax colours from Shatur/neovim-ayu's
+# ayu_dark (the nvim colorscheme in this setup), with the Ayu blue #59c2ff as
+# the accent instead of Ayu's orange. Sharing nvim's bg #0b0e14 removes the
+# seam between nvim and its terminal. A standalone user theme, not an overlay.
+# Panels, selection, greys and window borders lean toward the wallpapers' navy
+# and teal clouds; the ANSI colours stay Ayu's.
+mode = "dark"
+
+hyprland_active_border = "rgba(59c2ffee) rgba(238ea8ee) 45deg"
+hyprland_inactive_border = "rgba(143448aa)"
+
+accent = "#59c2ff"
+selection = "#143448"
+muted = "#526077"
+
+background = "#0b0e14"
+dark_background = "#0d1422"
+darker_background = "#04070f"
+lighter_background = "#121a2a"
+
+foreground = "#bfbdb6"
+dark_foreground = "#5f6b7d"
+light_foreground = "#c9c7c0"
+bright_foreground = "#d9d7cf"
+
+red = "#f07178"
+yellow = "#ffb454"
+orange = "#ff8f40"
+green = "#aad94c"
+cyan = "#95e6cb"
+blue = "#59c2ff"
+magenta = "#d2a6ff"
+brown = "#f29668"
+
+bright_red = "#ff7a85"
+bright_yellow = "#ffd173"
+bright_green = "#c2e97b"
+bright_cyan = "#b8f2e0"
+bright_blue = "#7cc9ff"
+bright_magenta = "#e0bfff"

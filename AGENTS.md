@@ -135,7 +135,7 @@ Change only the lines the task requires; anything else is noise that slows revie
 ## Colors
 
 **Single source of truth: the Omarchy theme selected on the machine.** No
-palette is defined in this repo, except the custom Ayu Dark theme below; configs
+palette is defined in this repo, except the custom Nightfall theme below; configs
 reference the active theme's colors.
 
 - Terminal and prompt (kitty, starship) — kitty includes
@@ -146,15 +146,17 @@ reference the active theme's colors.
 - Bar, notifications, launcher, lock screen, GTK — themed by Omarchy itself;
   this setup only sets text/format options (e.g. the bar clock format), never
   colors.
-- `omarchy-themes` (Stow package) installs a custom **Ayu Dark** theme at
-  `~/.config/omarchy/themes/ayu-dark/`, because Omarchy ships none. Its
-  `colors.toml` defines the palette (bg `#0b0e14`, accent `#59c2ff` — the Ayu
-  blue — matching `Shatur/neovim-ayu`'s ayu_dark body colours used by rnvim),
+- `omarchy-themes` (Stow package) installs a custom **Nightfall** theme at
+  `~/.config/omarchy/themes/nightfall/` — Ayu Dark with the Ayu blue as accent
+  instead of Ayu's orange, so it is not named Ayu. Its
+  `colors.toml` defines the palette (bg `#0b0e14`, accent `#59c2ff`,
+  matching `Shatur/neovim-ayu`'s ayu_dark body colours used by rnvim),
   and Omarchy generates every app's colors from it, so it remains the single
-  source of truth. It ships one background
-  (`backgrounds/g8dqvl-sunset-ridges.jpg`, 2560x1440), which is also the tile
-  the theme selector uses; extra images can go in
-  `~/.config/omarchy/backgrounds/ayu-dark/`.
+  source of truth. It ships two backgrounds:
+  `backgrounds/e7ek7k-night-wreck.jpg` (1920x1080), first by name and so the
+  tile the theme selector uses, and `backgrounds/yxrkm7-pink-lightning.png`
+  (3840x2160); extra images can go in
+  `~/.config/omarchy/backgrounds/nightfall/`.
 - Known gap: `config/herdr/.config/herdr/config.toml` still pins fixed values
   under `[theme.custom]` because herdr has no Omarchy theme integration. Treat
   it as debt: do not extend fixed values to other configs, and converge herdr
