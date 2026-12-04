@@ -589,6 +589,12 @@ stow_personal_dotfiles() {
   cd "$HOME"
   print_ok "Stowed: ${STOW_PACKAGES[*]}"
 
+  # herdr reads only ~/.config/herdr/config.toml: point it at the config
+  # Omarchy renders from the stowed themed/herdr.toml.tpl, then render it.
+  ln -sfn "$HOME/.local/state/omarchy/current/theme/herdr.toml" \
+    "$HOME/.config/herdr/config.toml"
+  omarchy-theme-refresh
+
   # Omarchy links each agent harness's global instructions (~/.claude/CLAUDE.md,
   # OpenCode's AGENTS.md, ...) to the stowed ~/.agents/AGENTS.md.
   omarchy-agent-instructions

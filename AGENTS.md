@@ -70,7 +70,7 @@ Change only the lines the task requires; anything else is noise that slows revie
 - Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
 - Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).
 - ntfy: `omarchy-ntfy show` prints the channel id; `omarchy-ntfy send "Title" "Body"` pushes a notification. The channel lives in `~/.config/ntfy-sender/config.json` (0600) and is never tracked in the repo.
-- herdr: `herdr server reload-config` applies `config.toml` (theme/UI) to the running server; `herdr config check` validates it.
+- herdr: edit `config/herdr/.config/omarchy/themed/herdr.toml.tpl`, then `omarchy theme refresh` renders it into `~/.local/state/omarchy/current/theme/herdr.toml` (which `~/.config/herdr/config.toml` links to) and the theme-set hook reloads herdr; `herdr config check` validates the result.
 - Validate JSON/JSONC: `python3 -c "import json;json.load(open('<file>'))"`
 
 ## Keymaps
@@ -125,6 +125,9 @@ Change only the lines the task requires; anything else is noise that slows revie
 - `config/opencode/.config/opencode/` — only `opencode.json` + `tui.json` are tracked. `package.json`, `package-lock.json`, `node_modules/`, `bun.lock` are **OpenCode-generated artifacts** (gitignored). Never commit them.
 - `~/.config/<app>` is usually a **symlink into the repo** (Stow). Tools that copy into `~/.config` write *through* the symlink into the repo, so re-sourcing the affected tool picks the change up.
 - The `omarchy-themes` and `omarchy-menu` packages stow into `~/.config/omarchy`, which Omarchy owns. `omarchy.sh` and `restow` create `~/.config/omarchy/themes` and `~/.config/omarchy/extensions` first so Stow descends into them instead of folding the whole directory into a repo symlink (which would make Omarchy write its own configs into the repo).
+  The `herdr` package also stows into `~/.config/omarchy/themed` and
+  `~/.config/omarchy/hooks/theme-set.d`; Omarchy creates both itself, so they
+  are real directories before Stow runs.
 - `omarchy.sh`: the Arch repos and the Omarchy package repo are reached through `omarchy-pkg-add`; AUR packages are not installed by the script.
 - Git identity: Omarchy sets the personal name and email in `~/.config/git/config`.
   `setup_work_git_identity` in `omarchy.sh` asks for a work email and writes it to
@@ -157,7 +160,10 @@ reference the active theme's colors.
   tile the theme selector uses, and `backgrounds/yxrkm7-pink-lightning.png`
   (3840x2160); extra images can go in
   `~/.config/omarchy/backgrounds/nightfall/`.
-- Known gap: `config/herdr/.config/herdr/config.toml` still pins fixed values
-  under `[theme.custom]` because herdr has no Omarchy theme integration. Treat
-  it as debt: do not extend fixed values to other configs, and converge herdr
-  when a supported mapping exists.
+- herdr — its config is an Omarchy template
+  (`config/herdr/.config/omarchy/themed/herdr.toml.tpl`) whose `[theme.custom]`
+  tokens come from the active `colors.toml`. `omarchy.sh` links
+  `~/.config/herdr/config.toml` (untracked) to the rendered file once, and
+  `hooks/theme-set.d/herdr` runs `omarchy-restart-herdr` on every theme change,
+  since herdr does not watch its config. Its built-in `terminal` theme was too
+  coarse: the 16 ANSI colours have no subtle panel or selection shades.

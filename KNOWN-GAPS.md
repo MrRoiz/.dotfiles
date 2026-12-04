@@ -6,7 +6,7 @@ names the upstream change that closes it and what to do here once that change
 ships.
 
 Tracked upstream is **Omarchy only**. Workarounds for other upstreams
-(Spotify's WebKit flags, herdr's fixed theme colours) live in `AGENTS.md`.
+(Spotify's WebKit flags) live in `AGENTS.md`.
 
 Snapshot 2026-12-04: installed `omarchy 4.6.0-1` (stable, tag `v4.6.0`; no
 GitHub release yet, so `v4.5.0` is still marked latest), latest prerelease

@@ -18,3 +18,5 @@
 **/herdr/session-snapshots/
 **/herdr/*.log
 **/herdr/*.tmp
+# Links to the config Omarchy renders from themed/herdr.toml.tpl
+**/herdr/config.toml

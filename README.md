@@ -79,6 +79,9 @@ bash ~/.dotfiles/scripts/omarchy.sh
      WirePlumber configs are preserved. The `alsa-card-profile` package is
      stowed separately for the combined analog + HDMI profile (see
      [HDMI audio](#hdmi-audio)).
+   - Links `~/.config/herdr/config.toml` to the herdr config Omarchy
+     renders from `themed/herdr.toml.tpl` and runs `omarchy-theme-refresh`,
+     so herdr takes its colours from the active Omarchy theme.
    - Sets `omarchy-default-browser zen` and `omarchy-default-terminal
      kitty` (the same commands the Omarchy launcher's defaults menu uses),
      and `omarchy-icons-set Original` so apps keep their own icons instead
