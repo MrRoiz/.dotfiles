@@ -100,6 +100,39 @@ function M.move_window_to_monitor(direction)
   end, "o.workspaces.move_window_to_monitor(" .. literal(direction) .. ")")
 end
 
+-- Each connected monitor's identity, keyed by connector, for the monitor
+-- panel's saved settings (default/hypr/monitor-settings.lua, Omarchy 4.6).
+-- Mirrors the packaged identities_of() on a fresh load: the description (or the
+-- connector), with " #n" added in connector order when two monitors share one.
+-- The packaged module can't be borrowed here because loading it renumbers
+-- workspaces into monitor blocks.
+function M.identities()
+  local monitors = {}
+  for _, monitor in ipairs(hl.get_monitors()) do
+    if not monitor.is_mirror then
+      monitors[#monitors + 1] = monitor
+    end
+  end
+  table.sort(monitors, function(left, right) return left.name < right.name end)
+
+  local identities = {}
+  local taken = {}
+  for _, monitor in ipairs(monitors) do
+    local description = monitor.description or ""
+    local described = description ~= "" and description or monitor.name
+    local identity = described
+    local count = 1
+    while taken[identity] do
+      count = count + 1
+      identity = described .. " #" .. count
+    end
+    identities[monitor.name] = identity
+    taken[identity] = true
+  end
+
+  return identities
+end
+
 forget_blocks()
 o.workspaces = M
 return M

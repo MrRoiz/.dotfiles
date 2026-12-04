@@ -138,7 +138,9 @@ rather than global workspace 1.
   Disabling renames workspaces still on per-monitor ids into their global slot
   (12 becomes 2), so the bar label and `Super + 2` agree; turning it back on
   resumes reconciliation, which may renumber workspaces into their monitor
-  blocks.
+  blocks. Global mode also supplies `identities()`, which 4.6's monitor panel
+  (`default/hypr/monitor-settings.lua`) calls once it has saved a choice; a
+  new `o.workspaces` caller in a later release needs the same.
 - Toggle: `config/bin/.local/bin/omarchy-toggle-monitor-workspaces [on|off]`,
   or _Setup → Workspaces → Per Monitor Workspaces_ in the menu. The `omarchy`
   dispatcher only scans its packaged bin directory, so `omarchy toggle
