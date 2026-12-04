@@ -17,3 +17,4 @@
 **/herdr/session.json
 **/herdr/session-snapshots/
 **/herdr/*.log
+**/herdr/*.tmp
