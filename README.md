@@ -80,7 +80,9 @@ bash ~/.dotfiles/scripts/omarchy.sh
      stowed separately for the combined analog + HDMI profile (see
      [HDMI audio](#hdmi-audio)).
    - Sets `omarchy-default-browser zen` and `omarchy-default-terminal
-     kitty` (the same commands the Omarchy launcher's defaults menu uses).
+     kitty` (the same commands the Omarchy launcher's defaults menu uses),
+     and `omarchy-icons-set Original` so apps keep their own icons instead
+     of the theme-coloured Papercraft set.
    - `omarchy bar set omarchy.clock format "MMM dd hh:mmAP"` — matches
      the clock text format the dotfiles used to print under waybar
      (`{0:%b %d} {0:%I:%M%p}`).

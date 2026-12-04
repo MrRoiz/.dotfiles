@@ -525,14 +525,16 @@ setup_omarchy_1password_browsers() {
   sudo chmod 755 /etc/1password/custom_allowed_browsers
 }
 
-# Set zen as the default browser and kitty as the default terminal via the
-# same commands the Omarchy launcher uses. Idempotent (both just write the
-# value every time; no launches).
+# Set zen as the default browser, kitty as the default terminal and the apps'
+# own icons (not the theme-coloured Papercraft set) via the same commands the
+# Omarchy launcher uses. Idempotent (each just writes the value every time; no
+# launches).
 setup_omarchy_defaults() {
   print_header "SETTING OMARCHY DEFAULTS"
 
   omarchy-default-browser zen
   omarchy-default-terminal kitty
+  omarchy-icons-set Original
 }
 
 # Stow only the packages whose apps are still installed/configured on Omarchy,
