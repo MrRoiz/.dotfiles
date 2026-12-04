@@ -1,5 +1,8 @@
 **/opencode/skills/**
 
+# Omarchy's link to ~/.agents/AGENTS.md (omarchy-agent-instructions)
+**/opencode/AGENTS.md
+
 # OpenCode plugin install artifacts (auto-generated)
 **/opencode/node_modules/
 **/opencode/package.json

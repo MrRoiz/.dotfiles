@@ -62,7 +62,7 @@ OWNED_PLUGINS=(
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
 # were never omarchy-relevant.
-STOW_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude)
+STOW_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
 
 # =============================================================================
 # Local Helpers
@@ -572,18 +572,24 @@ stow_personal_dotfiles() {
       "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc.bak.$(date +%s)"
   fi
 
-  # The claude package links ~/.claude/CLAUDE.md and the shared skills through
-  # ~/.claude/skills. Keep both parents real, or Stow folds them into symlinks
-  # and Claude writes its own synced skills into the repo.
-  mkdir -p "$HOME/.claude/skills"
-  if [[ -f "$HOME/.claude/CLAUDE.md" && ! -L "$HOME/.claude/CLAUDE.md" ]]; then
-    mv "$HOME/.claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md.bak.$(date +%s)"
+  # The claude package links the shared skills through ~/.claude/skills, and
+  # the agents package links ~/.agents/AGENTS.md beside Omarchy's shared
+  # skills. Keep those parents real, or Stow folds them into symlinks and the
+  # apps write their own files into the repo.
+  mkdir -p "$HOME/.claude/skills" "$HOME/.agents"
+  if [[ -f "$HOME/.agents/AGENTS.md" && ! -L "$HOME/.agents/AGENTS.md" ]]; then
+    mv "$HOME/.agents/AGENTS.md" "$HOME/.agents/AGENTS.md.bak.$(date +%s)"
   fi
+  rm -f "$HOME/.agents/AGENTS.md"
 
   cd "$DOTFILES_DIR/config"
   stow --restow -t "$HOME" "${STOW_PACKAGES[@]}"
   cd "$HOME"
   print_ok "Stowed: ${STOW_PACKAGES[*]}"
+
+  # Omarchy links each agent harness's global instructions (~/.claude/CLAUDE.md,
+  # OpenCode's AGENTS.md, ...) to the stowed ~/.agents/AGENTS.md.
+  omarchy-agent-instructions
 }
 
 # Merge templates/claude/settings.json into Claude Code's untracked

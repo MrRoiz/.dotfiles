@@ -36,7 +36,10 @@ Change only the lines the task requires; anything else is noise that slows revie
     `PATTERNS.md`, `CONFIGURATION.md`, `CHANGES.md`, `GIT.md` (signing, 1Password),
     `NOTIFY.md` and `COMMUNICATION.md`. OpenCode loads them through
     `instructions` in `opencode.json`; Claude Code imports them from
-    `~/.claude/CLAUDE.md` (`config/claude` package). A rule that fits no file
+    `~/.agents/AGENTS.md` (`config/agents` package), which Omarchy's
+    `omarchy-agent-instructions` links to `~/.claude/CLAUDE.md` (and to
+    OpenCode's `AGENTS.md`, git-ignored, which OpenCode reads besides
+    `instructions`); the installer and `restow agents` run it. A rule that fits no file
     gets its own, added to both loaders. Keep them terse: each rule lives in
     one file and no other file restates it.
   - `agent/skills/` — shared skills: `polish`, `commit`, `solve-comments` and
@@ -62,7 +65,7 @@ Change only the lines the task requires; anything else is noise that slows revie
 ## Commands
 
 - Install / re-run: `~/.dotfiles/scripts/omarchy.sh`
-- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `claude-desktop`, `omarchy-themes`, `omarchy-menu` and `claude`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes` and `extensions` real directories.
+- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `claude-desktop`, `omarchy-themes`, `omarchy-menu`, `claude` and `agents`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes`, `extensions` and `~/.agents` real directories.
 - Templates: `refresh-templates` merges `templates/` into the live files (e.g. `~/.claude/settings.json`) after editing a template; the installer runs it too.
 - Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
 - Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).
