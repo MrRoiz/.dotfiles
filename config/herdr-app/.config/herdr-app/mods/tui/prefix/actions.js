@@ -7,6 +7,7 @@ import { keyLabel, DIRECTION_KEYS } from "../keys.js";
 import { openPart, openWorktreeDialog, TUI_MOD } from "../overlay.js";
 import { openRenamePrompt } from "../prompts/rename.js";
 import { openCloseConfirmation } from "../prompts/close.js";
+import { openSearch } from "../search/search.js";
 
 const PREFIX_ACTION = `mod.open:${TUI_MOD}`;
 // History edit_scrollback hands the editor, as herdr's scrollback limit allows.
@@ -59,6 +60,7 @@ export const PREFIX_ACTIONS = [
   { section: PREFIX_SECTIONS.panes, key: "x", label: "close pane", isDestructive: true, act: () => openCloseConfirmation("pane") },
   { section: PREFIX_SECTIONS.panes, key: "P", label: "rename pane", act: () => openRenamePrompt("pane") },
   { section: PREFIX_SECTIONS.panes, key: "e", label: "edit scrollback", act: () => editScrollback() },
+  { section: PREFIX_SECTIONS.panes, key: "/", label: "search", act: () => openSearch() },
   { section: PREFIX_SECTIONS.panes, key: "[", label: "copy mode", mode: "copy" },
   { section: PREFIX_SECTIONS.panes, key: "z", label: "zoom pane", act: () => run("pane.zoom") },
   { section: PREFIX_SECTIONS.panes, key: "r", label: "resize mode", mode: "resize" },

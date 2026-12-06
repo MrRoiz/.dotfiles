@@ -1,11 +1,15 @@
-// Opening and closing the TUI's overlays: its own parts as dialogs, the
-// app's context menu and the worktree dialog.
+// Opening and closing the TUI's overlays: its own parts as dialogs or in the
+// top-right corner, the app's context menu and the worktree dialog.
 import { props, spaces, openOverlay, closeOverlay } from "herdr";
 
 export const TUI_MOD = "tui";
 // The size of the TUI's list dialogs, as wide as herdr's keybinds sheet; a
 // longer list scrolls inside it.
 const LIST_DIALOG_SIZE = { width: 640, height: 480 };
+// The app keeps a popup inside the window, so one placed past its right edge
+// sits against it; mods cannot read the window's width.
+const PAST_RIGHT_EDGE_PX = 100000;
+const CORNER_MARGIN_PX = 8;
 const CONTEXT_MENU_MOD = "menu";
 const CONTEXT_MENU_WIDTH_PX = 216;
 const WORKTREE_MOD = "worktree";
@@ -19,6 +23,19 @@ export function openPart({ part, size = LIST_DIALOG_SIZE, partProps = {} }) {
     kind: "dialog",
     frame: "none",
     ...size,
+    props: { part, ...partProps },
+  });
+}
+
+// Opens one of this mod's parts, `size` px, in the window's top-right corner,
+// handing it `partProps` beside its name.
+export function openCornerPart({ part, size, partProps = {} }) {
+  openOverlay({
+    mod: TUI_MOD,
+    kind: "popup",
+    frame: "none",
+    ...size,
+    at: { x: PAST_RIGHT_EDGE_PX, y: CORNER_MARGIN_PX },
     props: { part, ...partProps },
   });
 }

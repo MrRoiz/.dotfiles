@@ -15,6 +15,7 @@ import { KeybindsSheet } from "./prefix/keybinds.js";
 import { GotoNavigator } from "./goto/navigator.js";
 import { RenamePrompt } from "./prompts/rename.js";
 import { CloseConfirmation } from "./prompts/close.js";
+import { TerminalSearch } from "./search/search.js";
 
 const PREFIX_PART = "prefix";
 
@@ -30,6 +31,7 @@ const OVERLAY_VIEWS = {
   keybinds: { create: (cx) => new KeybindsSheet(cx), hasIcons: false },
   rename: { create: (cx) => new RenamePrompt(cx), hasIcons: false },
   close: { create: (cx) => new CloseConfirmation(cx), hasIcons: false },
+  search: { create: (cx) => new TerminalSearch(cx), hasIcons: false },
 };
 
 export default class Tui extends View {

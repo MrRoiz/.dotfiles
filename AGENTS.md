@@ -192,7 +192,11 @@ reference the active theme's colors.
   listed once in `PREFIX_ACTIONS` in `prefix/actions.js`). Its overlays, the
   keybinds sheet (`prefix ?`, `prefix/keybinds.js`), the goto navigator
   (`prefix g`, `goto/`), and the rename prompt and close confirmation
-  (`prefix W/T/P`, `prefix D/X/x`, `prompts/`), are parts of the same mod
+  (`prefix W/T/P`, `prefix D/X/x`, `prompts/`), and the terminal search in
+  the top-right corner (`prefix /`, `search/`: it reads the terminal with
+  `terminalRows`, in chunks because the app interrupts a mod that runs too
+  long at once, and selects each match, which scrolls to it; the app's own
+  find bar takes no input from mods), are parts of the same mod
   (`OVERLAY_VIEWS` in `main.js`) and draw their frame, lines and list with
   `dialog.js`;
   `overlay.js` opens and closes overlays. Program icons and Claude Code's
