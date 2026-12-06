@@ -97,7 +97,8 @@ and the audio helpers (headset mic, HDMI).
   prefix mode and overlays). Prefix keys are listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
   `prefix/keybinds.js`, framed by `dialog.js` and opened by `overlay.js`.
-  `prefix+c` asks for the new tab's name before opening it.
+  `prefix+c` asks for the new tab's name; the tab bar's `agent-tab-names.js`
+  renames a tab to the agent that starts in it.
   Colors are `theme()` names only (`DESTRUCTIVE_COLOR` in `cells.js` for
   closes); the one exception is Claude's mascot, `CLAWD_COLOR` in
   `icons/clawd.js`.
