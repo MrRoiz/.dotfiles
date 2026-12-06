@@ -33,7 +33,9 @@ const TARGETS = {
     find: (where) => panes().find((pane) => pane.pane === where.pane),
     id: (pane) => pane.pane,
     typed: (pane) => pane.name ?? "",
-    label: (pane) => pane.name ?? pane.title,
+    // Its title is the terminal's id ("t2c") until the program sets one, so
+    // an unnamed pane goes by its program ("zsh"), as the tab bar shows it.
+    label: (pane) => pane.name ?? pane.program.name,
     rename: ({ id, name }) => run("pane.rename", { pane: id, name }),
     close: (id) => run("pane.close", { pane: id }),
   },
