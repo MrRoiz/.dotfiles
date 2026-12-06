@@ -89,7 +89,7 @@ Change only the lines the task requires; anything else is noise that slows revie
 
 - The Herdr app (`herdr-app`, with `herdr-core`) comes from the Omarchy
   package repo, so `pacman -Syu` and `omarchy update` upgrade it. It replaces
-  the herdr TUI, which `omarchy.sh` drops.
+  the herdr TUI, which `omarchy.sh` leaves installed for you to remove.
 - The Herdr app's terminals come from herdr-core, which the `herdr-core`
   package starts in zsh (`shell` in `config.toml`, read when the core starts):
   bash's exec-zsh drop-in only fires at `SHLVL 1`, so they would otherwise be

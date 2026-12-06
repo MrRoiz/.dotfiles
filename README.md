@@ -217,7 +217,7 @@ needed.
 
 - The Herdr app (`herdr-app`, with `herdr-core`) comes from the Omarchy
   package repo, so `pacman -Syu` and `omarchy update` upgrade it. It replaces
-  the herdr TUI, which `omarchy.sh` drops.
+  the herdr TUI, which `omarchy.sh` leaves installed for you to remove.
 - MEGAcmd comes from MEGA's own pacman repo (`[DEB_Arch_Extra]`,
   `https://mega.nz/linux/repo/Arch_Extra/$arch`, configured in
   `/etc/pacman.conf`), so `pacman -Syu` and `omarchy update` upgrade it like

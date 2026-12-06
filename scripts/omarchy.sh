@@ -403,10 +403,8 @@ install_omarchy_packages() {
   # install_mise_toolchains.
   omarchy_pkg_add "lazydocker lazygit"
   # The Herdr desktop app (herdr-core comes with it, from the Omarchy package
-  # repo) replaces the herdr TUI that omarchy-base.packages preinstalls.
-  if omarchy-pkg-present herdr; then
-    omarchy-pkg-drop herdr
-  fi
+  # repo) replaces the herdr TUI that omarchy-base.packages preinstalls. The
+  # TUI is left installed: removing it is up to you.
   omarchy_pkg_add "herdr-app"
   omarchy_pkg_add "dbeaver packer yaak"
   omarchy_pkg_add "proton-vpn-gtk-app"
