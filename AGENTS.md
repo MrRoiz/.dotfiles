@@ -174,7 +174,9 @@ reference the active theme's colors.
   `~/.config/omarchy/backgrounds/nightfall/`.
 - Herdr app — the `tui` layout sets `"theme": "omarchy"`, the
   `themes/omarchy.json` Omarchy regenerates on every theme change, and the
-  `tui` mod draws with `theme()` color names only; the one exception is
+  `tui` mod draws with `theme()` color names only (destructive actions, like
+  closing what ends terminals, in the theme's red: `DESTRUCTIVE_COLOR` in
+  `cells.js`); the one exception is
   Claude Code's mascot, drawn in the Claude logo's own `CLAWD_COLOR`
   (`mods/tui/icons/clawd.js`). Its fonts, size and ligatures match kitty's,
   set in `templates/herdr-app/settings.json`. The app draws an opaque window on
@@ -188,9 +190,11 @@ reference the active theme's colors.
   sidebar (spaces, agents), the bottom tab bar and the prefix mode (`ctrl-b`,
   bound in `keys.json`'s `layout:tui` section; herdr's default `[keys]`,
   listed once in `PREFIX_ACTIONS` in `prefix/actions.js`). Its overlays, the
-  keybinds sheet (`prefix ?`, `prefix/keybinds.js`) and the goto navigator
-  (`prefix g`, `goto/`), are parts of the same mod (`OVERLAY_VIEWS` in
-  `main.js`) and draw their frame, search line and list with `dialog.js`;
+  keybinds sheet (`prefix ?`, `prefix/keybinds.js`), the goto navigator
+  (`prefix g`, `goto/`), and the rename prompt and close confirmation
+  (`prefix W/T/P`, `prefix D/X/x`, `prompts/`), are parts of the same mod
+  (`OVERLAY_VIEWS` in `main.js`) and draw their frame, lines and list with
+  `dialog.js`;
   `overlay.js` opens and closes overlays. Program icons and Claude Code's
   mascot (its poses in `icons/clawd.js`, its grid in `icons/sprite.js`) live
   in `icons/`. The tab bar's layout block is a fixed 22 px

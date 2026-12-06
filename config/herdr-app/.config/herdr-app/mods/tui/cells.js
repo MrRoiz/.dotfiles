@@ -18,6 +18,9 @@ export const ROW_PADDING_PX = 6;
 export const BORDER_PX = 1;
 // The accent bar on the edge of a selected row or tab.
 export const ACCENT_BAR_PX = 2;
+// The theme color of destructive actions (closing what ends terminals): the
+// theme's red.
+export const DESTRUCTIVE_COLOR = "ansi1";
 // No color at all, so an unselected row keeps its bar's room.
 export const TRANSPARENT = "#00000000";
 // Nerd Font's git branch glyph (nf-dev-git_branch).
@@ -87,14 +90,15 @@ export function sectionHeading({ text, count }) {
     .child(rule);
 }
 
-// A line of key hints, given as [key, action] pairs: each key in the accent
-// color and what it does dimmed, dot-separated.
+// A line of key hints, given as [key, action, color?] triples: each key in
+// its theme color (the accent by default) and what it does dimmed,
+// dot-separated.
 export function hintLine(hints) {
   const t = theme();
   const { line, charWidth } = cellMetrics();
   const dot = () => div().flex_none().px(charWidth).text_color(t.dim).child(HINT_SEPARATOR);
-  const hint = ([key, action]) => [
-    div().flex_none().text_color(t.accent).child(key),
+  const hint = ([key, action, color = "accent"]) => [
+    div().flex_none().text_color(t[color]).child(key),
     div().flex_none().pl(charWidth).text_color(t.dim).child(action),
   ];
   const parts = hints.flatMap((pair, index) => (index ? [dot(), ...hint(pair)] : hint(pair)));

@@ -3,7 +3,7 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { theme } from "herdr";
-import { cellMetrics, sectionHeading, hintLine } from "../cells.js";
+import { cellMetrics, sectionHeading, hintLine, DESTRUCTIVE_COLOR } from "../cells.js";
 import { keyToken, keyLabel, typeInto, ROW_MOVES } from "../keys.js";
 import { dialogFrame, searchLine, separator, RowWindow } from "../dialog.js";
 import { closeSelf } from "../overlay.js";
@@ -27,7 +27,12 @@ const PAGE_MOVES = { pagedown: 1, pageup: -1 };
 // Every listed action as the sheet writes it; the table does not change.
 const ACTION_BINDINGS = PREFIX_ACTIONS
   .filter((action) => action.section)
-  .map((action) => ({ section: action.section, keys: `prefix+${shownKey(action)}`, label: action.label }));
+  .map((action) => ({
+    section: action.section,
+    keys: `prefix+${shownKey(action)}`,
+    label: action.label,
+    isDestructive: Boolean(action.isDestructive),
+  }));
 
 export class KeybindsSheet {
   constructor(cx) {
@@ -125,7 +130,8 @@ function keybindRow({ row, hasThumb }) {
     .font_bold()
     .text_color(t.ansi5)
     .child(row.keys ?? "");
-  const label = div().flex_1().truncate().text_color(t.foreground).child(row.label ?? "");
+  const labelColor = row.isDestructive ? t[DESTRUCTIVE_COLOR] : t.foreground;
+  const label = div().flex_1().truncate().text_color(labelColor).child(row.label ?? "");
   const content = row.section
     ? div().flex_1().child(sectionHeading({ text: row.section }))
     : h_flex().flex_1().min_w(0).child(keys).child(label);
@@ -150,7 +156,11 @@ function keybindRows(query) {
       rows.push({ section: binding.section });
       section = binding.section;
     }
-    rows.push({ keys: binding.keys, label: binding.label });
+    rows.push({
+      keys: binding.keys,
+      label: binding.label,
+      isDestructive: binding.isDestructive,
+    });
   }
   return rows;
 }

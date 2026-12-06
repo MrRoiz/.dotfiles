@@ -3,24 +3,23 @@
 import { props, spaces, openOverlay, closeOverlay } from "herdr";
 
 export const TUI_MOD = "tui";
-// The size the TUI's dialogs share, as wide as herdr's keybinds sheet; a
+// The size of the TUI's list dialogs, as wide as herdr's keybinds sheet; a
 // longer list scrolls inside it.
-const OVERLAY_WIDTH_PX = 640;
-const OVERLAY_HEIGHT_PX = 480;
+const LIST_DIALOG_SIZE = { width: 640, height: 480 };
 const CONTEXT_MENU_MOD = "menu";
 const CONTEXT_MENU_WIDTH_PX = 216;
 const WORKTREE_MOD = "worktree";
 const WORKTREE_DIALOG = { width: 440, height: 260 };
 
-// Opens one of this mod's parts as a frameless dialog.
-export function openPart(part) {
+// Opens one of this mod's parts as a frameless dialog of `size` px (a list
+// dialog's by default), handing it `partProps` beside its name.
+export function openPart({ part, size = LIST_DIALOG_SIZE, partProps = {} }) {
   openOverlay({
     mod: TUI_MOD,
     kind: "dialog",
     frame: "none",
-    width: OVERLAY_WIDTH_PX,
-    height: OVERLAY_HEIGHT_PX,
-    props: { part },
+    ...size,
+    props: { part, ...partProps },
   });
 }
 

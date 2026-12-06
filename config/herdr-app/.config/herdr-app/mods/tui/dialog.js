@@ -1,5 +1,5 @@
-// What the TUI's dialogs draw: their rounded frame, search line and rule,
-// and a list that scrolls in whole rows.
+// What the TUI's dialogs draw: their rounded frame, search and input lines
+// and rule, a list that scrolls in whole rows, and a short prompt's size.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { settings, theme } from "herdr";
@@ -8,10 +8,13 @@ import { cellMetrics, ROW_PADDING_PX, BORDER_PX } from "./cells.js";
 const SEARCH_PROMPT = "/ ";
 const SEARCH_CURSOR = "▏";
 const DIALOG_RADIUS_PX = 6;
+// How many cells wide a short prompt (rename, confirm) is.
+const PROMPT_COLUMNS = 52;
 
-// A dialog's box: a rounded accent border with `title` set into its top edge
-// and, if given, `badge` at that edge's right end; `body` fills the box.
-export function dialogFrame({ title, badge, body }) {
+// A dialog's box: a rounded border in theme color `color` (the accent by
+// default) with `title` set into its top edge and, if given, `badge` at that
+// edge's right end; `body` fills the box.
+export function dialogFrame({ title, badge, body, color = "accent" }) {
   const t = theme();
   const { line, charWidth } = cellMetrics();
   const halfLine = line / 2;
@@ -32,10 +35,10 @@ export function dialogFrame({ title, badge, body }) {
     .pt(halfLine)
     .px(ROW_PADDING_PX)
     .border(BORDER_PX)
-    .border_color(t.accent)
+    .border_color(t[color])
     .rounded(DIALOG_RADIUS_PX)
     .child(body);
-  const titleLabel = onTopEdge(title).left(charWidth).font_bold().text_color(t.accent);
+  const titleLabel = onTopEdge(title).left(charWidth).font_bold().text_color(t[color]);
   const badgeLabel = () => onTopEdge(badge).right(charWidth).text_color(t.dim);
 
   return v_flex()
@@ -65,6 +68,38 @@ export function searchLine({ text, isPlaceholder, isEditing, trailing = "" }) {
     .when(isEditing, (el) => el.child(cursor))
     .child(div().flex_1())
     .child(end);
+}
+
+// Text being typed, with the cursor after it; `placeholder` dims in its place
+// while it is empty.
+export function inputLine({ text, placeholder }) {
+  const t = theme();
+  const { line } = cellMetrics();
+  const isEmpty = text === "";
+  const typed = div().truncate().text_color(t.foreground).child(text);
+  const cursor = div().flex_none().text_color(t.accent).child(SEARCH_CURSOR);
+  const hint = div().truncate().text_color(t.dim).child(placeholder);
+
+  return h_flex()
+    .h(line)
+    .flex_none()
+    .items_center()
+    .child(typed)
+    .child(cursor)
+    .when(isEmpty, (el) => el.child(hint));
+}
+
+// The overlay size, in px, of a short prompt `rows` lines high: the rows, the
+// frame's border, and the half lines its title edge takes above them.
+export function promptSize(rows) {
+  const { line, charWidth } = cellMetrics();
+  const titleEdge = line;
+  const sides = 2 * (ROW_PADDING_PX + BORDER_PX);
+
+  return {
+    width: Math.ceil(PROMPT_COLUMNS * charWidth + sides),
+    height: titleEdge + rows * line + 2 * BORDER_PX,
+  };
 }
 
 // A full-width rule through the middle of one row.

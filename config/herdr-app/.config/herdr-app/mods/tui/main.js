@@ -13,6 +13,8 @@ import { startSpriteClock } from "./icons/program-icon.js";
 import { PrefixMode } from "./prefix/mode.js";
 import { KeybindsSheet } from "./prefix/keybinds.js";
 import { GotoNavigator } from "./goto/navigator.js";
+import { RenamePrompt } from "./prompts/rename.js";
+import { CloseConfirmation } from "./prompts/close.js";
 
 const PREFIX_PART = "prefix";
 
@@ -26,6 +28,8 @@ const OVERLAY_VIEWS = {
   [PREFIX_PART]: { create: (cx) => new PrefixMode(cx), hasIcons: false },
   goto: { create: (cx) => new GotoNavigator(cx), hasIcons: true },
   keybinds: { create: (cx) => new KeybindsSheet(cx), hasIcons: false },
+  rename: { create: (cx) => new RenamePrompt(cx), hasIcons: false },
+  close: { create: (cx) => new CloseConfirmation(cx), hasIcons: false },
 };
 
 export default class Tui extends View {
