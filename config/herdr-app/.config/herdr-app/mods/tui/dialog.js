@@ -49,8 +49,9 @@ export function dialogFrame({ title, badge, body, color = "accent" }) {
     .when(Boolean(badge), (el) => el.child(badgeLabel()));
 }
 
-// "/ text", dim when it is a placeholder, with the cursor after it while
-// editing; `trailing` sits at the right end (a count).
+// "/ text", dim when it is a placeholder, with the cursor while editing:
+// after typed text, but before a placeholder, which stands in for nothing
+// typed. `trailing` sits at the right end (a count).
 export function searchLine({ text, isPlaceholder, isEditing, trailing = "" }) {
   const t = theme();
   const { line } = cellMetrics();
@@ -58,14 +59,17 @@ export function searchLine({ text, isPlaceholder, isEditing, trailing = "" }) {
   const label = div().truncate().text_color(isPlaceholder ? t.dim : t.foreground).child(text);
   const cursor = div().flex_none().text_color(t.accent).child(SEARCH_CURSOR);
   const end = div().flex_none().text_color(t.dim).child(trailing);
+  const hasCursorBeforeText = isEditing && isPlaceholder;
+  const hasCursorAfterText = isEditing && !isPlaceholder;
 
   return h_flex()
     .h(line)
     .flex_none()
     .items_center()
     .child(prompt)
+    .when(hasCursorBeforeText, (el) => el.child(cursor))
     .child(label)
-    .when(isEditing, (el) => el.child(cursor))
+    .when(hasCursorAfterText, (el) => el.child(cursor))
     .child(div().flex_1())
     .child(end);
 }
