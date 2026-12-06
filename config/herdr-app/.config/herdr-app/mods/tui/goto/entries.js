@@ -31,11 +31,11 @@ export function terminalGroups({ query, status }) {
 }
 
 // One terminal as goto lists it: what runs there (the name someone gave the
-// pane, else the title its program set), its tab, the program (its name, and
-// the program itself for its icon) and its state.
+// pane, else the title its program set, else its folder), its tab, the
+// program (its name, and the program itself for its icon) and its state.
 function terminalEntry({ pane, tab, space }) {
   const programName = pane.program?.name ?? NO_PROGRAM;
-  const label = pane.name ?? (stripTitle(pane.title) || programName);
+  const label = pane.name ?? (programTitle(pane) || folderName(pane.cwd) || programName);
   const tabLabel = tab.named ? `${tab.index}:${tab.name}` : `tab ${tab.index}`;
   const state = pane.status ?? NO_STATUS;
   const searchText = [space.name, label, tabLabel, programName, state, pane.cwd]
@@ -56,4 +56,18 @@ function terminalEntry({ pane, tab, space }) {
     state,
     searchText,
   };
+}
+
+// The title the pane's program set, or "" when it set none: the app then
+// titles the pane with its terminal's address (a plain shell's "t1m"), which
+// says nothing about what runs there.
+function programTitle(pane) {
+  const title = stripTitle(pane.title);
+  return title === pane.terminal ? "" : title;
+}
+
+// The last folder of `path` ("/home/me/work/app" → "app"), or "" without one.
+function folderName(path) {
+  const folders = (path ?? "").split("/").filter(Boolean);
+  return folders.at(-1) ?? "";
 }
