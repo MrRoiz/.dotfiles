@@ -9,7 +9,7 @@ set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 # The packages scripts/omarchy.sh stows together (its STOW_PACKAGES)...
-DEFAULT_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
+DEFAULT_PACKAGES=(kitty herdr herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
 # ...and the ones it stows in steps of their own.
 SEPARATE_PACKAGES=(hypr wireplumber alsa-card-profile)
 
@@ -59,10 +59,11 @@ require_installer_run() {
 }
 
 # Whether a package ships the whole ~/.config/<pkg> folder, which is then one
-# link into the repo.
+# link into the repo. herdr-app ships only some files of its folder: the app
+# keeps its own state there.
 is_whole_folder_package() {
   local pkg=$1
-  [[ -d $DOTFILES_DIR/config/$pkg/.config/$pkg ]]
+  [[ $pkg != herdr-app && -d $DOTFILES_DIR/config/$pkg/.config/$pkg ]]
 }
 
 # Clears the way for a package that links single files into a folder Omarchy
@@ -106,6 +107,14 @@ prepare_package() {
       mkdir -p "$HOME/.agents"
       back_up_unlinked "$HOME/.agents/AGENTS.md"
       rm -f "$HOME/.agents/AGENTS.md"
+      ;;
+    herdr-app)
+      # The app keeps its own layouts and mods beside ours. mods/tui itself
+      # stays one folder link: the app refuses a mod whose files link outside
+      # its folder, which rules out --no-folding. Ours replaces the whole
+      # keymap, so Omarchy's plain keys.json goes.
+      mkdir -p "$HOME/.config/herdr-app/layouts" "$HOME/.config/herdr-app/mods"
+      rm -f "$HOME/.config/herdr-app/keys.json"
       ;;
   esac
 }

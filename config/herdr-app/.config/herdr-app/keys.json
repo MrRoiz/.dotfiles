@@ -1,0 +1,9 @@
+{
+  "layout:tui": {
+    "ctrl-b": "mod.open:tui"
+  },
+  "terminal": {
+    "ctrl-shift-c": "terminal.copy",
+    "ctrl-shift-v": "terminal.paste"
+  }
+}

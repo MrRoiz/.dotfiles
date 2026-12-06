@@ -17,6 +17,10 @@ main() {
   # Claude Code rewrites settings.json (model, effort, theme). The claude-work
   # account links its settings.json to this one.
   merge_json_template "$TEMPLATES_DIR/claude/settings.json" "$HOME/.claude/settings.json"
+
+  # The Herdr app rewrites settings.json too. The template sets kitty's font,
+  # size and ligatures, so the two terminals look the same.
+  merge_json_template "$TEMPLATES_DIR/herdr-app/settings.json" "$HOME/.config/herdr-app/settings.json"
 }
 
 merge_json_template() {

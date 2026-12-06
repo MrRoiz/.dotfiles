@@ -62,7 +62,7 @@ OWNED_PLUGINS=(
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
 # were never omarchy-relevant.
-STOW_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
+STOW_PACKAGES=(kitty herdr herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
 
 # =============================================================================
 # Local Helpers
@@ -71,6 +71,14 @@ STOW_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop oma
 # in scripts/setup/ (those are the non-omarchy installer's helpers and pull
 # in functions irrelevant here, like stow_dotfiles / setup_sddm). The few
 # helpers the flow still needs are inlined below.
+
+# Whether a package ships the whole ~/.config/<pkg> folder, which is then one
+# link into the repo. herdr-app ships only some files of its folder: the app
+# keeps its own state there.
+is_whole_folder_package() {
+  local pkg=$1
+  [[ $pkg != herdr-app && -d $DOTFILES_DIR/config/$pkg/.config/$pkg ]]
+}
 
 # rnvim: drop Omarchy's prebuilt LazyVim config (omarchy-nvim) and replace it
 # with the user's rnvim setup. omarchy-nvim ships ~/.config/nvim as part of
@@ -543,13 +551,13 @@ setup_omarchy_defaults() {
 stow_personal_dotfiles() {
   print_step "Stowing personal dotfiles"
 
+  # Only a package that ships the whole folder owns it. One that ships single
+  # files must not delete a same-named folder the app uses: the spotify
+  # package ships spotify-flags.conf, and ~/.config/spotify holds the login.
   for pkg in "${STOW_PACKAGES[@]}"; do
-    # Wipe ~/.config/<pkg> only when this package provides that whole folder
-    # (config/<pkg>/.config/<pkg>/). Packages that provide single files, like
-    # spotify-flags.conf, must not delete a same-named folder the app itself
-    # uses: ~/.config/spotify holds Spotify's login.
-    [[ -d "$DOTFILES_DIR/config/$pkg/.config/$pkg" ]] || continue
-    rm -rf "$HOME/.config/$pkg"
+    if is_whole_folder_package "$pkg"; then
+      rm -rf "$HOME/.config/$pkg"
+    fi
   done
   # Drop .config dirs whose apps are not installed on Omarchy.
   for pkg in hyprland swaync vicinae waybar wlogout satty sherlock; do
@@ -584,6 +592,13 @@ stow_personal_dotfiles() {
   fi
   rm -f "$HOME/.agents/AGENTS.md"
 
+  # The Herdr app keeps its own layouts and mods beside ours. mods/tui itself
+  # stays one folder link: the app refuses a mod whose files link outside its
+  # folder, which rules out --no-folding. Ours replaces the whole keymap, so
+  # Omarchy's plain keys.json goes.
+  mkdir -p "$HOME/.config/herdr-app/layouts" "$HOME/.config/herdr-app/mods"
+  rm -f "$HOME/.config/herdr-app/keys.json"
+
   cd "$DOTFILES_DIR/config"
   stow --restow -t "$HOME" "${STOW_PACKAGES[@]}"
   cd "$HOME"
@@ -600,10 +615,10 @@ stow_personal_dotfiles() {
   omarchy-agent-instructions
 }
 
-# Merge templates/claude/settings.json into Claude Code's untracked
-# settings.json; refresh-templates (bin package) owns the merge.
-setup_claude_settings() {
-  print_substep "Merging the Claude Code settings template"
+# Merge templates/ into the files Claude Code and the Herdr app rewrite
+# themselves; refresh-templates (bin package) owns the merge.
+merge_app_templates() {
+  print_substep "Merging the app templates"
   "$DOTFILES_DIR/config/bin/.local/bin/refresh-templates"
 }
 
@@ -717,7 +732,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   # also removes the old .config entries Omarchy shipped so stow does not
   # conflict, plus the dirs for apps we no longer install here.
   stow_personal_dotfiles
-  setup_claude_settings
+  merge_app_templates
   stow_hypr_overrides
   setup_headset_mic
   setup_hdmi_audio

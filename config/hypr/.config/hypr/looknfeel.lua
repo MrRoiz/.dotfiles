@@ -12,6 +12,10 @@ hl.config({
 -- 1.0 / 0.985). Keep every window fully opaque instead.
 o.window(".*", { opacity = "1 1" })
 
+-- The Herdr app draws an opaque window on Hyprland, so it cannot make only its
+-- background see-through as kitty does: the whole window gets this opacity.
+o.window("^herdr-app$", { opacity = "0.9 0.9" })
+
 -- Zen's Little Zen mini window for opened links (1.25b+) opens titled
 -- "Little Zen" before its page title loads; float it like Arc's Little Arc,
 -- wide and short.

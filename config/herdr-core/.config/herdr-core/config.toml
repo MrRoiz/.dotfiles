@@ -1,0 +1,4 @@
+# herdr-core runs every Herdr app terminal. Start zsh directly: the login shell
+# is bash, whose exec-zsh drop-in only fires at SHLVL 1, which a core terminal
+# is not, so terminals would otherwise run bash. Read when the core starts.
+shell = ["/usr/bin/zsh"]

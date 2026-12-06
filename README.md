@@ -70,8 +70,10 @@ bash ~/.dotfiles/scripts/omarchy.sh
      with `helium-browser-bin` commented out as a TODO to PR into OPR)
 3. **Configures**:
    - Stows only the packages whose apps are installed on Omarchy
-     (`kitty`, `herdr`, `opencode`, `mega`, `starship`) and removes
-     `~/.config/<pkg>` for them and for the dropped apps
+     (`kitty`, `herdr`, `herdr-app`, `herdr-core`, `opencode`, `mega`,
+     `starship`) and removes `~/.config/<pkg>` for them (except
+     `herdr-app`, whose folder the app keeps its own state in) and for the
+     dropped apps
      (`hyprland`, `swaync`, `vicinae`, `waybar`, `wlogout`, `satty`,
      `sherlock`) so `stow` does not conflict. The `wireplumber` package is
      stowed separately for the headset-mic helper (see

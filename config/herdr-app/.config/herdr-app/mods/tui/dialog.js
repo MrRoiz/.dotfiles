@@ -1,0 +1,138 @@
+// What the TUI's dialogs draw: their rounded frame, search line and rule,
+// and a list that scrolls in whole rows.
+import { div } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
+import { settings, theme } from "herdr";
+import { cellMetrics, ROW_PADDING_PX, BORDER_PX } from "./cells.js";
+
+const SEARCH_PROMPT = "/ ";
+const SEARCH_CURSOR = "▏";
+const DIALOG_RADIUS_PX = 6;
+
+// A dialog's box: a rounded accent border with `title` set into its top edge
+// and, if given, `badge` at that edge's right end; `body` fills the box.
+export function dialogFrame({ title, badge, body }) {
+  const t = theme();
+  const { line, charWidth } = cellMetrics();
+  const halfLine = line / 2;
+  const onTopEdge = (text) => div()
+    .absolute()
+    .top(0)
+    .h(line)
+    .px(charWidth / 2)
+    .flex()
+    .items_center()
+    .bg(t.background)
+    .child(text);
+
+  const box = v_flex()
+    .flex_1()
+    .min_h(0)
+    .mt(halfLine)
+    .pt(halfLine)
+    .px(ROW_PADDING_PX)
+    .border(BORDER_PX)
+    .border_color(t.accent)
+    .rounded(DIALOG_RADIUS_PX)
+    .child(body);
+  const titleLabel = onTopEdge(title).left(charWidth).font_bold().text_color(t.accent);
+  const badgeLabel = () => onTopEdge(badge).right(charWidth).text_color(t.dim);
+
+  return v_flex()
+    .relative()
+    .size_full()
+    .child(box)
+    .child(titleLabel)
+    .when(Boolean(badge), (el) => el.child(badgeLabel()));
+}
+
+// "/ text", dim when it is a placeholder, with the cursor after it while
+// editing; `trailing` sits at the right end (a count).
+export function searchLine({ text, isPlaceholder, isEditing, trailing = "" }) {
+  const t = theme();
+  const { line } = cellMetrics();
+  const prompt = div().flex_none().text_color(t.dim).child(SEARCH_PROMPT);
+  const label = div().truncate().text_color(isPlaceholder ? t.dim : t.foreground).child(text);
+  const cursor = div().flex_none().text_color(t.accent).child(SEARCH_CURSOR);
+  const end = div().flex_none().text_color(t.dim).child(trailing);
+
+  return h_flex()
+    .h(line)
+    .flex_none()
+    .items_center()
+    .child(prompt)
+    .child(label)
+    .when(isEditing, (el) => el.child(cursor))
+    .child(div().flex_1())
+    .child(end);
+}
+
+// A full-width rule through the middle of one row.
+export function separator() {
+  const t = theme();
+  const { line } = cellMetrics();
+  const rule = div().w_full().h(BORDER_PX).bg(t.border);
+  return div().h(line).flex_none().flex().items_center().child(rule);
+}
+
+// The rows of a list that fit its box, as many as its measured height holds.
+export class RowWindow {
+  constructor() {
+    this.topRow = 0;
+    this.heightPx = 0;
+  }
+
+  capacity() {
+    const { line } = cellMetrics();
+    return Math.max(1, Math.floor(this.heightPx / line));
+  }
+
+  scrollToTop() {
+    this.topRow = 0;
+  }
+
+  scrollBy(rows) {
+    this.topRow += rows;
+  }
+
+  scrollByPages(pages) {
+    this.topRow += pages * this.capacity();
+  }
+
+  // Scrolls as little as it takes to show rows `first` through `last`.
+  reveal({ first, last }) {
+    const capacity = this.capacity();
+    if (first < this.topRow) this.topRow = first;
+
+    const lastShown = this.topRow + capacity - 1;
+    if (last > lastShown) this.topRow = last - capacity + 1;
+  }
+
+  // The rows in view, never scrolled past either end.
+  visible(rows) {
+    const capacity = this.capacity();
+    const lastTop = Math.max(0, rows.length - capacity);
+    this.topRow = Math.min(lastTop, Math.max(0, this.topRow));
+    return rows.slice(this.topRow, this.topRow + capacity);
+  }
+
+  // The list's box, filling the space left, drawing `rows` (elements already
+  // cut to visible()) or `emptyText`; it reports its height here.
+  list({ id, rows, emptyText }) {
+    const t = theme();
+    const { line } = cellMetrics();
+    const empty = div().h(line).text_color(t.muted).child(emptyText);
+
+    return v_flex()
+      .id(id)
+      .flex_1()
+      .min_h(0)
+      .overflow_hidden()
+      .on_size_change((size, cx) => {
+        this.heightPx = size.height / settings().zoom;
+        cx.notify();
+      })
+      .when(!rows.length, (el) => el.child(empty))
+      .children(rows);
+  }
+}

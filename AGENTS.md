@@ -53,6 +53,8 @@ Change only the lines the task requires; anything else is noise that slows revie
     Code reads through the `.claude/skills` symlink.
 - `templates/<app>/` — tracked settings the installer merges into files an
   app rewrites itself (not stowed), e.g. `templates/claude/settings.json`.
+  `templates/herdr-app/settings.json` holds kitty's font, size (in pixels)
+  and ligatures, copied by hand: change it with kitty.conf.
 - `zsh/` — sourced by the Omarchy setup after the omarchy-zsh template.
   `setup.sh` chains the user's aliases / functions. The prompt is
   omarchy-zsh's starship and zsh-syntax-highlighting + history-search
@@ -65,12 +67,13 @@ Change only the lines the task requires; anything else is noise that slows revie
 ## Commands
 
 - Install / re-run: `~/.dotfiles/scripts/omarchy.sh`
-- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `claude-desktop`, `omarchy-themes`, `omarchy-menu`, `claude` and `agents`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes`, `extensions` and `~/.agents` real directories.
-- Templates: `refresh-templates` merges `templates/` into the live files (e.g. `~/.claude/settings.json`) after editing a template; the installer runs it too.
+- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `claude-desktop`, `omarchy-themes`, `omarchy-menu`, `herdr-app`, `herdr-core`, `claude` and `agents`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes`, `extensions`, `~/.config/herdr-app` and `~/.agents` real directories.
+- Templates: `refresh-templates` merges `templates/` into the live files (e.g. `~/.claude/settings.json`, `~/.config/herdr-app/settings.json`) after editing a template; the installer runs it too.
 - Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
 - Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).
 - ntfy: `omarchy-ntfy show` prints the channel id; `omarchy-ntfy send "Title" "Body"` pushes a notification. The channel lives in `~/.config/ntfy-sender/config.json` (0600) and is never tracked in the repo.
 - herdr: edit `config/herdr/.config/omarchy/themed/herdr.toml.tpl`, then `omarchy theme refresh` renders it into `~/.local/state/omarchy/current/theme/herdr.toml` (which `~/.config/herdr/config.toml` links to) and the theme-set hook reloads herdr; `herdr config check` validates the result.
+- Herdr app: `herdr-app check ~/.config/herdr-app/mods/tui` after editing the `tui` mod, then `herdr-app do layout.switch --name main` and back to `tui`: the app does not hot-reload mods through the Stow symlink. `herdr-app status` lists errors; `herdr-app shot <file>.png` captures the window.
 - Validate JSON/JSONC: `python3 -c "import json;json.load(open('<file>'))"`
 
 ## Keymaps
@@ -91,7 +94,9 @@ Change only the lines the task requires; anything else is noise that slows revie
   the client and server both run `/usr/bin/herdr`.
 - Herdr panes start zsh via `terminal.default_shell`; bash's exec-zsh drop-in
   only fires at `SHLVL 1`, so panes would otherwise be bash and miss
-  zsh-syntax-highlighting.
+  zsh-syntax-highlighting. The Herdr app's terminals come from herdr-core,
+  which the `herdr-core` package points at zsh the same way (`shell` in
+  `config.toml`, read when the core starts).
 - The login shell on Omarchy is bash; zsh launches through the
   `omarchy-setup-zsh` drop-in (bash `exec`s zsh). Do not `chsh` to zsh
   — see https://github.com/omacom/omarchy/discussions/2495.
@@ -128,6 +133,19 @@ Change only the lines the task requires; anything else is noise that slows revie
   The `herdr` package also stows into `~/.config/omarchy/themed` and
   `~/.config/omarchy/hooks/theme-set.d`; Omarchy creates both itself, so they
   are real directories before Stow runs.
+- The `herdr-app` package stows single files into `~/.config/herdr-app`, where
+  the Herdr desktop app keeps its own state and rewrites its shipped layouts
+  and mods: `keys.json`, `layouts/tui.json` + `tui.svg` and `mods/tui/` (one
+  folder link). `omarchy.sh` and `restow` never wipe that folder
+  (`is_whole_folder_package` excludes it) and create `layouts/` and `mods/`
+  first, so Stow links only our files in them. Not `--no-folding`: the app
+  refuses a mod whose files link outside its folder. They drop the plain
+  `keys.json` Omarchy writes so Stow can link ours
+  (`omarchy-refresh-herdr-app` leaves a link alone). `keys.json` replaces the
+  app's whole keymap and binds only the `tui` layout's prefix (`ctrl-b`) and
+  terminal copy/paste, so every other key reaches the terminal's program
+  (nvim) and every command goes through the prefix. The app writes
+  `jsconfig.json` and `*.d.ts` into every mod folder (ignored).
 - `omarchy.sh`: the Arch repos and the Omarchy package repo are reached through `omarchy-pkg-add`; AUR packages are not installed by the script.
 - Git identity: Omarchy sets the personal name and email in `~/.config/git/config`.
   `setup_work_git_identity` in `omarchy.sh` asks for a work email and writes it to
@@ -167,3 +185,23 @@ reference the active theme's colors.
   `hooks/theme-set.d/herdr` runs `omarchy-restart-herdr` on every theme change,
   since herdr does not watch its config. Its built-in `terminal` theme was too
   coarse: the 16 ANSI colours have no subtle panel or selection shades.
+- Herdr app — the `tui` layout sets `"theme": "omarchy"`, the
+  `themes/omarchy.json` Omarchy regenerates on every theme change, and the
+  `tui` mod draws with `theme()` color names only; the one exception is
+  Claude Code's mascot, drawn in the Claude logo's own `CLAWD_COLOR`
+  (`mods/tui/icons/clawd.js`). Its fonts, size and ligatures match kitty's,
+  set in `templates/herdr-app/settings.json`. The app draws an opaque window on
+  Hyprland (`window_blur` and translucent theme colours had no effect), so
+  `looknfeel.lua` gives the whole `herdr-app` window a fixed 0.9 opacity.
+  The `tui` layout looks and works like the herdr TUI: `mods/tui/` draws the
+  sidebar (spaces, agents), the bottom tab bar and the prefix mode (`ctrl-b`,
+  bound in `keys.json`'s `layout:tui` section; herdr's default `[keys]`,
+  listed once in `PREFIX_ACTIONS` in `prefix/actions.js`). Its overlays, the
+  keybinds sheet (`prefix ?`, `prefix/keybinds.js`) and the goto navigator
+  (`prefix g`, `goto/`), are parts of the same mod (`OVERLAY_VIEWS` in
+  `main.js`) and draw their frame, search line and list with `dialog.js`;
+  `overlay.js` opens and closes overlays. Program icons and Claude Code's
+  mascot (its poses in `icons/clawd.js`, its grid in `icons/sprite.js`) live
+  in `icons/`. The tab bar's layout block is a fixed 22 px
+  (`layouts/tui.json`): one terminal line plus its border at the kitty font
+  size, so change it with the font size.

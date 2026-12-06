@@ -20,3 +20,7 @@
 **/herdr/*.tmp
 # Links to the config Omarchy renders from themed/herdr.toml.tpl
 **/herdr/config.toml
+
+# Herdr app type files it writes into every mod folder
+**/herdr-app/mods/**/jsconfig.json
+**/herdr-app/mods/**/*.d.ts

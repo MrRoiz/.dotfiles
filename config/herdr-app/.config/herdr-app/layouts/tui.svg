@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+  <rect width="160" height="100" fill="#0b0e14"/>
+  <g fill="#8a8f98" font-family="monospace" font-size="6">
+    <text x="4" y="9">spaces 2</text>
+    <text x="4" y="18">○ dotfiles</text>
+    <text x="4" y="27">✓ api</text>
+    <text x="4" y="42">agents 1</text>
+    <text x="4" y="51">◐ dotfiles</text>
+  </g>
+  <line x1="44" y1="0" x2="44" y2="100" stroke="#2a2f38"/>
+  <line x1="0" y1="35" x2="44" y2="35" stroke="#2a2f38"/>
+  <rect x="45.5" y="1.5" width="56" height="85" fill="none" stroke="#9aa0a6"/>
+  <rect x="102.5" y="1.5" width="56" height="85" fill="none" stroke="#2a2f38"/>
+  <line x1="44" y1="88" x2="160" y2="88" stroke="#2a2f38"/>
+  <rect x="46" y="89" width="20" height="11" fill="#3a3f47"/>
+  <g fill="#8a8f98" font-family="monospace" font-size="6">
+    <text x="49" y="97">1 zsh</text>
+    <text x="70" y="97">2</text>
+    <text x="134" y="97">ctrl-b ?</text>
+  </g>
+</svg>
