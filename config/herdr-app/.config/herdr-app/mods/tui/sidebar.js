@@ -1,4 +1,4 @@
-// The TUI sidebar: spaces as [state, name, tab count] / [branch] rows,
+// The TUI sidebar: spaces as [folder, name, state, tab count] / [branch] rows,
 // ordered by dragging, and agents as cards: the harness's icon as an avatar (Claude Code's mascot,
 // acting out the agent's status) beside [space, state] / [title] /
 // [harness · status].
@@ -23,8 +23,12 @@ import { Reorder } from "./reorder.js";
 // Nerd Font glyphs for the headings (nf-fa-folder, nf-md-robot).
 const SPACES_ICON = "";
 const AGENTS_ICON = "\u{f06a9}";
-// The branch line sits under the name, past the status symbol.
-const INDENT = "  ";
+// A space's marker before its name: a folder outline, open while the space
+// is shown (nf-md-folder_outline, nf-md-folder_open_outline), in a column
+// this many cells wide.
+const SPACE_MARKER = "\u{f0256}";
+const ACTIVE_SPACE_MARKER = "\u{f0dcf}";
+const SPACE_MARKER_CELLS = 2;
 const CARD_PADDING_Y_PX = ROW_PADDING_PX / 2;
 // Where a row's text starts: past the accent bar and the row's padding.
 const TEXT_INSET_PX = ACCENT_BAR_PX + ROW_PADDING_PX;
@@ -95,19 +99,29 @@ function listHeading({ icon, text, count }) {
     .child(sectionHeading({ text: `${icon} ${text}`, count }));
 }
 
-// A space: its state, name and tab count, then its branch. Right-click opens
-// its menu.
+// A space: its folder marker, name, state and tab count, then its branch.
+// Right-click opens its menu.
 function spaceRow(space) {
   const t = theme();
-  const { line } = cellMetrics();
-  const name = div().flex_1().truncate().text_color(space.active ? t.foreground : t.muted).child(` ${space.name}`);
+  const { line, charWidth } = cellMetrics();
+  const markerWidth = SPACE_MARKER_CELLS * charWidth;
+  // The branch line starts under the name, past the marker and its gap.
+  const branchIndent = markerWidth + ROW_PADDING_PX;
+  const marker = div()
+    .flex_none()
+    .w(markerWidth)
+    .text_color(space.active ? t.accent : t.dim)
+    .child(space.active ? ACTIVE_SPACE_MARKER : SPACE_MARKER);
+  const name = div().flex_1().truncate().text_color(space.active ? t.foreground : t.muted).child(space.name);
   const tabCount = div().flex_none().text_color(t.dim).child(String(space.tabs.length));
-  const branch = div().h(line).truncate().text_color(t.dim).child(`${INDENT}${branchLabel(space)}`);
+  const branch = div().h(line).pl(branchIndent).truncate().text_color(t.dim).child(branchLabel(space));
   const heading = h_flex()
     .h(line)
+    .gap(ROW_PADDING_PX)
     .items_center()
-    .child(statusSymbol(space.status))
+    .child(marker)
     .child(name)
+    .when(space.status !== null, (el) => el.child(statusSymbol(space.status)))
     .child(tabCount);
   const row = v_flex().id(`space-${space.id}`).px(ROW_PADDING_PX).py(CARD_PADDING_Y_PX).flex_none();
 
