@@ -38,3 +38,7 @@ o.bind("SUPER + SHIFT + S", "Move window to scratchpad", hl.dsp.window.move({ wo
 if not o.workspaces.enabled then
   o.rebind("SUPER + CTRL + TAB", "Former workspace", hl.dsp.focus({ workspace = "previous" }))
 end
+
+-- The Herdr app replaces the terminal on SUPER + RETURN; kitty stays the
+-- default terminal for everything else that opens one.
+o.rebind("SUPER + RETURN", "Herdr", o.launch("herdr-app"))
