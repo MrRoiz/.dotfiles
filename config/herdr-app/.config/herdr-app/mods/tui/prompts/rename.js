@@ -1,8 +1,9 @@
 // herdr's rename prompt (prefix W, T, P): the focused workspace, tab or
 // pane's name, typed over; Enter renames it, Esc cancels. An empty name gives
-// back the default (its folder, its number, no name).
+// back the default (its folder, its number, no name). The new-tab prompt
+// (prefix c) is the same prompt: Enter opens a tab with the name, Esc opens none.
 import { v_flex } from "gpui-base";
-import { props } from "herdr";
+import { props, run } from "herdr";
 import { hintLine } from "../cells.js";
 import { keyToken, typeInto } from "../keys.js";
 import { dialogFrame, inputLine, separator, promptSize } from "../dialog.js";
@@ -10,19 +11,38 @@ import { openPart, closeSelf } from "../overlay.js";
 import { focusedTarget, targetNoun, emptyNameHint, renameTarget } from "./targets.js";
 
 const PART = "rename";
-const HINTS = [
-  ["enter", "rename"],
-  ["esc", "cancel"],
-];
 // The input, a rule and the hints.
 const ROWS = 3;
+
+// Per purpose: the prompt's title, Enter's hint and what Enter does with the
+// typed name.
+const PURPOSES = {
+  rename: {
+    title: (target) => `rename ${targetNoun(target.kind)}`,
+    enterHint: "rename",
+    submit: ({ target, name }) => renameTarget({ kind: target.kind, id: target.id, name }),
+  },
+  newTab: {
+    title: () => "name new tab",
+    enterHint: "open",
+    // The tab is opened here, not before the prompt: right after tab.new the
+    // app still reports the old tab as focused, so it could not be named.
+    submit: ({ name }) => run("tab.new", name ? { name } : {}),
+  },
+};
 
 // Opens the prompt for the focused one of `kind` ("space", "tab", "pane").
 export function openRenamePrompt(kind) {
   const target = focusedTarget(kind);
   if (!target) return;
 
-  openPart({ part: PART, size: promptSize(ROWS), partProps: { target } });
+  openPart({ part: PART, size: promptSize(ROWS), partProps: { target, purpose: "rename" } });
+}
+
+// Opens the prompt that names a tab before opening it.
+export function openNewTabPrompt() {
+  const target = { kind: "tab", typed: "" };
+  openPart({ part: PART, size: promptSize(ROWS), partProps: { target, purpose: "newTab" } });
 }
 
 export class RenamePrompt {
@@ -30,6 +50,7 @@ export class RenamePrompt {
     this.handle = cx.focus_handle();
     this.handle.focus();
     this.target = props().target;
+    this.purpose = PURPOSES[props().purpose];
     this.name = this.target.typed;
   }
 
@@ -47,9 +68,8 @@ export class RenamePrompt {
   }
 
   rename() {
-    const { kind, id } = this.target;
     closeSelf();
-    renameTarget({ kind, id, name: this.name.trim() });
+    this.purpose.submit({ target: this.target, name: this.name.trim() });
   }
 
   render() {
@@ -59,13 +79,16 @@ export class RenamePrompt {
       .size_full()
       .child(input)
       .child(separator())
-      .child(hintLine(HINTS));
+      .child(hintLine([
+        ["enter", this.purpose.enterHint],
+        ["esc", "cancel"],
+      ]));
 
     return v_flex()
       .id("tui-rename")
       .track_focus(this.handle)
       .on_key_down((e, cx) => this.handleKey(e, cx))
       .size_full()
-      .child(dialogFrame({ title: `rename ${targetNoun(kind)}`, body }));
+      .child(dialogFrame({ title: this.purpose.title(this.target), body }));
   }
 }

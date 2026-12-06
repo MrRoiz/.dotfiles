@@ -5,7 +5,7 @@
 import { run, keys, agents, panes, focused } from "herdr";
 import { keyLabel, DIRECTION_KEYS } from "../keys.js";
 import { openPart, openWorktreeDialog, TUI_MOD } from "../overlay.js";
-import { openRenamePrompt } from "../prompts/rename.js";
+import { openRenamePrompt, openNewTabPrompt } from "../prompts/rename.js";
 import { openCloseConfirmation } from "../prompts/close.js";
 import { openSearch } from "../search/search.js";
 
@@ -49,7 +49,7 @@ export const PREFIX_ACTIONS = [
   { section: PREFIX_SECTIONS.spaces, key: "D", label: "close workspace", isDestructive: true, act: () => openCloseConfirmation("space") },
   { section: PREFIX_SECTIONS.spaces, key: "up", label: "previous workspace", act: () => run("space.prev") },
   { section: PREFIX_SECTIONS.spaces, key: "down", label: "next workspace", act: () => run("space.next") },
-  { section: PREFIX_SECTIONS.spaces, key: "c", label: "new tab", act: () => run("tab.new") },
+  { section: PREFIX_SECTIONS.spaces, key: "c", label: "new tab", act: () => openNewTabPrompt() },
   { section: PREFIX_SECTIONS.spaces, key: "T", label: "rename tab", act: () => openRenamePrompt("tab") },
   { section: PREFIX_SECTIONS.spaces, key: "p", label: "previous tab", act: () => run("tab.prev") },
   { section: PREFIX_SECTIONS.spaces, key: "n", label: "next tab", act: () => run("tab.next") },
