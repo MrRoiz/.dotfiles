@@ -72,7 +72,6 @@ Change only the lines the task requires; anything else is noise that slows revie
 - Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
 - Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).
 - ntfy: `omarchy-ntfy show` prints the channel id; `omarchy-ntfy send "Title" "Body"` pushes a notification. The channel lives in `~/.config/ntfy-sender/config.json` (0600) and is never tracked in the repo.
-- herdr: edit `config/herdr/.config/omarchy/themed/herdr.toml.tpl`, then `omarchy theme refresh` renders it into `~/.local/state/omarchy/current/theme/herdr.toml` (which `~/.config/herdr/config.toml` links to) and the theme-set hook reloads herdr; `herdr config check` validates the result.
 - Herdr app: `herdr-app check ~/.config/herdr-app/mods/tui` after editing the `tui` mod, then `herdr-app do layout.switch --name main` and back to `tui`: the app does not hot-reload mods through the Stow symlink. `herdr-app status` lists errors; `herdr-app shot <file>.png` captures the window.
 - Validate JSON/JSONC: `python3 -c "import json;json.load(open('<file>'))"`
 
@@ -88,15 +87,13 @@ Change only the lines the task requires; anything else is noise that slows revie
 
 ## Gotchas
 
-- herdr comes from the Omarchy package, so `pacman -Syu` and `omarchy update`
-  upgrade it; restart/reattach the client and server afterwards. It is not
-  mise-managed (unlike aws-cli, gh, just, sops, terraform and terragrunt), so
-  the client and server both run `/usr/bin/herdr`.
-- Herdr panes start zsh via `terminal.default_shell`; bash's exec-zsh drop-in
-  only fires at `SHLVL 1`, so panes would otherwise be bash and miss
-  zsh-syntax-highlighting. The Herdr app's terminals come from herdr-core,
-  which the `herdr-core` package points at zsh the same way (`shell` in
-  `config.toml`, read when the core starts).
+- The Herdr app (`herdr-app`, with `herdr-core`) comes from the Omarchy
+  package repo, so `pacman -Syu` and `omarchy update` upgrade it. It replaces
+  the herdr TUI, which `omarchy.sh` drops.
+- The Herdr app's terminals come from herdr-core, which the `herdr-core`
+  package starts in zsh (`shell` in `config.toml`, read when the core starts):
+  bash's exec-zsh drop-in only fires at `SHLVL 1`, so they would otherwise be
+  bash and miss zsh-syntax-highlighting.
 - The login shell on Omarchy is bash; zsh launches through the
   `omarchy-setup-zsh` drop-in (bash `exec`s zsh). Do not `chsh` to zsh
   — see https://github.com/omacom/omarchy/discussions/2495.
@@ -130,9 +127,6 @@ Change only the lines the task requires; anything else is noise that slows revie
 - `config/opencode/.config/opencode/` — only `opencode.json` + `tui.json` are tracked. `package.json`, `package-lock.json`, `node_modules/`, `bun.lock` are **OpenCode-generated artifacts** (gitignored). Never commit them.
 - `~/.config/<app>` is usually a **symlink into the repo** (Stow). Tools that copy into `~/.config` write *through* the symlink into the repo, so re-sourcing the affected tool picks the change up.
 - The `omarchy-themes` and `omarchy-menu` packages stow into `~/.config/omarchy`, which Omarchy owns. `omarchy.sh` and `restow` create `~/.config/omarchy/themes` and `~/.config/omarchy/extensions` first so Stow descends into them instead of folding the whole directory into a repo symlink (which would make Omarchy write its own configs into the repo).
-  The `herdr` package also stows into `~/.config/omarchy/themed` and
-  `~/.config/omarchy/hooks/theme-set.d`; Omarchy creates both itself, so they
-  are real directories before Stow runs.
 - The `herdr-app` package stows single files into `~/.config/herdr-app`, where
   the Herdr desktop app keeps its own state and rewrites its shipped layouts
   and mods: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/` and
@@ -178,13 +172,6 @@ reference the active theme's colors.
   tile the theme selector uses, and `backgrounds/yxrkm7-pink-lightning.png`
   (3840x2160); extra images can go in
   `~/.config/omarchy/backgrounds/nightfall/`.
-- herdr — its config is an Omarchy template
-  (`config/herdr/.config/omarchy/themed/herdr.toml.tpl`) whose `[theme.custom]`
-  tokens come from the active `colors.toml`. `omarchy.sh` links
-  `~/.config/herdr/config.toml` (untracked) to the rendered file once, and
-  `hooks/theme-set.d/herdr` runs `omarchy-restart-herdr` on every theme change,
-  since herdr does not watch its config. Its built-in `terminal` theme was too
-  coarse: the 16 ANSI colours have no subtle panel or selection shades.
 - Herdr app — the `tui` layout sets `"theme": "omarchy"`, the
   `themes/omarchy.json` Omarchy regenerates on every theme change, and the
   `tui` mod draws with `theme()` color names only; the one exception is

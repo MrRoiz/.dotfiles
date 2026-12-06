@@ -1,3 +1,0 @@
-#!/bin/bash
-# herdr does not watch its config; reload it so the newly rendered theme applies.
-omarchy-restart-herdr

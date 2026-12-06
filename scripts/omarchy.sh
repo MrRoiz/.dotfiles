@@ -62,7 +62,7 @@ OWNED_PLUGINS=(
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
 # were never omarchy-relevant.
-STOW_PACKAGES=(kitty herdr herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
+STOW_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
 
 # =============================================================================
 # Local Helpers
@@ -396,12 +396,18 @@ install_omarchy_packages() {
   omarchy_pkg_add "veracrypt"
 
   # Devtools
-  # proton-vpn-gtk-app straight from the Arch repos. lazydocker, lazygit and
-  # herdr stay on Omarchy's packages (all ship in omarchy-base.packages). The
+  # proton-vpn-gtk-app straight from the Arch repos. lazydocker and lazygit
+  # stay on Omarchy's packages (both ship in omarchy-base.packages). The
   # language toolchains — node, uv, terraform, terragrunt — and
   # aws-cli, gh, just, sops are mise-managed instead; see
   # install_mise_toolchains.
-  omarchy_pkg_add "lazydocker lazygit herdr"
+  omarchy_pkg_add "lazydocker lazygit"
+  # The Herdr desktop app (herdr-core comes with it, from the Omarchy package
+  # repo) replaces the herdr TUI that omarchy-base.packages preinstalls.
+  if omarchy-pkg-present herdr; then
+    omarchy-pkg-drop herdr
+  fi
+  omarchy_pkg_add "herdr-app"
   omarchy_pkg_add "dbeaver packer yaak"
   omarchy_pkg_add "proton-vpn-gtk-app"
   omarchy_pkg_add "wget bind stow"
@@ -428,8 +434,8 @@ install_omarchy_packages() {
 # they are declared through mise directly.
 # aws-cli-v2's, github-cli's, just's and sops's Omarchy packages are dropped
 # first so the tools track upstream releases instead of the lagging repo
-# packages. herdr, lazydocker and lazygit are not handled here: they stay on
-# Omarchy's packages (see install_omarchy_packages).
+# packages. lazydocker, lazygit and the Herdr app are not handled here: they
+# come from Omarchy's packages (see install_omarchy_packages).
 # =============================================================================
 
 install_mise_toolchains() {
@@ -604,10 +610,9 @@ stow_personal_dotfiles() {
   cd "$HOME"
   print_ok "Stowed: ${STOW_PACKAGES[*]}"
 
-  # herdr reads only ~/.config/herdr/config.toml: point it at the config
-  # Omarchy renders from the stowed themed/herdr.toml.tpl, then render it.
-  ln -sfn "$HOME/.local/state/omarchy/current/theme/herdr.toml" \
-    "$HOME/.config/herdr/config.toml"
+  # The Herdr app's tui layout uses the Omarchy theme, which Omarchy writes
+  # into ~/.config/herdr-app only once that folder exists: Stow just created
+  # it, so render the theme now.
   omarchy-theme-refresh
 
   # Omarchy links each agent harness's global instructions (~/.claude/CLAUDE.md,

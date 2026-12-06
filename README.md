@@ -70,10 +70,9 @@ bash ~/.dotfiles/scripts/omarchy.sh
      with `helium-browser-bin` commented out as a TODO to PR into OPR)
 3. **Configures**:
    - Stows only the packages whose apps are installed on Omarchy
-     (`kitty`, `herdr`, `herdr-app`, `herdr-core`, `opencode`, `mega`,
-     `starship`) and removes `~/.config/<pkg>` for them (except
-     `herdr-app`, whose folder the app keeps its own state in) and for the
-     dropped apps
+     (`kitty`, `herdr-app`, `herdr-core`, `opencode`, `mega`, `starship`)
+     and removes `~/.config/<pkg>` for them (except `herdr-app`, whose folder
+     the app keeps its own state in) and for the dropped apps
      (`hyprland`, `swaync`, `vicinae`, `waybar`, `wlogout`, `satty`,
      `sherlock`) so `stow` does not conflict. The `wireplumber` package is
      stowed separately for the headset-mic helper (see
@@ -81,9 +80,8 @@ bash ~/.dotfiles/scripts/omarchy.sh
      WirePlumber configs are preserved. The `alsa-card-profile` package is
      stowed separately for the combined analog + HDMI profile (see
      [HDMI audio](#hdmi-audio)).
-   - Links `~/.config/herdr/config.toml` to the herdr config Omarchy
-     renders from `themed/herdr.toml.tpl` and runs `omarchy-theme-refresh`,
-     so herdr takes its colours from the active Omarchy theme.
+   - Runs `omarchy-theme-refresh`, so Omarchy writes its theme into the
+     Herdr app's folder that Stow just created.
    - Sets `omarchy-default-browser zen` and `omarchy-default-terminal
      kitty` (the same commands the Omarchy launcher's defaults menu uses),
      and `omarchy-icons-set Original` so apps keep their own icons instead
@@ -217,9 +215,9 @@ needed.
 
 ## Notes
 
-- herdr comes from the Omarchy package, so `pacman -Syu` and `omarchy update`
-  upgrade it; restart/reattach the client and server afterwards. It is not
-  mise-managed: the client and server both run `/usr/bin/herdr`.
+- The Herdr app (`herdr-app`, with `herdr-core`) comes from the Omarchy
+  package repo, so `pacman -Syu` and `omarchy update` upgrade it. It replaces
+  the herdr TUI, which `omarchy.sh` drops.
 - MEGAcmd comes from MEGA's own pacman repo (`[DEB_Arch_Extra]`,
   `https://mega.nz/linux/repo/Arch_Extra/$arch`, configured in
   `/etc/pacman.conf`), so `pacman -Syu` and `omarchy update` upgrade it like
