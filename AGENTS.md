@@ -1,209 +1,153 @@
 # AGENTS.md
 
-Personal Omarchy dotfiles for `MrRoiz`, branched from a plain Arch + Hyprland
-repo and now trimmed to the Omarchy setup only. Managed with **GNU Stow**,
-pushed to `github.com:MrRoiz/.dotfiles` (`main`). No
-test/lint/CI tooling exists in this repo.
+Personal Omarchy dotfiles for `MrRoiz`, managed with **GNU Stow** and pushed to
+`github.com:MrRoiz/.dotfiles` (`main`). No test, lint or CI tooling exists;
+commits use Conventional Commits. `README.md` covers what the installer does
+and the audio helpers (headset mic, HDMI).
 
-## Project-wide look and feel (rule)
+## Rules
 
-**The whole system follows the Omarchy theme selected on the machine** — bar, notifications, terminal, launcher, lock screen, session menu, GTK, window borders, prompt, … Do **not** hardcode a palette in these dotfiles and do **not** vendor an off-theme named theme (e.g. Catppuccin): configs that draw color must reference the active theme's colors (ANSI names for terminal output, theme variables where an app offers them) so `omarchy theme set` re-themes everything with no dotfiles change. If an app only offers named themes, map it to the active theme; if a gap cannot be closed now, leave a clear note rather than pinning fixed values. Consistency with the selected Omarchy theme beats per-app cleverness.
+- **Follow the selected Omarchy theme.** Never hardcode a palette or vendor an
+  off-theme named theme: configs reference the active theme (ANSI names in
+  terminals, theme variables where an app has them) so `omarchy theme set`
+  re-themes everything. If an app only has named themes, map it to the active
+  one; if a gap can't be closed, leave a note instead of fixed values.
+- **Change the machine only through this repo.** Reading outside `~/.dotfiles`
+  is fine; modifying anything outside it needs the dev's approval. Apply
+  changes by adding them here and stowing or installing. When only a machine
+  change can settle a question, ask first (what you'd change, what it proves);
+  once approved, record the exact initial state, make the smallest change,
+  restore it, check the restore against the record and say what you restored.
+- **Bugs and gaps:** before calling something an Omarchy bug, run the
+  `validate-gap` skill (reproduce, rule out our overrides, search upstream).
+  Real bugs go in `KNOWN-GAPS.md` with their upstream ref and closing
+  condition; `gap-watch` retires workarounds once the fix is in stable. Ask
+  before filing upstream, removing a workaround or changing config during
+  validation.
 
-## Change boundaries (rule)
+## Layout
 
-**All changes must be made through this dotfiles repo.** Read-only exploration outside `~/.dotfiles` is allowed. Do **not** modify anything outside `~/.dotfiles` without explicit approval from the dev; unapproved external modifications are never allowed. Apply external changes by adding them to the repo and Stowing/installing from here, not by editing the live path directly. When only a change to the machine can settle a question, ask first: say what you would change and what it would prove (the dev may run it themselves). Once approved, record the exact initial state (values, not intent: the active card profile and sink list, the unit's state, the file's contents), make the smallest change that answers the question, restore that state, check the restore against the record, and say what you restored. Work that leaves a profile, service or file different from how it started is not finished.
-
-## Minimal diffs (rule)
-
-Change only the lines the task requires; anything else is noise that slows review. Don't reformat, re-align, re-indent, re-wrap or re-order unrelated code, comments or whitespace, and don't commit whitespace-only churn (e.g. collapsing comment padding, sorting keys, "tidying" a block you did not need to touch). If you spot unrelated drift, leave it as-is and mention it.
-
-## Gaps and bugs (rule)
-
-- Known gaps against upstream Omarchy are tracked in `KNOWN-GAPS.md`; the `gap-watch` skill re-checks them and retires local workarounds once a fix lands in stable.
-- When a possible bug comes up — in conversation or while working here — use the `validate-gap` skill before calling it a bug: confirm it reproduces, rule out this repo's own overrides, and check the Omarchy repos for an existing issue or PR. If it is a real bug, add it to `KNOWN-GAPS.md` with its upstream ref and the condition that closes it; if it is caused by our config, fix it here instead.
-- Do not file an upstream issue, remove a workaround, or change a config during validation without asking first.
-
-## How it is wired
-
-- `scripts/omarchy.sh` — the only installer. Self-contained: it does
-  not source other scripts.
-- `config/<app>/.config/<app>/…` — one **Stow package per app**; the
-  omarchy setup stows only the packages whose apps it installs (see
-  `STOW_PACKAGES` in `omarchy.sh`).
-- `agent/` — shared instructions and skills, kept once for both tools:
-  - `agent/instructions/` — global instructions loaded into every session,
-    one file per concern: `PRINCIPLES.md`, `ORGANIZATION.md`, `MODULARITY.md`,
-    `PATTERNS.md`, `CONFIGURATION.md`, `CHANGES.md`, `GIT.md` (signing, 1Password),
-    `NOTIFY.md` and `COMMUNICATION.md`. OpenCode loads them through
-    `instructions` in `opencode.json`; Claude Code imports them from
-    `~/.agents/AGENTS.md` (`config/agents` package), which Omarchy's
-    `omarchy-agent-instructions` links to `~/.claude/CLAUDE.md` (and to
-    OpenCode's `AGENTS.md`, git-ignored, which OpenCode reads besides
-    `instructions`); the installer and `restow agents` run it. A rule that fits no file
-    gets its own, added to both loaders. Keep them terse: each rule lives in
-    one file and no other file restates it.
-  - `agent/skills/` — shared skills: `polish`, `commit`, `solve-comments` and
-    `solve-conflicts`.
-    A skill relies on the global instructions instead of repeating them, and
-    keeps its `description` short, since descriptions load every session.
-    OpenCode loads the directory through
-    `skills` in `opencode.json`; `config/claude` links each skill into
-    `~/.claude/skills`, the only directory skills are read from. A new skill
-    needs that link; project-only skills stay in `.agents/skills`, which Claude
-    Code reads through the `.claude/skills` symlink.
-- `templates/<app>/` — tracked settings the installer merges into files an
-  app rewrites itself (not stowed), e.g. `templates/claude/settings.json`.
-  `templates/herdr-app/settings.json` holds kitty's font, size (in pixels)
-  and ligatures, copied by hand: change it with kitty.conf.
-- `zsh/` — sourced by the Omarchy setup after the omarchy-zsh template.
-  `setup.sh` chains the user's aliases / functions. The prompt is
-  omarchy-zsh's starship and zsh-syntax-highlighting + history-search
-  come from omarchy-zsh's zoptions; `zsh/setup.sh` adds dim history
-  autosuggestions from the `zsh-autosuggestions` package (`fg=8`, so it
-  follows the theme) and re-inits `try` under `~/Projects/tries`
-  (omarchy-zsh uses `~/Work/tries`). p10k and oh-my-zsh are
-  intentionally not used.
+- `scripts/omarchy.sh` — the only installer, self-contained and idempotent.
+  Packages come from the Arch repos and the Omarchy package repo through
+  `omarchy-pkg-add`.
+- `config/<pkg>/` — one Stow package per app, mirroring `$HOME`. The installer
+  stows `STOW_PACKAGES`; `restow` also knows the separate ones (`hypr`,
+  `wireplumber`, `alsa-card-profile`).
+- `templates/<app>/` — settings merged into files an app rewrites itself (not
+  stowed): `templates/claude/settings.json`, `templates/herdr-app/settings.json`.
+- `agent/` — instructions and skills shared by Claude Code and OpenCode (see
+  [Agents](#agents)). `.agents/skills/` holds this repo's own skills, read by
+  Claude Code through the `.claude/skills` symlink.
+- `zsh/` — sourced after the omarchy-zsh template; `setup.sh` chains aliases
+  and functions, adds `zsh-autosuggestions` (`fg=8`, follows the theme) and
+  re-inits `try` under `~/Projects/tries`. No oh-my-zsh or p10k.
 
 ## Commands
 
 - Install / re-run: `~/.dotfiles/scripts/omarchy.sh`
-- Restow: `restow` for all managed packages (including `hypr`, `wireplumber`, `alsa-card-profile`, `starship`, `spotify`, `claude-desktop`, `omarchy-themes`, `omarchy-menu`, `herdr-app`, `herdr-core`, `claude` and `agents`), or `restow <pkg>...` for some, e.g. after adding or removing files. Use it instead of a bare `stow --restow`: it clears the live files the partial packages own and keeps `~/.config/omarchy/themes`, `extensions`, `~/.config/herdr-app` and `~/.agents` real directories.
-- Templates: `refresh-templates` merges `templates/` into the live files (e.g. `~/.claude/settings.json`, `~/.config/herdr-app/settings.json`) after editing a template; the installer runs it too.
-- Omarchy bar clock format: `omarchy-bar set omarchy.clock format "<Qt format>"`
-- Menu extension: run `omarchy menu refresh` after editing `~/.config/omarchy/extensions/omarchy-menu.jsonc` (the Stow symlink is not watched through the repo).
-- ntfy: `omarchy-ntfy show` prints the channel id; `omarchy-ntfy send "Title" "Body"` pushes a notification. The channel lives in `~/.config/ntfy-sender/config.json` (0600) and is never tracked in the repo.
-- Herdr app: `herdr-app check ~/.config/herdr-app/mods/tui` after editing the `tui` mod, then `herdr-app do layout.switch --name main` and back to `tui`: the app does not hot-reload mods through the Stow symlink. `herdr-app status` lists errors; `herdr-app shot <file>.png` captures the window.
-- Validate JSON/JSONC: `python3 -c "import json;json.load(open('<file>'))"`
+- Restow: `restow` (all packages) or `restow <pkg>...`. Never a bare
+  `stow --restow`: `restow` clears the live files partial packages own and
+  keeps Omarchy's folders real (see [Stow](#stow)).
+- Templates: `refresh-templates` after editing `templates/`.
+- Menu extension: `omarchy menu refresh` after editing `omarchy-menu.jsonc`
+  (the symlink isn't watched).
+- Hyprland: `hyprctl reload && hyprctl configerrors` after editing `config/hypr`.
+- Herdr mod: `herdr-app check ~/.config/herdr-app/mods/tui`, then
+  `herdr-app do layout.switch --name main` and back to `tui` (mods don't
+  hot-reload through the symlink). `herdr-app status` lists errors,
+  `herdr-app shot <file>.png` captures the window.
+- Notify: `omarchy-ntfy send "Title" "Body"` (channel in the untracked
+  `~/.config/ntfy-sender/config.json`).
+- JSON check: `python3 -c "import json;json.load(open('<file>'))"`
 
-## Keymaps
+## Stow
 
-- Window focus: `SUPER + H/J/K/L`; swap: `SUPER + SHIFT + H/J/K/L`.
-- Screenshots: `SUPER + SHIFT + C` (the 60% keyboard has no PRINT key).
-- Remapped to free those keys:
-  - `SUPER + J` toggle split -> `SUPER + ALT + J`
-  - `SUPER + K` keybindings -> `SUPER + CTRL + SHIFT + K`
-  - `SUPER + L` workspace layout -> `SUPER + ALT + L`
-- Config: `config/hypr/.config/hypr/bindings.lua` (`hypr` stow package).
+- `~/.config/<app>` is usually a symlink into the repo, so tools that write
+  there write into the repo.
+- `omarchy-themes`, `omarchy-menu` link into `~/.config/omarchy`, which Omarchy
+  owns: `omarchy.sh` and `restow` create `themes/` and `extensions/` first so
+  Stow descends instead of folding the folder into the repo.
+- `herdr-app` links single files into `~/.config/herdr-app`, where the app
+  keeps state: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/`,
+  `mods/system-toast/` (one folder link each). It is never wiped
+  (`is_whole_folder_package` excludes it); `layouts/` and `mods/` are created
+  first and Omarchy's plain `keys.json` is removed so ours links. Not
+  `--no-folding`: the app refuses a mod whose files link outside its folder.
+  The app writes `jsconfig.json` and `*.d.ts` into mod folders (ignored).
+- `opencode`: only `opencode.json` and `tui.json` are tracked; the rest is
+  generated (ignored).
 
-## Gotchas
+## Herdr app
 
-- The Herdr app (`herdr-app`, with `herdr-core`) comes from the Omarchy
-  package repo, so `pacman -Syu` and `omarchy update` upgrade it. It replaces
-  the herdr TUI, which `omarchy.sh` leaves installed for you to remove.
-- The Herdr app's terminals come from herdr-core, which the `herdr-core`
-  package starts in zsh (`shell` in `config.toml`, read when the core starts):
-  bash's exec-zsh drop-in only fires at `SHLVL 1`, so they would otherwise be
-  bash and miss zsh-syntax-highlighting.
-- The login shell on Omarchy is bash; zsh launches through the
-  `omarchy-setup-zsh` drop-in (bash `exec`s zsh). Do not `chsh` to zsh
-  — see https://github.com/omacom/omarchy/discussions/2495.
-- `config/spotify/.config/spotify-flags.conf` pins `--ozone-platform=wayland`
-  because Spotify 1.3.4.258's bundled libcef pairs `EGL_PLATFORM_WAYLAND_EXT`
-  with an X11 `Display*`, segfaulting the GPU helper in
-  `dri2_initialize_wayland` on every launch. Drop the flag once Spotify ships
-  a fixed build (a native Wayland window also changes the class to `spotify`).
-- `megacmd` is a pacman package from MEGA's own repo `[DEB_Arch_Extra]`
-  (`https://mega.nz/linux/repo/Arch_Extra/$arch`), configured in
-  `/etc/pacman.conf` — a machine-level change this repo does not manage.
-  Because that repo provides it, `pacman -Syu` and `omarchy update` upgrade
-  megacmd with the rest of the system, and it must not appear in `pacman -Qm`.
-  `install_and_setup_mega` only downloads the tarball and runs `pacman -U`,
-  which registers the package locally but adds no repo, so without the
-  `[DEB_Arch_Extra]` entry the install is foreign and never updates.
-- The Claude Code status line is `config/claude/.claude/statusline.sh`
-  (ANSI color names only). `~/.claude/settings.json` stays untracked because
-  Claude rewrites it; `refresh-templates` (run by the installer) merges
-  `templates/claude/settings.json` into it (status line,
-  Concise output style, secret-path deny list), so add managed keys there.
-  The merge replaces arrays, so the template's `permissions.deny` is the whole
-  list. OpenCode's `permissions` in `opencode.json` mirrors the same secret
-  paths in its own format: change both together. Both let agents read and
-  edit `.env.example`: OpenCode's last matching rule wins, so an allow
-  follows its `*.env.*` deny, but Claude's deny always beats allow, so its
-  template lists the secret `.env.*` variants instead. The plan segment reads
-  the login's plan from `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json`,
-  so `claude-work` shows its own; `oauthAccount` in `.claude.json` is not
-  used because both logins share one person, so it caches the same profile.
-- `config/opencode/.config/opencode/` — only `opencode.json` + `tui.json` are tracked. `package.json`, `package-lock.json`, `node_modules/`, `bun.lock` are **OpenCode-generated artifacts** (gitignored). Never commit them.
-- `~/.config/<app>` is usually a **symlink into the repo** (Stow). Tools that copy into `~/.config` write *through* the symlink into the repo, so re-sourcing the affected tool picks the change up.
-- The `omarchy-themes` and `omarchy-menu` packages stow into `~/.config/omarchy`, which Omarchy owns. `omarchy.sh` and `restow` create `~/.config/omarchy/themes` and `~/.config/omarchy/extensions` first so Stow descends into them instead of folding the whole directory into a repo symlink (which would make Omarchy write its own configs into the repo).
-- The `herdr-app` package stows single files into `~/.config/herdr-app`, where
-  the Herdr desktop app keeps its own state and rewrites its shipped layouts
-  and mods: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/` and
-  `mods/system-toast/` (one folder link each). `omarchy.sh` and `restow` never wipe that folder
-  (`is_whole_folder_package` excludes it) and create `layouts/` and `mods/`
-  first, so Stow links only our files in them. Not `--no-folding`: the app
-  refuses a mod whose files link outside its folder. They drop the plain
-  `keys.json` Omarchy writes so Stow can link ours
-  (`omarchy-refresh-herdr-app` leaves a link alone). `keys.json` replaces the
-  app's whole keymap and binds only the `tui` layout's prefix (`ctrl-b`) and
-  terminal copy/paste, so every other key reaches the terminal's program
-  (nvim) and every command goes through the prefix. The app writes
-  `jsconfig.json` and `*.d.ts` into every mod folder (ignored).
-- `omarchy.sh`: the Arch repos and the Omarchy package repo are reached through `omarchy-pkg-add`; AUR packages are not installed by the script.
-- Git identity: Omarchy sets the personal name and email in `~/.config/git/config`.
-  `setup_work_git_identity` in `omarchy.sh` asks for a work email and writes it to
-  the untracked `~/.config/git/work`, which the global config includes only for
-  repos under `~/Work` (`includeIf gitdir`). Personal code lives in `~/Projects`.
-- Commit style is Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`), as seen in `git log`.
+- `herdr-app` and `herdr-core` come from the Omarchy package repo (updated by
+  `omarchy update`). They replace the herdr TUI, which the installer leaves
+  for the dev to remove. `SUPER + CTRL + RETURN` opens the app.
+- herdr-core starts terminals in zsh (`shell` in `config.toml`): bash's
+  exec-zsh drop-in only fires at `SHLVL 1`.
+- `keys.json` replaces the whole keymap: only the `tui` prefix (`ctrl-b`) and
+  copy/paste, so every other key reaches the terminal's program.
+- Look: the `tui` layout uses `"theme": "omarchy"` (regenerated on theme
+  change); fonts match kitty via `templates/herdr-app/settings.json`, and the
+  22 px tab bar block in `layouts/tui.json` is one line at that font size.
+  `looknfeel.lua` gives the window 0.9 opacity (the app ignores blur).
+- Notifications go to the desktop: `"toast": "system-toast"` picks
+  `mods/system-toast/` (`notify-send`, click runs the action).
+- `mods/tui/` draws the layout like the herdr TUI. `main.js` declares the
+  pattern: stateless `PARTS` and stateful `VIEWS` (sidebar spaces, tab bar,
+  prefix mode and overlays). Prefix keys are listed once in
+  `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
+  `prefix/keybinds.js`, framed by `dialog.js` and opened by `overlay.js`.
+  Colors are `theme()` names only (`DESTRUCTIVE_COLOR` in `cells.js` for
+  closes); the one exception is Claude's mascot, `CLAWD_COLOR` in
+  `icons/clawd.js`.
+- Mod API limits: the app interrupts a script that runs too long (search reads
+  `terminalRows` in chunks), its find bar takes no input from mods, there's no
+  in-app drag source (`reorder.js` tracks the pointer) and layout `colors`
+  take hex only.
 
-## Colors
+## Agents
 
-**Single source of truth: the Omarchy theme selected on the machine.** No
-palette is defined in this repo, except the custom Nightfall theme below; configs
-reference the active theme's colors.
+- `agent/instructions/` — global rules, one file per concern, loaded every
+  session. OpenCode reads them via `instructions` in `opencode.json`; Claude
+  Code imports them from `~/.agents/AGENTS.md` (`config/agents`), which
+  `omarchy-agent-instructions` links to `~/.claude/CLAUDE.md` (run by the
+  installer and `restow agents`). A new file goes in both loaders; each rule
+  lives in one file only.
+- `agent/skills/` — shared skills. OpenCode reads the folder via `skills`;
+  Claude Code needs a link per skill in `config/claude/.claude/skills/`.
+  Skills lean on the global rules and keep `description` short.
+- `~/.claude/settings.json` is untracked (Claude rewrites it);
+  `templates/claude/settings.json` holds the managed keys (status line, output
+  style, secret-path deny list). The merge replaces arrays, so its
+  `permissions.deny` is the whole list. OpenCode's `permissions` mirror the
+  same secret paths: change both. Claude's deny beats allow, so it lists the
+  secret `.env.*` variants to keep `.env.example` readable.
+- Status line: `config/claude/.claude/statusline.sh` (ANSI names only). Its
+  plan segment reads `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json`,
+  so `claude-work` shows its own plan.
 
-- Terminal and prompt (kitty, starship) — kitty includes
-  `~/.local/state/omarchy/current/theme/kitty.conf`, the palette Omarchy
-  regenerates from the theme's `colors.toml`; starship uses ANSI color names
-  only (`red`, `green`, `yellow`, `cyan`, `bright-black`, …), so both follow
-  `omarchy theme set` with no dotfiles change.
-- Bar, notifications, launcher, lock screen, GTK — themed by Omarchy itself;
-  this setup only sets text/format options (e.g. the bar clock format), never
-  colors.
-- `omarchy-themes` (Stow package) installs a custom **Nightfall** theme at
-  `~/.config/omarchy/themes/nightfall/` — Ayu Dark with the Ayu blue as accent
-  instead of Ayu's orange, so it is not named Ayu. Its
-  `colors.toml` defines the palette (bg `#0b0e14`, accent `#59c2ff`,
-  matching `Shatur/neovim-ayu`'s ayu_dark body colours used by rnvim),
-  and Omarchy generates every app's colors from it, so it remains the single
-  source of truth. It ships two backgrounds:
-  `backgrounds/e7ek7k-night-wreck.jpg` (1920x1080), first by name and so the
-  tile the theme selector uses, and `backgrounds/yxrkm7-pink-lightning.png`
-  (3840x2160); extra images can go in
-  `~/.config/omarchy/backgrounds/nightfall/`.
-- Herdr app — the `tui` layout sets `"theme": "omarchy"`, the
-  `themes/omarchy.json` Omarchy regenerates on every theme change, and the
-  `tui` mod draws with `theme()` color names only (destructive actions, like
-  closing what ends terminals, in the theme's red: `DESTRUCTIVE_COLOR` in
-  `cells.js`); the one exception is
-  Claude Code's mascot, drawn in the Claude logo's own `CLAWD_COLOR`
-  (`mods/tui/icons/clawd.js`). Its fonts, size and ligatures match kitty's,
-  set in `templates/herdr-app/settings.json`. The app draws an opaque window on
-  Hyprland (`window_blur` and translucent theme colours had no effect), so
-  `looknfeel.lua` gives the whole `herdr-app` window a fixed 0.9 opacity.
-  Its notifications (an agent finished or needs you, every `notify()`) go to
-  the desktop: the `tui` layout's `"toast": "system-toast"` picks
-  `mods/system-toast/`, which sends each one with `notify-send` and runs its
-  action (e.g. go to the agent) when it is clicked.
-  The `tui` layout looks and works like the herdr TUI: `mods/tui/` draws the
-  sidebar (spaces, agents), the bottom tab bar and the prefix mode (`ctrl-b`,
-  bound in `keys.json`'s `layout:tui` section; herdr's default `[keys]`,
-  listed once in `PREFIX_ACTIONS` in `prefix/actions.js`). Its overlays, the
-  keybinds sheet (`prefix ?`, `prefix/keybinds.js`), the goto navigator
-  (`prefix g`, `goto/`), and the rename prompt and close confirmation
-  (`prefix W/T/P`, `prefix D/X/x`, `prompts/`), and the terminal search in
-  the top-right corner (`prefix /`, `search/`: it reads the terminal with
-  `terminalRows`, in chunks because the app interrupts a mod that runs too
-  long at once, and selects each match, which scrolls to it; the app's own
-  find bar takes no input from mods), are parts of the same mod
-  (`VIEWS` in `main.js`) and draw their frame, lines and list with
-  `dialog.js`;
-  `overlay.js` opens and closes overlays. Tabs and spaces are ordered by
-  dragging them: `reorder.js` turns presses and pointer moves into a drop
-  marker and `tab.move`/`space.move`; the mod has no in-app drag source, so
-  it tracks the pointer itself. Program icons and Claude Code's
-  mascot (its poses in `icons/clawd.js`, its grid in `icons/sprite.js`) live
-  in `icons/`. The tab bar's layout block is a fixed 22 px
-  (`layouts/tui.json`): one terminal line plus its border at the kitty font
-  size, so change it with the font size.
+## Other gotchas
+
+- The login shell is bash, which `exec`s zsh through `omarchy-setup-zsh`.
+  Don't `chsh` (omacom/omarchy discussion #2495).
+- `spotify-flags.conf` pins `--ozone-platform=wayland`: Spotify 1.3.4.258's
+  libcef segfaults its GPU helper otherwise. Drop it once a fixed build ships.
+- `megacmd` updates only through MEGA's `[DEB_Arch_Extra]` repo in
+  `/etc/pacman.conf`, which this repo doesn't manage; without it the
+  `pacman -U` install is foreign and never updates.
+- Git: work email lives in the untracked `~/.config/git/work`, included only
+  under `~/Work` (`setup_work_git_identity`); personal code is in `~/Projects`.
+
+## Theme and keys
+
+- kitty includes Omarchy's generated `kitty.conf`; starship uses ANSI names;
+  bar, notifications, launcher, lock screen and GTK are themed by Omarchy.
+- `omarchy-themes` adds **Nightfall** (Ayu Dark with Ayu's blue as accent,
+  matching rnvim): `colors.toml` is the palette, the first background by name
+  is the selector tile.
+- `config/hypr/.config/hypr/bindings.lua`: `SUPER + H/J/K/L` focus,
+  `+ SHIFT` swap; the defaults they displaced moved to `SUPER + ALT + J`
+  (split), `SUPER + CTRL + SHIFT + K` (keybindings), `SUPER + ALT + L`
+  (layout). `SUPER + SHIFT + C` screenshots (no PRINT key),
+  `SUPER + SHIFT + S` sends to the scratchpad, `SUPER + CTRL + RETURN` opens
+  Herdr.
