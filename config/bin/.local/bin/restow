@@ -1,109 +1,152 @@
 #!/usr/bin/env bash
-# Restow the dotfiles packages from the installed checkout.
-# Usage: restow [package...]   (default: all managed packages)
+# Relink dotfiles packages into $HOME with GNU Stow, e.g. after adding,
+# removing or renaming files in one. Use it instead of a bare `stow --restow`:
+# some packages link single files into a folder Omarchy or the app also writes
+# to, and that folder needs preparing first (see prepare_package).
+#
+# Usage: restow [package...]   (default: every managed package)
 set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
+# The packages scripts/omarchy.sh stows together (its STOW_PACKAGES)...
 DEFAULT_PACKAGES=(kitty herdr opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
+# ...and the ones it stows in steps of their own.
+SEPARATE_PACKAGES=(hypr wireplumber alsa-card-profile)
 
-if [[ ! -d $DOTFILES_DIR/config ]]; then
-  echo "restow: $DOTFILES_DIR/config not found" >&2
-  exit 1
-fi
+main() {
+  local packages=("$@")
 
-if (( $# == 0 )); then
-  packages=("${DEFAULT_PACKAGES[@]}" hypr wireplumber alsa-card-profile)
-  # Whole-directory packages must already be stow symlinks. Missing targets
-  # are fine (stow creates them); a real directory means the installer has not
-  # run yet.
+  require_checkout
+  if (( $# == 0 )); then
+    require_installer_run
+    packages=("${DEFAULT_PACKAGES[@]}" "${SEPARATE_PACKAGES[@]}")
+  fi
+
+  local pkg
+  for pkg in "${packages[@]}"; do
+    prepare_package "$pkg"
+  done
+  keep_omarchy_folders_real
+
+  stow --dir "$DOTFILES_DIR/config" --target "$HOME" --restow "${packages[@]}"
+  reload_apps "${packages[@]}"
+
+  printf 'Restowed from %s: %s\n' "$DOTFILES_DIR" "${packages[*]}"
+}
+
+require_checkout() {
+  if [[ ! -d $DOTFILES_DIR/config ]]; then
+    echo "restow: $DOTFILES_DIR/config not found" >&2
+    exit 1
+  fi
+}
+
+# A package that ships a whole ~/.config/<pkg> folder needs that folder to be
+# its link already, or missing (Stow then creates it). A real folder there is
+# Omarchy's default config, which only scripts/omarchy.sh wipes; Stow would
+# stop on its files.
+require_installer_run() {
+  local pkg target
   for pkg in "${DEFAULT_PACKAGES[@]}"; do
-    # Only packages that provide the whole ~/.config/<pkg> folder own it.
-    [[ -d "$DOTFILES_DIR/config/$pkg/.config/$pkg" ]] || continue
+    is_whole_folder_package "$pkg" || continue
+
     target="$HOME/.config/$pkg"
-    if [[ -e $target && ! -L $target ]]; then
+    if is_unlinked "$target"; then
       echo "restow: $target is not a stow symlink; run scripts/omarchy.sh first" >&2
       exit 1
     fi
   done
-else
-  packages=("$@")
-fi
+}
 
-want_hypr=false
-want_wireplumber=false
-want_starship=false
-want_spotify=false
-want_menu=false
-want_claude=false
-want_agents=false
-for pkg in "${packages[@]}"; do
-  [[ $pkg == hypr ]] && want_hypr=true
-  [[ $pkg == wireplumber ]] && want_wireplumber=true
-  [[ $pkg == starship ]] && want_starship=true
-  [[ $pkg == spotify ]] && want_spotify=true
-  [[ $pkg == omarchy-menu ]] && want_menu=true
-  [[ $pkg == claude ]] && want_claude=true
-  [[ $pkg == agents ]] && want_agents=true
-done
+# Whether a package ships the whole ~/.config/<pkg> folder, which is then one
+# link into the repo.
+is_whole_folder_package() {
+  local pkg=$1
+  [[ -d $DOTFILES_DIR/config/$pkg/.config/$pkg ]]
+}
 
-# The partial packages own only specific files; remove those so stow can relink
-# them without wiping the rest of Omarchy's config.
-if $want_hypr; then
-  rm -f \
-    "$HOME/.config/hypr/input.lua" \
-    "$HOME/.config/hypr/looknfeel.lua" \
-    "$HOME/.config/hypr/bindings.lua" \
-    "$HOME/.config/hypr/monitors.lua" \
-    "$HOME/.config/hypr/xdph.conf"
-fi
-if $want_wireplumber; then
-  rm -f \
-    "$HOME/.local/bin/omarchy-headset-mic" \
-    "$HOME/.config/systemd/user/omarchy-headset-mic.service"
-fi
-if $want_starship; then
-  rm -f "$HOME/.config/starship.toml"
-fi
-if $want_spotify; then
-  rm -f "$HOME/.config/spotify-flags.conf"
-fi
-if $want_menu; then
-  menu="$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
-  if [[ -f $menu && ! -L $menu ]]; then
-    mv "$menu" "$menu.bak.$(date +%s)"
+# Clears the way for a package that links single files into a folder Omarchy
+# or the app also writes to. Stow stops on a plain file where it wants a link,
+# and links a missing folder as a whole, so the app would then write its own
+# files into the repo: those folders are created first.
+prepare_package() {
+  local pkg=$1
+  case $pkg in
+    hypr)
+      # Omarchy's defaults for the files we override; the rest of
+      # ~/.config/hypr stays Omarchy's.
+      rm -f \
+        "$HOME/.config/hypr/input.lua" \
+        "$HOME/.config/hypr/looknfeel.lua" \
+        "$HOME/.config/hypr/bindings.lua" \
+        "$HOME/.config/hypr/monitors.lua" \
+        "$HOME/.config/hypr/xdph.conf"
+      ;;
+    wireplumber)
+      rm -f \
+        "$HOME/.local/bin/omarchy-headset-mic" \
+        "$HOME/.config/systemd/user/omarchy-headset-mic.service"
+      ;;
+    starship)
+      rm -f "$HOME/.config/starship.toml"
+      ;;
+    spotify)
+      rm -f "$HOME/.config/spotify-flags.conf"
+      ;;
+    omarchy-menu)
+      # The repo's menu wins; a plain one may hold edits, so it is kept aside.
+      back_up_unlinked "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc"
+      ;;
+    claude)
+      mkdir -p "$HOME/.claude/skills"
+      ;;
+    agents)
+      # ~/.agents also holds Omarchy's shared skills. Omarchy may have linked
+      # AGENTS.md elsewhere; a plain one is kept aside.
+      mkdir -p "$HOME/.agents"
+      back_up_unlinked "$HOME/.agents/AGENTS.md"
+      rm -f "$HOME/.agents/AGENTS.md"
+      ;;
+  esac
+}
+
+# omarchy-themes and omarchy-menu link into ~/.config/omarchy, which Omarchy
+# owns and writes to.
+keep_omarchy_folders_real() {
+  mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions"
+}
+
+# Moves a plain file (not a link) to <file>.bak.<epoch>.
+back_up_unlinked() {
+  local file=$1
+  if is_unlinked "$file"; then
+    mv "$file" "$file.bak.$(date +%s)"
   fi
-fi
-if $want_claude; then
-  mkdir -p "$HOME/.claude/skills"
-fi
-# ~/.agents also holds Omarchy's shared skills, so it stays a real directory.
-# A plain AGENTS.md there is backed up; a link (Omarchy's or ours) is replaced.
-if $want_agents; then
-  mkdir -p "$HOME/.agents"
-  agents_md="$HOME/.agents/AGENTS.md"
-  if [[ -f $agents_md && ! -L $agents_md ]]; then
-    mv "$agents_md" "$agents_md.bak.$(date +%s)"
+}
+
+# Whether a path exists as a real file or folder rather than a link.
+is_unlinked() {
+  local path=$1
+  [[ -e $path && ! -L $path ]]
+}
+
+# Makes the running apps pick up the new links.
+reload_apps() {
+  local packages=("$@")
+
+  # Omarchy links each agent harness's global instructions (~/.claude/CLAUDE.md,
+  # OpenCode's AGENTS.md, ...) to ~/.agents/AGENTS.md.
+  local is_agents_restowed=false
+  [[ " ${packages[*]} " == *" agents "* ]] && is_agents_restowed=true
+  if $is_agents_restowed && command -v omarchy-agent-instructions >/dev/null; then
+    omarchy-agent-instructions
   fi
-  rm -f "$agents_md"
-fi
 
-# The omarchy-themes and omarchy-menu packages live under ~/.config/omarchy,
-# which Omarchy owns. Keep the parents real directories so Stow cannot fold
-# them into repo symlinks.
-mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions"
+  # Best effort: outside a graphical session (a TTY, SSH) there is no user
+  # systemd or Hyprland to reload, and the links are still in place.
+  systemctl --user daemon-reload 2>/dev/null || true
+  systemctl --user restart omarchy-headset-mic.service 2>/dev/null || true
+  command -v hyprctl >/dev/null && hyprctl reload >/dev/null 2>&1 || true
+}
 
-cd "$DOTFILES_DIR/config"
-stow --restow -t "$HOME" "${packages[@]}"
-cd "$HOME"
-
-# Omarchy links each agent harness's global instructions (~/.claude/CLAUDE.md,
-# OpenCode's AGENTS.md, ...) to ~/.agents/AGENTS.md.
-if $want_agents && command -v omarchy-agent-instructions >/dev/null; then
-  omarchy-agent-instructions
-fi
-
-systemctl --user daemon-reload 2>/dev/null || true
-systemctl --user restart omarchy-headset-mic.service 2>/dev/null || true
-command -v hyprctl >/dev/null && hyprctl reload >/dev/null 2>&1 || true
-
-printf 'Restowed from %s: %s\n' "$DOTFILES_DIR" "${packages[*]}"
+main "$@"
