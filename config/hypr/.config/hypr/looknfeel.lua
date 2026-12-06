@@ -16,6 +16,12 @@ o.window(".*", { opacity = "1 1" })
 -- background see-through as kitty does: the whole window gets this opacity.
 o.window("^herdr-app$", { opacity = "0.9 0.9" })
 
+-- 1Password floats and draws its own header, so the hyprbars titlebar over it
+-- is a second one. Omarchy only exempts self-framed browsers.
+if hl.plugin.hyprbars then
+  o.window("^(1[pP]assword|com\\.onepassword\\.OnePassword)$", { ["hyprbars:no_bar"] = true })
+end
+
 -- Zen's Little Zen mini window for opened links (1.25b+) opens titled
 -- "Little Zen" before its page title loads; float it like Arc's Little Arc,
 -- wide and short.
