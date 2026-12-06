@@ -1,5 +1,5 @@
-// The TUI sidebar: spaces as [state, name, tab count] / [branch] rows, and
-// agents as cards: the harness's icon as an avatar (Claude Code's mascot,
+// The TUI sidebar: spaces as [state, name, tab count] / [branch] rows,
+// ordered by dragging, and agents as cards: the harness's icon as an avatar (Claude Code's mascot,
 // acting out the agent's status) beside [space, state] / [title] /
 // [harness · status].
 import { div } from "gpui-kit";
@@ -18,6 +18,7 @@ import {
 import { programIcon, hasAgentIcon, isMascot, iconColumnWidth } from "./icons/program-icon.js";
 import { stripTitle } from "./titles.js";
 import { openContextMenu } from "./overlay.js";
+import { Reorder } from "./reorder.js";
 
 // Nerd Font glyphs for the headings (nf-fa-folder, nf-md-robot).
 const SPACES_ICON = "";
@@ -37,14 +38,25 @@ const NO_AGENTS = "no agents running";
 // The agent order last handed to the app, so it is set only when it changes.
 let sharedAgentOrder = "";
 
-export function spacesList() {
-  const all = spaces();
-  return v_flex()
-    .id("tui-spaces")
-    .size_full()
-    .overflow_y_scrollbar()
-    .child(listHeading({ icon: SPACES_ICON, text: "spaces", count: all.length }))
-    .children(all.map(spaceRow));
+export class SpacesList {
+  constructor() {
+    this.reorder = new Reorder({
+      axis: "y",
+      move: ({ id, index }) => run("space.move", { id, index }),
+    });
+  }
+
+  render() {
+    const all = spaces();
+    const rows = all.map((space, index) => this.reorder.item(spaceRow(space), { id: space.id, index }));
+
+    return this.reorder.list(v_flex()
+      .id("tui-spaces")
+      .size_full()
+      .overflow_y_scrollbar()
+      .child(listHeading({ icon: SPACES_ICON, text: "spaces", count: all.length }))
+      .children(rows));
+  }
 }
 
 export function agentsList() {

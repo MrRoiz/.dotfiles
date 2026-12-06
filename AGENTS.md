@@ -197,9 +197,12 @@ reference the active theme's colors.
   `terminalRows`, in chunks because the app interrupts a mod that runs too
   long at once, and selects each match, which scrolls to it; the app's own
   find bar takes no input from mods), are parts of the same mod
-  (`OVERLAY_VIEWS` in `main.js`) and draw their frame, lines and list with
+  (`VIEWS` in `main.js`) and draw their frame, lines and list with
   `dialog.js`;
-  `overlay.js` opens and closes overlays. Program icons and Claude Code's
+  `overlay.js` opens and closes overlays. Tabs and spaces are ordered by
+  dragging them: `reorder.js` turns presses and pointer moves into a drop
+  marker and `tab.move`/`space.move`; the mod has no in-app drag source, so
+  it tracks the pointer itself. Program icons and Claude Code's
   mascot (its poses in `icons/clawd.js`, its grid in `icons/sprite.js`) live
   in `icons/`. The tab bar's layout block is a fixed 22 px
   (`layouts/tui.json`): one terminal line plus its border at the kitty font

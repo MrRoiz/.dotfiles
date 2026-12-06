@@ -2,13 +2,13 @@
 // layout; each layout block picks its part with `props.part`. Opened with no
 // part (the prefix key's `mod.open:tui`), it is the prefix-mode overlay.
 // Extend: add a part module and its entry in PARTS (drawn from live data
-// alone) or OVERLAY_VIEWS (keeps state: keyboard focus, a selection); set
+// alone) or VIEWS (keeps state: keyboard focus, a selection, a drag); set
 // `hasIcons` when it shows program icons, whose mascot moves frame by frame.
 import { View, div } from "gpui-kit";
 import { props, theme } from "herdr";
 import { cellMetrics } from "./cells.js";
-import { spacesList, agentsList } from "./sidebar.js";
-import { tabBar } from "./tabs.js";
+import { SpacesList, agentsList } from "./sidebar.js";
+import { TabBar } from "./tabs.js";
 import { startSpriteClock } from "./icons/program-icon.js";
 import { PrefixMode } from "./prefix/mode.js";
 import { KeybindsSheet } from "./prefix/keybinds.js";
@@ -20,12 +20,12 @@ import { TerminalSearch } from "./search/search.js";
 const PREFIX_PART = "prefix";
 
 const PARTS = {
-  spaces: { draw: spacesList, hasIcons: false },
   agents: { draw: agentsList, hasIcons: true },
-  tabs: { draw: tabBar, hasIcons: true },
 };
 
-const OVERLAY_VIEWS = {
+const VIEWS = {
+  spaces: { create: () => new SpacesList(), hasIcons: false },
+  tabs: { create: () => new TabBar(), hasIcons: true },
   [PREFIX_PART]: { create: (cx) => new PrefixMode(cx), hasIcons: false },
   goto: { create: (cx) => new GotoNavigator(cx), hasIcons: true },
   keybinds: { create: (cx) => new KeybindsSheet(cx), hasIcons: false },
@@ -37,15 +37,15 @@ const OVERLAY_VIEWS = {
 export default class Tui extends View {
   init(_given, cx) {
     this.part = props()?.part ?? PREFIX_PART;
-    const overlay = OVERLAY_VIEWS[this.part];
-    this.overlayView = overlay?.create(cx);
+    const view = VIEWS[this.part];
+    this.view = view?.create(cx);
 
-    const hasIcons = (overlay ?? PARTS[this.part])?.hasIcons ?? false;
+    const hasIcons = (view ?? PARTS[this.part])?.hasIcons ?? false;
     if (hasIcons) startSpriteClock(cx);
   }
 
   async close() {
-    this.overlayView?.onClosed?.();
+    this.view?.onClosed?.();
   }
 
   render() {
@@ -56,7 +56,7 @@ export default class Tui extends View {
       .font_family(font)
       .text_size(size)
       .bg(theme().background)
-      .child(this.overlayView?.render() ?? drawPart(this.part));
+      .child(this.view?.render() ?? drawPart(this.part));
   }
 }
 

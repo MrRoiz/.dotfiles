@@ -1,6 +1,6 @@
 // The TUI tab bar: " 1 name " cells, the active one highlighted, each with
-// its status symbol; a zoom flag, the current prefix mode (prefix, resize,
-// copy) and the prefix legend on the right.
+// its status symbol, ordered by dragging; a zoom flag, the current prefix
+// mode (prefix, resize, copy) and the prefix legend on the right.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme } from "herdr";
@@ -10,6 +10,7 @@ import { keyLabel } from "./keys.js";
 import { openContextMenu } from "./overlay.js";
 import { prefixKey } from "./prefix/actions.js";
 import { currentMode } from "./prefix/mode.js";
+import { Reorder } from "./reorder.js";
 
 const TAB_NAME_MAX_PX = 240;
 const ZOOM_FLAG = "Z";
@@ -21,7 +22,20 @@ const MODE_COLORS = { prefix: "accent", resize: "ansi3", copy: "accent" };
 // color: it stands out without glaring.
 const MODE_TINT_ALPHA = 0.22;
 
-export function tabBar() {
+export class TabBar {
+  constructor() {
+    this.reorder = new Reorder({
+      axis: "x",
+      move: ({ id, index }) => run("tab.move", { id, index }),
+    });
+  }
+
+  render() {
+    return tabBar(this.reorder);
+  }
+}
+
+function tabBar(reorder) {
   const t = theme();
   const space = spaces().find((s) => s.active);
   const tabs = space?.tabs ?? [];
@@ -30,14 +44,18 @@ export function tabBar() {
   const prefix = prefixKey();
   const mode = currentMode();
 
-  const tabRow = h_flex()
+  const cells = tabs.map((tab, index) => {
+    const cell = tabCell({ tab, space, lead: leadPane(tab, allPanes) });
+    return reorder.item(cell, { id: tab.id, index });
+  });
+  const tabRow = reorder.list(h_flex()
     .id("tui-tab-row")
     .flex_1()
     .min_w(0)
     .h_full()
     .items_center()
     .overflow_x_scrollbar()
-    .children(tabs.map((tab) => tabCell({ tab, space, lead: leadPane(tab, allPanes) })));
+    .children(cells));
   const zoomFlag = div().flex_none().px(ROW_PADDING_PX).text_color(t.accent).child(ZOOM_FLAG);
   // A square block the bar's full height, tinted in the mode's color, so the
   // mode stands out without being a pill.
@@ -87,9 +105,9 @@ function tabCell({ tab, space, lead }) {
     .text_color(color);
 
   return highlightRow(cell, tab.active)
-    .on_click(() => run("tab.select", { id: tab.id }))
-    .on_mouse_down("left", (e) => {
-      if (e.click_count === DOUBLE_CLICK) run("tab.rename", { id: tab.id });
+    .on_click((e) => {
+      const isDoubleClick = e.click_count === DOUBLE_CLICK;
+      run(isDoubleClick ? "tab.rename" : "tab.select", { id: tab.id });
     })
     .on_mouse_down("right", (_e, cx) => {
       cx.stop_propagation();
