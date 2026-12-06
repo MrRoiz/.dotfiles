@@ -4,7 +4,8 @@ import { focused, panes, run, spaces } from "herdr";
 
 // Per kind: its noun, what typing no name does, how to find the
 // focused one and read its names, and its commands. `typed` is the name
-// someone gave it (empty when nobody did); `label` is how prompts show it.
+// someone gave it (empty when nobody did); `label` is how prompts show it;
+// `isLastInSpace` says closing it closes its workspace too.
 const TARGETS = {
   space: {
     noun: "workspace",
@@ -13,6 +14,7 @@ const TARGETS = {
     id: (space) => space.id,
     typed: (space) => (space.named ? space.name : ""),
     label: (space) => space.name,
+    isLastInSpace: () => false,
     rename: ({ id, name }) => run("space.rename", { id, name }),
     // The app asks first unless told it already did.
     close: (id) => run("space.close", { id, confirmed: true }),
@@ -24,6 +26,7 @@ const TARGETS = {
     id: (tab) => tab.id,
     typed: (tab) => (tab.named ? tab.name : ""),
     label: (tab) => (tab.named ? `${tab.index}:${tab.name}` : `tab ${tab.index}`),
+    isLastInSpace: (_tab, space) => space.tabs.length === 1,
     rename: ({ id, name }) => run("tab.rename", { id, name }),
     close: (id) => run("tab.close", { id, confirmed: true }),
   },
@@ -36,13 +39,14 @@ const TARGETS = {
     // Its title is the terminal's id ("t2c") until the program sets one, so
     // an unnamed pane goes by its program ("zsh"), as the tab bar shows it.
     label: (pane) => pane.name ?? pane.program.name,
+    isLastInSpace: (_pane, space) => space.tabs.length === 1 && space.tabs[0].panes === 1,
     rename: ({ id, name }) => run("pane.rename", { pane: id, name }),
     close: (id) => run("pane.close", { pane: id }),
   },
 };
 
 // The focused one of `kind` as the prompts need it ({kind, id, typed,
-// label}), or null when nothing of that kind is focused.
+// label, isLastInSpace}), or null when nothing of that kind is focused.
 export function focusedTarget(kind) {
   const where = focused();
   if (!where) return null;
@@ -56,6 +60,7 @@ export function focusedTarget(kind) {
     id: target.id(item),
     typed: target.typed(item),
     label: target.label(item),
+    isLastInSpace: target.isLastInSpace(item, focusedSpace(where)),
   };
 }
 
