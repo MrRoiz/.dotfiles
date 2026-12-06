@@ -135,8 +135,8 @@ Change only the lines the task requires; anything else is noise that slows revie
   are real directories before Stow runs.
 - The `herdr-app` package stows single files into `~/.config/herdr-app`, where
   the Herdr desktop app keeps its own state and rewrites its shipped layouts
-  and mods: `keys.json`, `layouts/tui.json` + `tui.svg` and `mods/tui/` (one
-  folder link). `omarchy.sh` and `restow` never wipe that folder
+  and mods: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/` and
+  `mods/system-toast/` (one folder link each). `omarchy.sh` and `restow` never wipe that folder
   (`is_whole_folder_package` excludes it) and create `layouts/` and `mods/`
   first, so Stow links only our files in them. Not `--no-folding`: the app
   refuses a mod whose files link outside its folder. They drop the plain
@@ -193,6 +193,10 @@ reference the active theme's colors.
   set in `templates/herdr-app/settings.json`. The app draws an opaque window on
   Hyprland (`window_blur` and translucent theme colours had no effect), so
   `looknfeel.lua` gives the whole `herdr-app` window a fixed 0.9 opacity.
+  Its notifications (an agent finished or needs you, every `notify()`) go to
+  the desktop: the `tui` layout's `"toast": "system-toast"` picks
+  `mods/system-toast/`, which sends each one with `notify-send` and runs its
+  action (e.g. go to the agent) when it is clicked.
   The `tui` layout looks and works like the herdr TUI: `mods/tui/` draws the
   sidebar (spaces, agents), the bottom tab bar and the prefix mode (`ctrl-b`,
   bound in `keys.json`'s `layout:tui` section; herdr's default `[keys]`,
