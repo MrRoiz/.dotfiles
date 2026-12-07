@@ -97,7 +97,7 @@ function tabCell({ tab, space, lead }) {
   const t = theme();
   const color = tab.active ? t.foreground : t.muted;
   const numberColor = tab.status ? statusColor(tab.status) : color;
-  const icon = () => programIcon({ program: lead.program, color, status: lead.status, key: lead.pane });
+  const icon = () => programIcon({ program: lead.program, status: lead.status, key: lead.pane });
 
   const cell = h_flex()
     .id(`tab-${tab.id}`)

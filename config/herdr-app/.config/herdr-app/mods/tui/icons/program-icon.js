@@ -1,7 +1,8 @@
 // A program's icon (an agent harness's logo), for a program whose table
 // entry has one: at text size, or `size` pixels when given. One-color glyphs
-// take `color`. Claude Code's mascot acts out the agent's status, a full line
-// high by default so its moves show; `key` names it uniquely in the view.
+// are muted, the same in every view. Claude Code's mascot acts out the
+// agent's status, a full line high by default so its moves show; `key` names
+// it uniquely in the view.
 // While an agent works, a band of light slides across its one-color glyph,
 // the About logo's sheen in miniature.
 import { div, svg, image } from "gpui-kit";
@@ -10,6 +11,7 @@ import { cellMetrics } from "../cells.js";
 import { clawdIcon, clawdWidth, spriteFrame, SPRITE_FRAME_MS } from "./clawd.js";
 
 const CLAUDE_KEY = "claude";
+const GLYPH_COLOR = "muted";
 // The sheen is the theme's bright white, the ansi15 that the About logo's
 // glint uses (ESC 97m). Its band is as wide a share of the icon as the
 // About's is of the logo, leans at the About's 45 degrees, and slides there
@@ -25,12 +27,14 @@ const SHEEN_PERIOD_MS = 3200;
 // One slice of the band's lean: this many rows down, this many pixels left.
 const SHEEN_SLICE_PX = 2;
 
-export function programIcon({ program, color, status, key, size }) {
+export function programIcon({ program, status, key, size }) {
   const metrics = cellMetrics();
   if (isMascot(program)) return clawdIcon({ status, size: size ?? metrics.line, key });
 
   const iconSize = size ?? metrics.size;
   if (!program.tint) return image(program.icon).w(iconSize).h(iconSize).flex_none();
+
+  const color = theme()[GLYPH_COLOR];
   if (status === "working") return sheenedIcon({ icon: program.icon, color, size: iconSize, key });
   return svg(program.icon).size(iconSize).flex_none().text_color(color);
 }

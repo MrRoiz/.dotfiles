@@ -144,7 +144,6 @@ function agentCard(agent) {
   const avatarSize = Math.round(line * AVATAR_LINES);
   const icon = () => programIcon({
     program,
-    color: t.muted,
     status: agent.status,
     key: agent.address,
     size: avatarSize,

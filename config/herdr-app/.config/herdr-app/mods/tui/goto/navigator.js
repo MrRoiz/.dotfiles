@@ -205,7 +205,7 @@ export class GotoNavigator {
     const icon = () => div()
       .flex_none()
       .pl(charWidth)
-      .child(programIcon({ program: entry.program, color: t.muted, status: entry.status, key: entry.pane }));
+      .child(programIcon({ program: entry.program, status: entry.status, key: entry.pane }));
     const row = h_flex()
       .id(`tui-goto-${entry.pane}`)
       .h(line)
