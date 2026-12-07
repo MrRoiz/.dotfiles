@@ -3,14 +3,15 @@
 // are muted, the same in every view. Claude Code's mascot acts out the
 // agent's status, a full line high by default so its moves show; `key` names
 // it uniquely in the view.
-// While an agent works, a band of light slides across its one-color glyph,
-// the About logo's sheen in miniature.
+// While OpenCode works, a band of light slides across its glyph, the About
+// logo's sheen in miniature.
 import { div, svg, image } from "gpui-kit";
 import { agents, theme } from "herdr";
 import { cellMetrics } from "../cells.js";
 import { clawdIcon, clawdWidth, spriteFrame, SPRITE_FRAME_MS } from "./clawd.js";
 
 const CLAUDE_KEY = "claude";
+const OPENCODE_KEY = "opencode";
 const GLYPH_COLOR = "muted";
 // The sheen is the theme's bright white, the ansi15 that the About logo's
 // glint uses (ESC 97m). Its band is as wide a share of the icon as the
@@ -35,7 +36,8 @@ export function programIcon({ program, status, key, size }) {
   if (!program.tint) return image(program.icon).w(iconSize).h(iconSize).flex_none();
 
   const color = theme()[GLYPH_COLOR];
-  if (status === "working") return sheenedIcon({ icon: program.icon, color, size: iconSize, key });
+  const isShining = program.key === OPENCODE_KEY && status === "working";
+  if (isShining) return sheenedIcon({ icon: program.icon, color, size: iconSize, key });
   return svg(program.icon).size(iconSize).flex_none().text_color(color);
 }
 
