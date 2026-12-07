@@ -5,8 +5,9 @@ accept, and local overrides that upstream may make unnecessary. Every entry
 names the upstream change that closes it and what to do here once that change
 ships.
 
-Tracked upstream is **Omarchy only**. Workarounds for other upstreams
-(Spotify's WebKit flags) live in `AGENTS.md`.
+Most rows track Omarchy; other upstreams (1Password) get a row too, and
+`gap-status.sh` checks only the GitHub refs. Spotify's flags still live in
+`AGENTS.md`.
 
 Snapshot 2026-12-04: installed `omarchy 4.6.0-1` (stable, tag `v4.6.0`; no
 GitHub release yet, so `v4.5.0` is still marked latest), latest prerelease
@@ -19,6 +20,7 @@ GitHub release yet, so `v4.5.0` is still marked latest), latest prerelease
 | Per-monitor workspaces | **port** — #16213 toggle in Lua + CLI + menu; bar half not ported | #16213 (open) | Stable ships the per-monitor workspace toggle |
 | Screen-share cursor | **patched** — `cursor_mode = 2` in the `hypr` package's `xdph.conf` | #15577 (issue), #15580 (PR); #15690 closed in favour of #15580 | Stable ships `cursor_mode = 2` as the default and a browser share shows the pointer |
 | Claude Desktop sign-in not saved | **patched** — `claude-desktop` package pins `--password-store=gnome-libsecret` | `omacom/omarchy-pkgs` issue 1303, PRs 2346 and 1387 (all open); #10005 is adjacent | The stable `claude-desktop` launcher pins the password store and `main.log` shows a non-`basic_text` backend without our flags file |
+| 1Password `.env` mount jams | **accepted** — toggle the destination off/on; `op run --environment` avoids it | 1Password community thread "Strange Issue with environments (failure)"; no tracked bug | A 1Password release notes a fix and the jam stops recurring here |
 
 Re-check with the `gap-watch` skill or
 `.agents/skills/gap-watch/scripts/gap-status.sh`; do not remove a local piece
@@ -223,6 +225,35 @@ the packaged `/usr/bin/claude-desktop` launcher sets only the Ozone platform.
   `claude-desktop` from `STOW_PACKAGES` (`scripts/omarchy.sh`),
   `DEFAULT_PACKAGES` (`restow`), `AGENTS.md` and the
   `validate-gap` skill's app list.
+
+## 1Password `.env` mount jams
+
+A 1Password Environments local `.env` is a named pipe that 1Password serves on
+each read. Now and then it stops serving: every reader hangs until the
+destination is turned off and on again (recreating the destination fixed one
+case where toggling did not). Not reproduced on demand yet, so the trigger
+here is unconfirmed. 1Password's docs say the mount "isn't designed for
+concurrent access" and that watchers (Vite, IDEs) reopen it in a loop; a read
+that waits on the unlock prompt also blocks.
+
+- Check: `timeout 5 cat <path>/.env >/dev/null` exiting 124 while 1Password is
+  unlocked means it is jammed; `lsof <path>/.env` names the process holding it.
+  `test -p` failing means the mount is gone, not jammed.
+- Workaround: run the app with `op run --environment <id> -- <cmd>` (no pipe),
+  or keep `**/.env` out of watchers (VS Code `python.envFile` and
+  `files.watcherExclude`, Vite `server.watch.ignored`). Nothing in this repo
+  patches it.
+- Upstream: 1Password has no public tracker. Reports: community thread
+  "Strange Issue with environments (failure)"
+  (https://www.1password.community/developers-69/strange-issue-with-environments-failure-24602),
+  the VS Code hang write-up
+  (https://dev.to/thechelsuk/why-a-1password-env-mount-made-vs-code-hang-2knm),
+  and a third-party tool hitting the same unserved pipe
+  (https://github.com/rabbilyasar/envshield/issues/104).
+- Closes when: a 1Password release notes a fix for stuck local `.env` mounts
+  and the check above stays `OK` through normal use (editor, dev server, lock
+  and unlock).
+- Removal: drop this row and section.
 
 ## Adding a gap
 
