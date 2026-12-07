@@ -1,5 +1,5 @@
 // herdr's goto (prefix g): every terminal, grouped by space, to jump to.
-// ↑↓/j/k move, ←→ jump between spaces, / searches, a/b/w/i/d filter by status,
+// ↑↓/j/k move, ←→/h/l jump between spaces, / searches, a/b/w/i/d filter by status,
 // Enter goes there; Esc leaves the search, then closes.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -16,7 +16,7 @@ const PLACEHOLDER = "search agents and terminals";
 const EMPTY = "No matching agents or terminals";
 const BROWSE_HINTS = [
   ["↑↓/j/k", "rows"],
-  ["←→", "space"],
+  ["←→/h/l", "space"],
   ["/", "search"],
   ["a/b/w/i/d", "filter"],
   ["enter", "open"],
@@ -38,7 +38,7 @@ const STATE_COLUMN_CHARS = 9;
 const FILTERS = { a: null, b: "blocked", w: "working", i: "idle", d: "done" };
 
 const SEARCH_MOVES = { up: -1, "ctrl-p": -1, down: 1, "ctrl-n": 1 };
-const SPACE_MOVES = { left: -1, right: 1 };
+const SPACE_MOVES = { left: -1, h: -1, right: 1, l: 1 };
 
 export class GotoNavigator {
   constructor(cx) {
