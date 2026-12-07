@@ -182,7 +182,7 @@ function agentCard(agent) {
     .child(harness);
   const card = h_flex()
     .id(`agent-${agent.address}`)
-    .pr(ROW_PADDING_PX)
+    .px(ROW_PADDING_PX)
     .py(CARD_PADDING_Y_PX)
     .gap(ROW_PADDING_PX)
     .flex_none()
