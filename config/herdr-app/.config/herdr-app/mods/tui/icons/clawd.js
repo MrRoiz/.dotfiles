@@ -1,18 +1,19 @@
 // Pattern: Strategy — POSES gives each agent status its own way to draw the
 // mascot, after Claude Code's own animation: working, it types on a small
-// laptop; waiting for you, it throws both arms up beside a pulsing "?"; done,
-// it cheers and hops with happy eyes; idle, it sleeps in a nightcap under a
-// rising "z"; any other status, RESTING, it stands and blinks.
+// laptop; waiting for you, it waves both arms up and down; done,
+// it cheers and hops with happy eyes; any other status, idle included,
+// RESTING, it stands and blinks.
 // Extend: add an entry to POSES: its sprite `frames` and `frameMs` when it
-// moves frame by frame, the grid columns it reaches past the body on each
-// side, `parts(drawing, frame)` and, if it has one, `overlay(drawing)`.
+// moves frame by frame, and `parts(drawing, frame)`. Every pose keeps the
+// body in the middle of the same room, so anything it reaches out to must
+// fit within sprite.SIDE_COLUMNS of the body.
 //
 // The shapes live in sprite.js, each grid pixel a whole number of screen
 // pixels so it stays crisp. A sprite's view re-renders on each frame (see
-// startSpriteClock in program-icon.js). Blinks, the "?" and the "z" are
-// native loops. A loop only swings smoothly between two values, so a blink
-// slides its eyelid into a clipped slot from far above: it is out of sight
-// for most of the period and shows only near the end of the swing.
+// startSpriteClock in program-icon.js). Blinks are native loops. A loop only
+// swings smoothly between two values, so a blink slides its eyelid into a
+// clipped slot from far above: it is out of sight for most of the period and
+// shows only near the end of the swing.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme } from "herdr";
@@ -30,44 +31,25 @@ const TURNED_SHADE_OPACITY = 0.3;
 const BLINK_PERIOD_MS = 3400;
 // How many of its own heights a blink travels; the larger, the shorter it shows.
 const BLINK_TRAVEL = 20;
-const QUESTION_PULSE_MS = 1600;
-const QUESTION_DIM_OPACITY = 0.35;
-const SNORE = "z";
-const SNORE_RISE_MS = 2100;
 
 const POSES = {
   working: {
     frames: sprite.TYPING_FRAMES,
     frameMs: SPRITE_FRAME_MS,
-    leftColumns: sprite.LAPTOP_COLUMNS,
-    rightColumns: 0,
     parts: typingParts,
   },
   blocked: {
     frames: sprite.WAVE_FRAMES,
     frameMs: WAVE_FRAME_MS,
-    leftColumns: 0,
-    rightColumns: sprite.WAVE_RIGHT_COLUMNS,
     parts: wavingParts,
-    overlay: (drawing) => drawing.question(),
   },
   done: {
     frames: sprite.CELEBRATE_FRAMES,
     frameMs: CELEBRATE_FRAME_MS,
-    leftColumns: 0,
-    rightColumns: 0,
     parts: celebratingParts,
-  },
-  idle: {
-    leftColumns: 0,
-    rightColumns: sprite.SLEEP_RIGHT_COLUMNS,
-    parts: sleepingParts,
-    overlay: (drawing) => drawing.snore(),
   },
 };
 const RESTING = {
-  leftColumns: 0,
-  rightColumns: 0,
   parts: restingParts,
 };
 
@@ -80,13 +62,10 @@ export function spriteFrame(status) {
   return currentFrame(pose);
 }
 
-// The widest the mascot gets at `size`, over every pose: a column that wide
+// The mascot's width at `size`, the same in every pose: a column that wide
 // holds it without the things beside it moving.
 export function clawdWidth(size) {
-  const scale = gridScale(size);
-  const columns = [...Object.values(POSES), RESTING]
-    .map((pose) => pose.leftColumns + sprite.GRID_COLUMNS + pose.rightColumns);
-  return Math.max(...columns) * scale;
+  return roomColumns() * gridScale(size);
 }
 
 // `key` names this mascot uniquely in its view, so each moving part has its own id.
@@ -104,7 +83,7 @@ class ClawdDrawing {
     this.pose = POSES[status] ?? RESTING;
   }
 
-  // The grid, with room on each side for what the pose reaches out to.
+  // The grid, centered in room on both sides for what a pose reaches out to.
   render() {
     const { pose, scale } = this;
     const frame = pose.frames ? currentFrame(pose) : null;
@@ -113,10 +92,8 @@ class ClawdDrawing {
       .flex_none()
       .w(sprite.GRID_COLUMNS * scale)
       .h(sprite.GRID_ROWS * scale)
-      .ml(pose.leftColumns * scale)
-      .mr(pose.rightColumns * scale)
-      .children(pose.parts(this, frame))
-      .when(Boolean(pose.overlay), (el) => el.child(pose.overlay(this)));
+      .mx(sprite.SIDE_COLUMNS * scale)
+      .children(pose.parts(this, frame));
 
     return h_flex()
       .flex_none()
@@ -135,46 +112,6 @@ class ClawdDrawing {
       this.rect(part, this.t.background),
       this.blink(part, `blink-${index}`),
     ]);
-  }
-
-  question() {
-    const place = {
-      column: sprite.QUESTION_COLUMN,
-      row: sprite.QUESTION_ROW,
-      rows: sprite.QUESTION_TEXT_ROWS,
-    };
-    return this.floatingText({ text: "?", ...place })
-      .id(this.id("question"))
-      .font_bold()
-      .text_color(this.t.blocked)
-      .loop("opacity", { from: QUESTION_DIM_OPACITY, to: 1, period: QUESTION_PULSE_MS });
-  }
-
-  snore() {
-    const rise = {
-      from: sprite.SNORE_LOW_ROW * this.scale,
-      to: sprite.SNORE_HIGH_ROW * this.scale,
-      period: SNORE_RISE_MS,
-    };
-    const place = {
-      column: sprite.SNORE_COLUMN,
-      row: sprite.SNORE_LOW_ROW,
-      rows: sprite.SNORE_TEXT_ROWS,
-    };
-    return this.floatingText({ text: SNORE, ...place })
-      .id(this.id("snore"))
-      .text_color(this.t.dim)
-      .loop("top", rise);
-  }
-
-  // Text `rows` grid pixels high, placed on the grid.
-  floatingText({ text, column, row, rows }) {
-    return div()
-      .absolute()
-      .left(column * this.scale)
-      .top(row * this.scale)
-      .text_size(rows * this.scale)
-      .child(text);
   }
 
   id(part) {
@@ -238,22 +175,14 @@ function restingParts(drawing) {
   return [...standingParts(drawing), ...drawing.eyes(sprite.EYES)];
 }
 
-function sleepingParts(drawing) {
-  const t = drawing.t;
-  const closedEyes = sprite.CLOSED_EYES.map((part) => drawing.rect(part, t.background));
-  const cap = sprite.NIGHTCAP.map((part) => drawing.rect(part, t.accent));
-  return [
-    ...standingParts(drawing),
-    ...closedEyes,
-    drawing.rect(sprite.NIGHTCAP_BRIM, t.foreground),
-    ...cap,
-    drawing.rect(sprite.NIGHTCAP_POM, t.foreground),
-  ];
-}
-
 function standingParts(drawing) {
   const shapes = [sprite.HEAD, sprite.ARMS, sprite.LOWER_BODY, ...sprite.LEGS];
   return shapes.map((part) => drawing.body(part));
+}
+
+// The grid's columns with the room on both sides of it.
+function roomColumns() {
+  return sprite.GRID_COLUMNS + 2 * sprite.SIDE_COLUMNS;
 }
 
 // Screen pixels per grid pixel: a whole number, so every edge stays sharp.
