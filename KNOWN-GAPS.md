@@ -5,7 +5,7 @@ accept, and local overrides that upstream may make unnecessary. Every entry
 names the upstream change that closes it and what to do here once that change
 ships.
 
-Most rows track Omarchy; other upstreams (1Password) get a row too, and
+Most rows track Omarchy; other upstreams (1Password, herdr-app) get a row too, and
 `gap-status.sh` checks only the GitHub refs. Spotify's flags still live in
 `AGENTS.md`.
 
@@ -21,6 +21,7 @@ GitHub release yet, so `v4.5.0` is still marked latest), latest prerelease
 | Screen-share cursor | **patched** — `cursor_mode = 2` in the `hypr` package's `xdph.conf` | #15577 (issue), #15580 (PR); #15690 closed in favour of #15580 | Stable ships `cursor_mode = 2` as the default and a browser share shows the pointer |
 | Claude Desktop sign-in not saved | **patched** — `claude-desktop` package pins `--password-store=gnome-libsecret` | `omacom/omarchy-pkgs` issue 1303, PRs 2346 and 1387 (all open); #10005 is adjacent | The stable `claude-desktop` launcher pins the password store and `main.log` shows a non-`basic_text` backend without our flags file |
 | 1Password `.env` mount jams | **accepted** — toggle the destination off/on; `op run --environment` avoids it | 1Password community thread "Strange Issue with environments (failure)"; no tracked bug | A 1Password release notes a fix and the jam stops recurring here |
+| herdr-app floating terminal | **waiting** — not built; a first try was rolled back | herdrdev/herdr-app issue 781, PR 995 (open); issue 677 is adjacent | Stable herdr-app focuses a window's terminal from a command and `prefix+f` / `prefix+x` work without a click |
 
 Re-check with the `gap-watch` skill or
 `.agents/skills/gap-watch/scripts/gap-status.sh`; do not remove a local piece
@@ -254,6 +255,44 @@ that waits on the unlock prompt also blocks.
   and the check above stays `OK` through normal use (editor, dev server, lock
   and unlock).
 - Removal: drop this row and section.
+
+## herdr-app floating terminal
+
+Wanted in the `tui` mod: `prefix+f` opens a shell in a floating window over
+the layout (`openOverlay` with `kind: "window"` and a terminal block) with the
+keyboard already in it, and `prefix+x` in that window ends just that shell,
+leaving the space, tab and panes under it untouched. herdr-app 0.1.20 cannot
+give the keyboard to a terminal in an overlay: `pane.focus {terminal}` answers
+"no such pane" (it only searches layout blocks and tab panes), the window
+opens without focus, and only a click focuses it. `terminal.peek` behaves the
+same. Reproduced 2026-12-07; no local override is involved.
+
+- Local state: nothing in the repo. A first version (`mods/tui/float.js`)
+  was rolled back. What it taught:
+  - A closed overlay cancels its unfinished tasks, so the prefix popup must
+    stay open until `hc run` returns, then open the window.
+  - Start the shell with `hc run --json --bg --no-parent --rm` and no
+    `herdr.space`/`herdr.tab` labels, so it belongs to no tab or space.
+    `terminal.peek` needs a parent (`--parent <focused terminal>`), but
+    `--no-parent` is fine for a window.
+  - `prefix+x` finds no pane on a window terminal (`focused().pane` is null),
+    so it does nothing there. Once the window terminal has the keyboard, `x`
+    should run `terminal.kill` on `focused().terminal` instead of
+    `pane.close`. The window closes itself when its terminal ends.
+- Upstream (`herdrdev/herdr-app`, so `gap-status.sh` needs
+  `REPO=herdrdev/herdr-app`): issue 781 (open) is this gap. PR 995 (open, by
+  the author of the Float Space mod) makes `pane.focus {terminal}` reach a
+  floating window's terminal and gives it the keyboard back after a menu or
+  palette closes. The maintainer closed PRs 388 and 877 in favour of it on
+  2026-11-23. Issue 677 (open) asks for a key that opens a floating terminal
+  running a command.
+- Closes when: a stable herdr-app ships PR 995 or equivalent, and on this
+  machine a mod can open a window terminal and focus it with `pane.focus`
+  before the launching popup closes, without the popup taking the keyboard
+  back.
+- Then: build `prefix+f` and the `prefix+x` branch above in the `tui` mod,
+  check that `x` on the floating shell leaves the space's panes alone, and
+  drop this row and section.
 
 ## Adding a gap
 
