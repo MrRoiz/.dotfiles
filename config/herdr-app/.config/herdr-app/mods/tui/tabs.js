@@ -1,5 +1,5 @@
 // The TUI tab bar: " 1 name " cells, the active one highlighted, each with
-// its status symbol, ordered by dragging; a zoom flag, the current prefix
+// its status symbol, ordered by dragging; a zoom block, the current prefix
 // mode (prefix, resize, copy) and the prefix legend on the right. It is
 // always shown, so it also names tabs after the agents that start in them.
 import { div } from "gpui-kit";
@@ -15,14 +15,17 @@ import { currentMode } from "./prefix/mode.js";
 import { Reorder } from "./reorder.js";
 
 const TAB_NAME_MAX_PX = 240;
-const ZOOM_FLAG = "Z";
+const ZOOM_LABEL = "Zoom";
+const ZOOM_SEPARATOR = " · ";
+// Zoom's block color, apart from the modes' so both read when shown together.
+const ZOOM_COLOR = "ansi5";
 const DOUBLE_CLICK = 2;
 const LEGEND_ACTION = "keys";
 // The theme color each prefix mode is shown in; resize stands apart.
 const MODE_COLORS = { prefix: "accent", resize: "ansi3", copy: "accent" };
-// The mode's block is its color at this opacity, under text in the full
+// An indicator block is its color at this opacity, under text in the full
 // color: it stands out without glaring.
-const MODE_TINT_ALPHA = 0.22;
+const INDICATOR_TINT_ALPHA = 0.22;
 
 export class TabBar {
   constructor() {
@@ -44,7 +47,8 @@ function tabBar(reorder) {
   const space = spaces().find((s) => s.active);
   const tabs = space?.tabs ?? [];
   const allPanes = panes();
-  const isZoomed = tabs.find((tab) => tab.active)?.zoomed ?? false;
+  const activeTab = tabs.find((tab) => tab.active);
+  const zoomedPane = allPanes.find((pane) => pane.tab === activeTab?.id && pane.zoomed);
   const prefix = prefixKey();
   const mode = currentMode();
 
@@ -60,20 +64,10 @@ function tabBar(reorder) {
     .items_center()
     .overflow_x_scrollbar()
     .children(cells));
-  const zoomFlag = div().flex_none().px(ROW_PADDING_PX).text_color(t.accent).child(ZOOM_FLAG);
-  // A square block the bar's full height, tinted in the mode's color, so the
-  // mode stands out without being a pill.
+  const zoomLabel = zoomedPane ? `${ZOOM_LABEL}${ZOOM_SEPARATOR}${paneName(zoomedPane)}` : "";
+  const zoomBlock = indicatorBlock({ label: zoomLabel, color: t[ZOOM_COLOR] });
   const modeColor = t[MODE_COLORS[mode] ?? MODE_COLORS.prefix];
-  const modeLabel = div()
-    .flex_none()
-    .h_full()
-    .flex()
-    .items_center()
-    .px(ROW_PADDING_PX * 2)
-    .font_bold()
-    .bg(withAlpha(modeColor, MODE_TINT_ALPHA))
-    .text_color(modeColor)
-    .child(mode ? capitalize(mode) : "");
+  const modeBlock = indicatorBlock({ label: mode ? capitalize(mode) : "", color: modeColor });
   const legend = div()
     .flex_none()
     .px(ROW_PADDING_PX)
@@ -85,9 +79,24 @@ function tabBar(reorder) {
     .border_t(BORDER_PX)
     .border_color(t.border)
     .child(tabRow)
-    .when(isZoomed, (el) => el.child(zoomFlag))
-    .when(Boolean(mode), (el) => el.child(modeLabel))
+    .when(Boolean(zoomedPane), (el) => el.child(zoomBlock))
+    .when(Boolean(mode), (el) => el.child(modeBlock))
     .when(Boolean(prefix), (el) => el.child(legend));
+}
+
+// A square block the bar's full height, tinted in its color, so a state
+// (zoom, prefix mode) stands out without being a pill.
+function indicatorBlock({ label, color }) {
+  return div()
+    .flex_none()
+    .h_full()
+    .flex()
+    .items_center()
+    .px(ROW_PADDING_PX * 2)
+    .font_bold()
+    .bg(withAlpha(color, INDICATOR_TINT_ALPHA))
+    .text_color(color)
+    .child(label);
 }
 
 // One tab: its number in its status's color, its agent's icon, its name and
@@ -133,6 +142,11 @@ function leadPane(tab, allPanes) {
 function tabName(tab, lead) {
   if (tab.named) return tab.name;
   return lead?.program?.name ?? "";
+}
+
+// A name someone gave, else the program it runs (a mod pane's title is its mod).
+function paneName(pane) {
+  return pane.name ?? pane.program?.name ?? pane.title;
 }
 
 // "prefix" as "Prefix".
