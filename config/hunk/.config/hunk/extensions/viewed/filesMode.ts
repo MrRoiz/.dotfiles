@@ -1,5 +1,5 @@
 // The keyboard mode `F` enters: keys move through the files pane. Keys it
-// doesn't know pass through, so `V`, `s` and the rest keep working (`V` acts
+// doesn't know pass through, so `-`, `s` and the rest keep working (`-` acts
 // on the row under the cursor, see `index.tsx`); Escape is
 // Hunk's and always leaves the mode.
 import type { ExtensionKeyboardMode, ExtensionKeyEvent } from "hunkdiff/extension";

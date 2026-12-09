@@ -1,7 +1,7 @@
-// Mark files viewed, like GitHub's checkbox. `V` collapses the selected file
-// to one row per hunk and `V` again expands it; the files pane replaces
+// Mark files viewed, like GitHub's checkbox. `-` collapses the selected file
+// to one row per hunk and `-` again expands it; the files pane replaces
 // Hunk's with a progress bar and "Not viewed" / "Viewed" groups, and `F`
-// moves keyboard focus into it (`filesMode.ts`), where `V` marks the file or
+// moves keyboard focus into it (`filesMode.ts`), where `-` marks the file or
 // whole folder under the cursor. A viewed file whose diff changes (a
 // `--watch` reload) shows again in full, and `/` search skips viewed files
 // (`search/`). Session-only.
@@ -9,7 +9,7 @@
 // Hunk has no collapsed state for files, so the collapse is a file view. Hunk
 // switches the view of the selected file only, so the view stays on for every
 // file and lays out just the viewed ones; the rest get `null`, raw diff. A
-// reload that adds files may leave one without the view until the next `V`.
+// reload that adds files may leave one without the view until the next `-`.
 import type { ExtensionCommandContext, HunkExtensionAPI } from "hunkdiff/extension";
 
 import { collapsedLayout } from "./collapsedView";
@@ -44,7 +44,7 @@ export default function (hunk: HunkExtensionAPI) {
     ctx.keyboardModes.enterMode(FILES_MODE_ID);
   });
 
-  hunk.registerCommand({ id: "toggle", title: "Toggle viewed", key: "V" }, async (ctx) => {
+  hunk.registerCommand({ id: "toggle", title: "Toggle viewed", key: "-" }, async (ctx) => {
     const isInFilesPane = ctx.keyboardModes.isActive(FILES_MODE_ID);
     const files = isInFilesPane ? cursorFiles() : selectedFiles(ctx);
     if (files.length === 0) return;

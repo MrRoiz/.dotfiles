@@ -57,6 +57,6 @@ function summarySpans(file: ExtensionDiffFile): ExtensionFileViewSpan[] {
     { text: `+${additions}`, tone: "added" },
     { text: " " },
     { text: `-${deletions}`, tone: "removed" },
-    { text: "  V to expand", tone: "muted" },
+    { text: "  - to expand", tone: "muted" },
   ];
 }

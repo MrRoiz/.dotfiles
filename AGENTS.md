@@ -162,11 +162,11 @@ and the audio helpers (headset mic, HDMI).
   (layout). `SUPER + SHIFT + C` screenshots (no PRINT key),
   `SUPER + SHIFT + S` sends to the scratchpad, `SUPER + CTRL + RETURN` opens
   Herdr.
-- Hunk: `V` marks the selected file viewed and collapses it to one row per
-  hunk; `V` again expands it. The files pane is replaced by one with a
+- Hunk: `-` marks the selected file viewed and collapses it to one row per
+  hunk; `-` again expands it. The files pane is replaced by one with a
   progress bar and "Not viewed" / "Viewed" groups, each a folder tree (no
   filter or note badges). `F` moves through its files and folders with
-  `j`/`k`/`g`/`G`; `V` there toggles the file or whole folder under the
+  `j`/`k`/`g`/`G`; `-` there toggles the file or whole folder under the
   cursor and moves on; `Enter`, `l` or `Esc` go back to the diff. `/`, `n`
   and `N` are a copy of Hunk's search that skips viewed files
   (`viewed/search/`; `search.ts` and `session.ts` are Hunk v0.25.0's,
