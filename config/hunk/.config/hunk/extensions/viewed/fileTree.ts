@@ -5,7 +5,7 @@
 import type { ExtensionDiffFile } from "hunkdiff/extension";
 
 export type TreeRow =
-  | { kind: "folder"; key: string; depth: number; name: string }
+  | { kind: "folder"; key: string; depth: number; name: string; files: ExtensionDiffFile[] }
   | { kind: "file"; key: string; depth: number; name: string; file: ExtensionDiffFile };
 
 interface FolderNode {
@@ -93,7 +93,11 @@ function appendRows(
       name += `${folder.name}/`;
     }
 
-    rows.push({ kind: "folder", key: folder.path, depth, name });
+    rows.push({ kind: "folder", key: folder.path, depth, name, files: filesUnder(folder) });
     appendRows(folder, depth + 1, mergedFolderPaths, rows);
   }
+}
+
+function filesUnder(folder: FolderNode): ExtensionDiffFile[] {
+  return folder.children.flatMap((child) => (child.kind === "file" ? [child.file] : filesUnder(child.folder)));
 }

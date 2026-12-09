@@ -22,18 +22,19 @@ export function isViewed(file: ExtensionDiffFile, patches: ViewedPatches = viewe
   return patches.get(file.path) === file.patch;
 }
 
-/** Flip the file's viewed mark and return whether it is now viewed. */
-export function toggleViewed(file: ExtensionDiffFile) {
+/** Mark the files viewed, or unmark them when every one already is. */
+export function toggleViewed(files: readonly ExtensionDiffFile[]) {
+  const isMarking = !files.every((file) => isViewed(file));
   const next = new Map(viewedPatches);
-  const isNowViewed = !isViewed(file);
 
-  if (isNowViewed) {
-    next.set(file.path, file.patch);
-  } else {
-    next.delete(file.path);
+  for (const file of files) {
+    if (isMarking) {
+      next.set(file.path, file.patch);
+    } else {
+      next.delete(file.path);
+    }
   }
 
   viewedPatches = next;
   for (const listener of listeners) listener();
-  return isNowViewed;
 }

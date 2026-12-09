@@ -1,9 +1,10 @@
 // The keyboard mode `F` enters: keys move through the files pane. Keys it
-// doesn't know pass through, so `V`, `s` and the rest keep working; Escape is
+// doesn't know pass through, so `V`, `s` and the rest keep working (`V` acts
+// on the row under the cursor, see `index.tsx`); Escape is
 // Hunk's and always leaves the mode.
 import type { ExtensionKeyboardMode, ExtensionKeyEvent } from "hunkdiff/extension";
 
-import { moveSidebarSelection, setSidebarFocused, type SidebarMove } from "./sidebarFocus";
+import { moveSidebarCursor, setSidebarFocused, type SidebarMove } from "./sidebarFocus";
 
 export const FILES_MODE_ID = "files";
 
@@ -33,7 +34,7 @@ export const filesMode: ExtensionKeyboardMode = {
     const move = MOVES[keyName];
     if (!move) return "pass";
 
-    moveSidebarSelection(move);
+    moveSidebarCursor(move);
     return "handled";
   },
 };

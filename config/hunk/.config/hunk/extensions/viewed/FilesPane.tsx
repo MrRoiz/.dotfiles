@@ -1,18 +1,24 @@
 // The files pane, in place of Hunk's: a viewed-progress bar, then the files
 // split into "Not viewed" and "Viewed", each as a folder tree. Click a file
-// to jump to it, or `F` to move through it by keyboard (`filesMode.ts`); the
-// list follows the selection.
+// to jump to it, or `F` to move through its files and folders by keyboard
+// (`filesMode.ts`); the list follows the selection.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import type { ExtensionDiffFile, ExtensionPaneProps, ExtensionPaneTheme } from "hunkdiff/extension";
 
 import { buildTreeRows, type TreeRow } from "./fileTree";
-import { getSidebarFocus, reportSidebar, subscribeSidebarFocus } from "./sidebarFocus";
+import {
+  clearFolderCursor,
+  getSidebarFocus,
+  reportSidebar,
+  requestSidebarFile,
+  subscribeSidebarFocus,
+} from "./sidebarFocus";
 import { getViewedPatches, isViewed, subscribe } from "./store";
 
 const ROW_PADDING = 1;
 const STATS_GAP = 1;
 const INDENT_PER_DEPTH = "  ";
-const FOCUS_MARKER = "▌";
+const CURSOR_MARKER = "▌";
 const PROGRESS_FILLED = "█";
 const PROGRESS_EMPTY = "░";
 
@@ -22,22 +28,24 @@ export function FilesPane({ files, selectedFileId, width, theme, actions }: Exte
   // An OpenTUI ScrollBoxRenderable; the files pane recipe in Hunk's extension docs.
   const scrollRef = useRef<{ scrollChildIntoView(id: string): void } | null>(null);
 
-  useEffect(() => {
-    if (selectedFileId === null) return;
-    scrollRef.current?.scrollChildIntoView(rowId(selectedFileId));
-  }, [selectedFileId, viewedPatches]);
-
   const viewedFiles = files.filter((file) => isViewed(file, viewedPatches));
-  const notViewedRows = buildTreeRows(
-    files.filter((file) => !isViewed(file, viewedPatches)),
-    files,
-  );
-  const viewedRows = buildTreeRows(viewedFiles, files);
-  const sidebarFileIds = [...notViewedRows, ...viewedRows].flatMap((row) =>
-    row.kind === "file" ? [row.file.id] : [],
-  );
+  const notViewedFiles = files.filter((file) => !isViewed(file, viewedPatches));
+  const notViewedRows = inGroup("not-viewed", buildTreeRows(notViewedFiles, files));
+  const viewedRows = inGroup("viewed", buildTreeRows(viewedFiles, files));
+  const rows = [...notViewedRows, ...viewedRows];
+  // A folder whose files all changed group has no row left: back to the selected file.
+  const cursorFolderKey = rows.some((row) => row.key === focus.folderKey) ? focus.folderKey : null;
 
-  useEffect(() => reportSidebar(sidebarFileIds, selectedFileId));
+  useEffect(() => reportSidebar(rows, selectedFileId));
+
+  useEffect(() => {
+    const cursorRowId =
+      cursorFolderKey === null ? selectedFileId && rowId(selectedFileId) : folderRowId(cursorFolderKey);
+    if (cursorRowId) scrollRef.current?.scrollChildIntoView(cursorRowId);
+  }, [selectedFileId, viewedPatches, cursorFolderKey]);
+
+  // The review moved the selection: the cursor follows it off a folder.
+  useEffect(() => clearFolderCursor(), [selectedFileId]);
 
   useEffect(() => {
     if (focus.request) actions.selectFile(focus.request.fileId);
@@ -45,7 +53,17 @@ export function FilesPane({ files, selectedFileId, width, theme, actions }: Exte
 
   const renderRow = (row: TreeRow) => {
     if (row.kind === "folder") {
-      return <FolderRow key={row.key} name={row.name} depth={row.depth} width={width} theme={theme} />;
+      return (
+        <FolderRow
+          key={row.key}
+          id={folderRowId(row.key)}
+          name={row.name}
+          depth={row.depth}
+          isCursor={focus.isFocused && row.key === cursorFolderKey}
+          width={width}
+          theme={theme}
+        />
+      );
     }
 
     return (
@@ -55,11 +73,11 @@ export function FilesPane({ files, selectedFileId, width, theme, actions }: Exte
         name={row.name}
         depth={row.depth}
         isSelected={row.file.id === selectedFileId}
-        isFocused={focus.isFocused}
+        isCursor={focus.isFocused && cursorFolderKey === null && row.file.id === selectedFileId}
         isFileViewed={isViewed(row.file, viewedPatches)}
         width={width}
         theme={theme}
-        onSelect={() => actions.selectFile(row.file.id)}
+        onSelect={() => requestSidebarFile(row.file.id)}
       />
     );
   };
@@ -80,7 +98,7 @@ export function FilesPane({ files, selectedFileId, width, theme, actions }: Exte
         horizontalScrollbarOptions={{ visible: false }}
       >
         <box style={{ width: "100%", flexDirection: "column", backgroundColor: theme.panel }}>
-          <GroupHeader title="Not viewed" count={files.length - viewedFiles.length} theme={theme} />
+          <GroupHeader title="Not viewed" count={notViewedFiles.length} theme={theme} />
           {notViewedRows.map(renderRow)}
           <GroupHeader title="Viewed" count={viewedFiles.length} theme={theme} />
           {viewedRows.map(renderRow)}
@@ -116,14 +134,23 @@ function GroupHeader(props: { title: string; count: number; theme: ExtensionPane
   );
 }
 
-function FolderRow(props: { name: string; depth: number; width: number; theme: ExtensionPaneTheme }) {
-  const { name, depth, width, theme } = props;
+function FolderRow(props: {
+  id: string;
+  name: string;
+  depth: number;
+  isCursor: boolean;
+  width: number;
+  theme: ExtensionPaneTheme;
+}) {
+  const { id, name, depth, isCursor, width, theme } = props;
   const indent = INDENT_PER_DEPTH.repeat(depth);
   const nameWidth = width - 2 * ROW_PADDING - indent.length;
+  const background = isCursor ? theme.selectedHunk : theme.panel;
 
   return (
-    <box style={{ height: 1, flexDirection: "row", paddingLeft: ROW_PADDING, backgroundColor: theme.panel }}>
-      <FixedText text={`${indent}${truncateStart(name, nameWidth)}`} color={theme.muted} background={theme.panel} />
+    <box id={id} style={{ height: 1, flexDirection: "row", backgroundColor: background }}>
+      <CursorMarker isCursor={isCursor} theme={theme} background={background} />
+      <FixedText text={`${indent}${truncateStart(name, nameWidth)}`} color={theme.muted} background={background} />
     </box>
   );
 }
@@ -133,14 +160,13 @@ function FileRow(props: {
   name: string;
   depth: number;
   isSelected: boolean;
-  isFocused: boolean;
+  isCursor: boolean;
   isFileViewed: boolean;
   width: number;
   theme: ExtensionPaneTheme;
   onSelect: () => void;
 }) {
-  const { file, name, depth, isSelected, isFocused, isFileViewed, width, theme, onSelect } = props;
-  const marker = isSelected && isFocused ? FOCUS_MARKER : " ";
+  const { file, name, depth, isSelected, isCursor, isFileViewed, width, theme, onSelect } = props;
   const indent = INDENT_PER_DEPTH.repeat(depth);
   const background = isSelected ? theme.selectedHunk : theme.panel;
   const status = fileStatus(file, theme);
@@ -155,8 +181,7 @@ function FileRow(props: {
       style={{ height: 1, flexDirection: "row", paddingRight: ROW_PADDING, backgroundColor: background }}
       onMouseUp={onSelect}
     >
-      {/* The focus marker takes the left padding's cell. */}
-      <FixedText text={marker} color={theme.accent} background={background} />
+      <CursorMarker isCursor={isCursor} theme={theme} background={background} />
       <FixedText text={`${indent}${status.letter} `} color={status.color} background={background} />
       <FixedText
         text={truncateStart(name, nameWidth).padEnd(nameWidth + STATS_GAP)}
@@ -167,6 +192,12 @@ function FileRow(props: {
       <FixedText text={` ${deletions}`} color={theme.badgeRemoved} background={background} />
     </box>
   );
+}
+
+// The keyboard cursor's bar, in the cell of the row's left padding.
+function CursorMarker(props: { isCursor: boolean; theme: ExtensionPaneTheme; background: string }) {
+  const { isCursor, theme, background } = props;
+  return <FixedText text={isCursor ? CURSOR_MARKER : " "} color={theme.accent} background={background} />;
 }
 
 // A text exactly as wide as its content: OpenTUI measures a text once, so a
@@ -199,6 +230,15 @@ function truncateStart(text: string, maxWidth: number) {
   return `…${text.slice(text.length - maxWidth + 1)}`;
 }
 
+// A folder shows in both groups when it holds files of each, so its key names the group.
+function inGroup(group: string, rows: TreeRow[]): TreeRow[] {
+  return rows.map((row) => (row.kind === "folder" ? { ...row, key: `${group}:${row.key}` } : row));
+}
+
 function rowId(fileId: string) {
   return `viewed-row-${fileId}`;
+}
+
+function folderRowId(folderKey: string) {
+  return `viewed-folder-${folderKey}`;
 }

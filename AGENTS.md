@@ -159,8 +159,9 @@ and the audio helpers (headset mic, HDMI).
 - Hunk: `V` marks the selected file viewed and collapses it to one row per
   hunk; `V` again expands it. The files pane is replaced by one with a
   progress bar and "Not viewed" / "Viewed" groups, each a folder tree (no
-  filter or note badges). `F` moves through it with `j`/`k`/`g`/`G` (`V`
-  there marks and moves on); `Enter`, `l` or `Esc` go back to the diff. Both
+  filter or note badges). `F` moves through its files and folders with
+  `j`/`k`/`g`/`G`; `V` there toggles the file or whole folder under the
+  cursor and moves on; `Enter`, `l` or `Esc` go back to the diff. Both
   live in the `hunk` package's `extensions/viewed/`, loaded from
   `~/.config/hunk/extensions/`. Session-only; a file whose diff changes
   expands again.
