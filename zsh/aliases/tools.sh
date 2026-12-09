@@ -1,5 +1,8 @@
 alias tf="terraform"
 alias tg="terragrunt"
+# Hunk review that reloads as the working tree changes; extra args pass
+# through (`hdw main`, `hdw -- src/`).
+alias hdw="hunk diff --watch"
 
 # oh-my-zsh's directories lib (md/rd were always available before Omarchy).
 alias md="mkdir -p"
