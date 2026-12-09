@@ -70,8 +70,8 @@ and the audio helpers (headset mic, HDMI).
   repo. `hunk`'s `config.toml` links to the file Omarchy renders from its
   template, so it resolves only once a theme is set (the installer refreshes).
 - `herdr-app` links single files into `~/.config/herdr-app`, where the app
-  keeps state: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/`,
-  `mods/system-toast/` (one folder link each). It is never wiped
+  keeps state: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/`
+  (a folder link). It is never wiped
   (`is_whole_folder_package` excludes it); `layouts/` and `mods/` are created
   first and Omarchy's plain `keys.json` is removed so ours links. Not
   `--no-folding`: the app refuses a mod whose files link outside its folder.
@@ -92,8 +92,8 @@ and the audio helpers (headset mic, HDMI).
   change); fonts match kitty via `templates/herdr-app/settings.json`, and the
   22 px tab bar block in `layouts/tui.json` is one line at that font size.
   `looknfeel.lua` gives the window 0.9 opacity (the app ignores blur).
-- Notifications go to the desktop: `"toast": "system-toast"` picks
-  `mods/system-toast/` (`notify-send`, click runs the action).
+- Notifications show in the app through Herdr's default `toast` mod (the
+  layout sets no `"toast"`).
 - `mods/tui/` draws the layout like the herdr TUI. `main.js` declares the
   pattern: stateless `PARTS` and stateful `VIEWS` (sidebar spaces, tab bar,
   prefix mode and overlays). Prefix keys are listed once in
