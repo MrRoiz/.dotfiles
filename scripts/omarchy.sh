@@ -406,6 +406,14 @@ install_omarchy_packages() {
   # repo) replaces the herdr TUI that omarchy-base.packages preinstalls. The
   # TUI is left installed: removing it is up to you.
   omarchy_pkg_add "herdr-app"
+  # Hunk, the diff viewer Omarchy's dev layouts open, the way Install > CLI
+  # installs it. A mise copy left over from before Omarchy packaged it would
+  # shadow the package through its shim.
+  print_step "Installing via omarchy-pkg-add-curated: hunk"
+  omarchy-pkg-add-curated hunk
+  if [[ -n $(mise ls --installed hunk 2>/dev/null) ]]; then
+    mise uninstall --all hunk
+  fi
   omarchy_pkg_add "dbeaver packer yaak"
   omarchy_pkg_add "proton-vpn-gtk-app"
   omarchy_pkg_add "wget bind stow"
