@@ -8,6 +8,7 @@
 //
 // `/` opens the status-line prompt; Enter jumps to the next match, `n` / `p`
 // repeat it either way, wrapping, and every match is marked in the diff.
+// Escape ends the search.
 import type {
   ExtensionCommandContext,
   ExtensionDiffFile,
@@ -41,16 +42,19 @@ export function registerSearch(hunk: HunkExtensionAPI) {
     if (query === null) return;
 
     if (query.trim().length === 0) {
-      // Submitting an emptied prompt ends the search: marks and status go with it.
-      session.clear();
-      ctx.highlights.refresh(HIGHLIGHTER_ID);
-      ctx.statusLine.clear(STATUS_ITEM_ID);
+      // Submitting an emptied prompt ends the search, like Escape.
+      endSearch(ctx);
       return;
     }
 
     // The selection is frozen at `/`, so the search starts from where it was pressed.
     const outcome = session.search(query, searchedFiles(ctx.selection), positionOf(ctx.selection), ctx.selection.layout);
     deliver(ctx, outcome);
+  });
+
+  // Escape reaches this only when no dialog, mode or visual selection took it.
+  hunk.registerCommand({ id: "endSearch", title: "End search" }, (ctx) => {
+    if (session.query !== null) endSearch(ctx);
   });
 
   hunk.registerCommand({ id: "findNext", title: "Next search match" }, (ctx) => {
@@ -80,6 +84,13 @@ function searchedFiles(selection: ExtensionReviewSelection) {
   const notViewed = selection.files.filter((file) => !isViewed(file, viewedPatches));
   cachedSearch = { files: selection.files, viewedPatches, notViewed };
   return notViewed;
+}
+
+/** Drop the query, its marks and its status-row report. */
+function endSearch(ctx: ExtensionCommandContext) {
+  session.clear();
+  ctx.highlights.refresh(HIGHLIGHTER_ID);
+  ctx.statusLine.clear(STATUS_ITEM_ID);
 }
 
 /** Where the review is pointing, as the search compares positions. */

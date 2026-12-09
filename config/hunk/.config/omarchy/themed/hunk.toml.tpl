@@ -23,6 +23,7 @@ menu_bar = false
 "viewed.find" = "/"
 "viewed.findNext" = "n"
 "viewed.findPrevious" = "p"
+"viewed.endSearch" = "escape"
 
 [themes.omarchy]
 base = "github-{{ mode }}-default"

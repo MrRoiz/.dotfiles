@@ -168,7 +168,7 @@ and the audio helpers (headset mic, HDMI).
   filter or note badges). `F` moves through its files and folders with
   `j`/`k`/`g`/`G`; `-` there toggles the file or whole folder under the
   cursor and moves on; `Enter`, `l` or `Esc` go back to the diff. `/`, `n`
-  and `p` are a copy of Hunk's search that skips viewed files
+  and `p` are a copy of Hunk's search that skips viewed files, `Esc` ends it
   (`viewed/search/`; `search.ts` and `session.ts` are Hunk v0.25.0's,
   refresh them when Hunk's search changes). Both
   live in the `hunk` package's `extensions/viewed/`, loaded from
