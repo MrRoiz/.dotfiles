@@ -9,9 +9,8 @@ Most rows track Omarchy; other upstreams (1Password, herdr-app) get a row too, a
 `gap-status.sh` checks only the GitHub refs. Spotify's flags still live in
 `AGENTS.md`.
 
-Snapshot 2026-12-04: installed `omarchy 4.6.0-1` (stable, tag `v4.6.0`; no
-GitHub release yet, so `v4.5.0` is still marked latest), latest prerelease
-`v4.6.0-rc3`.
+Snapshot 2026-12-09: installed `omarchy 4.6.0-1` (stable, tag `v4.6.0`,
+released 2026-12-05), latest prerelease `v4.6.0-rc2`.
 
 | Gap | Local state | Upstream | Closes when |
 | --- | --- | --- | --- |
@@ -41,8 +40,8 @@ no row to click, and WirePlumber falls back to the internal mic after a replug.
   is the fix: it lists source ports as rows and switches the port before
   setting the default, but its description says jack persistence across
   replugs is still untested. #12489 expands sink ports only, and #13758 asks
-  to filter unplugged inputs; #13775 was closed, and #18725 (open) now does
-  that filtering without adding port selection. #10985 implemented both sides
+  to filter unplugged inputs; #13775 was closed, and #18725 (merged, in
+  `v4.6.0`) does that filtering without adding port selection. #10985 implemented both sides
   but was closed as a duplicate of #7205, which only covered sinks.
 - Closes when: the panel lists both ports of the single source, selecting the
   headset mic sticks, and a replug restores it without help.
