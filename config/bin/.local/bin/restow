@@ -9,7 +9,7 @@ set -euo pipefail
 
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 # The packages scripts/omarchy.sh stows together (its STOW_PACKAGES)...
-DEFAULT_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
+DEFAULT_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents hunk)
 # ...and the ones it stows in steps of their own.
 SEPARATE_PACKAGES=(hypr wireplumber alsa-card-profile)
 
@@ -119,10 +119,10 @@ prepare_package() {
   esac
 }
 
-# omarchy-themes and omarchy-menu link into ~/.config/omarchy, which Omarchy
+# omarchy-themes, omarchy-menu and hunk link into ~/.config/omarchy, which Omarchy
 # owns and writes to.
 keep_omarchy_folders_real() {
-  mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions"
+  mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions" "$HOME/.config/omarchy/themed"
 }
 
 # Moves a plain file (not a link) to <file>.bak.<epoch>.

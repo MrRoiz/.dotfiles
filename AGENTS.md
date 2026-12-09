@@ -64,9 +64,11 @@ and the audio helpers (headset mic, HDMI).
 
 - `~/.config/<app>` is usually a symlink into the repo, so tools that write
   there write into the repo.
-- `omarchy-themes`, `omarchy-menu` link into `~/.config/omarchy`, which Omarchy
-  owns: `omarchy.sh` and `restow` create `themes/` and `extensions/` first so
-  Stow descends instead of folding the folder into the repo.
+- `omarchy-themes`, `omarchy-menu` and `hunk` link into `~/.config/omarchy`,
+  which Omarchy owns: `omarchy.sh` and `restow` create `themes/`, `extensions/`
+  and `themed/` first so Stow descends instead of folding the folder into the
+  repo. `hunk`'s `config.toml` links to the file Omarchy renders from its
+  template, so it resolves only once a theme is set (the installer refreshes).
 - `herdr-app` links single files into `~/.config/herdr-app`, where the app
   keeps state: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/`,
   `mods/system-toast/` (one folder link each). It is never wiped
@@ -143,6 +145,7 @@ and the audio helpers (headset mic, HDMI).
 ## Theme and keys
 
 - kitty includes Omarchy's generated `kitty.conf`; starship uses ANSI names;
+  Hunk's config is an Omarchy template (`hunk` package, see `KNOWN-GAPS.md`);
   bar, notifications, launcher, lock screen and GTK are themed by Omarchy.
 - `omarchy-themes` adds **Nightfall** (Ayu Dark with Ayu's blue as accent,
   matching rnvim): `colors.toml` is the palette, the first background by name

@@ -62,7 +62,7 @@ OWNED_PLUGINS=(
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
 # were never omarchy-relevant.
-STOW_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents)
+STOW_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents hunk)
 
 # =============================================================================
 # Local Helpers
@@ -582,11 +582,11 @@ stow_personal_dotfiles() {
   # Drop the old Omarchy XCompose overrides; compose sequences are not used here.
   rm -f "$HOME/.XCompose"
 
-  # The omarchy-themes and omarchy-menu packages live under ~/.config/omarchy,
+  # The omarchy-themes, omarchy-menu and hunk packages live under ~/.config/omarchy,
   # which Omarchy owns and populates. Ensure the parents are real directories,
   # or Stow folds them into symlinks pointing at the repo and Omarchy then
   # writes its configs in here.
-  mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions"
+  mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions" "$HOME/.config/omarchy/themed"
   # The checkout is canonical for the menu extension. Back up a plain user file
   # before Stow replaces it with a symlink.
   if [[ -f "$HOME/.config/omarchy/extensions/omarchy-menu.jsonc" \
