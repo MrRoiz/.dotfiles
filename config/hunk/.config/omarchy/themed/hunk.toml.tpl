@@ -3,6 +3,8 @@
 # links to. Hunk's `terminal` theme only borrows the ANSI colours (see
 # KNOWN-GAPS.md). Hunk reads this at startup: reopen it after a theme switch.
 theme = "omarchy"
+# F10 opens the menus; `M` shows the bar for the session.
+menu_bar = false
 
 [themes.omarchy]
 base = "github-{{ mode }}-default"
