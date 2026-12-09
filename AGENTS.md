@@ -167,7 +167,10 @@ and the audio helpers (headset mic, HDMI).
   progress bar and "Not viewed" / "Viewed" groups, each a folder tree (no
   filter or note badges). `F` moves through its files and folders with
   `j`/`k`/`g`/`G`; `V` there toggles the file or whole folder under the
-  cursor and moves on; `Enter`, `l` or `Esc` go back to the diff. Both
+  cursor and moves on; `Enter`, `l` or `Esc` go back to the diff. `/`, `n`
+  and `N` are a copy of Hunk's search that skips viewed files
+  (`viewed/search/`; `search.ts` and `session.ts` are Hunk v0.25.0's,
+  refresh them when Hunk's search changes). Both
   live in the `hunk` package's `extensions/viewed/`, loaded from
   `~/.config/hunk/extensions/`. Session-only; a file whose diff changes
   expands again. The template binds `h`/`l` (`H`/`L` fast) to scroll the

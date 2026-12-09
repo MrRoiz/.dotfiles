@@ -19,6 +19,10 @@ menu_bar = false
 "claude-reference.copyReference" = "y"
 "claude-reference.copyContent" = "Y"
 "claude-reference.startSelection" = "v"
+# Content search that skips viewed files (extensions/viewed/search/).
+"viewed.find" = "/"
+"viewed.findNext" = "n"
+"viewed.findPrevious" = "N"
 
 [themes.omarchy]
 base = "github-{{ mode }}-default"

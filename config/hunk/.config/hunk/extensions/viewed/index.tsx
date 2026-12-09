@@ -3,7 +3,8 @@
 // Hunk's with a progress bar and "Not viewed" / "Viewed" groups, and `F`
 // moves keyboard focus into it (`filesMode.ts`), where `V` marks the file or
 // whole folder under the cursor. A viewed file whose diff changes (a
-// `--watch` reload) shows again in full. Session-only.
+// `--watch` reload) shows again in full, and `/` search skips viewed files
+// (`search/`). Session-only.
 //
 // Hunk has no collapsed state for files, so the collapse is a file view. Hunk
 // switches the view of the selected file only, so the view stays on for every
@@ -14,6 +15,7 @@ import type { ExtensionCommandContext, HunkExtensionAPI } from "hunkdiff/extensi
 import { collapsedLayout } from "./collapsedView";
 import { FILES_MODE_ID, filesMode } from "./filesMode";
 import { FilesPane } from "./FilesPane";
+import { registerSearch } from "./search";
 import { cursorFiles, putCursorOn, rowAfterCursor } from "./sidebarFocus";
 import { isViewed, toggleViewed } from "./store";
 
@@ -35,6 +37,7 @@ export default function (hunk: HunkExtensionAPI) {
   });
 
   hunk.registerKeyboardMode(filesMode);
+  registerSearch(hunk);
 
   hunk.registerCommand({ id: "focusFiles", title: "Move through the files pane", key: "F" }, (ctx) => {
     ctx.panes.open("files");
