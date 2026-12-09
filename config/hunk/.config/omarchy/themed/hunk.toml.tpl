@@ -6,6 +6,14 @@ theme = "omarchy"
 # F10 opens the menus; `M` shows the bar for the session.
 menu_bar = false
 
+# Vim-style sideways scrolling; shifted scrolls fast. Binding a command
+# replaces its default keys, so the arrows are listed again, and line numbers
+# move off `l` to `#`.
+[keybindings]
+"hunk.review.scrollCodeLeft" = ["h", "H", "left", "shift+left"]
+"hunk.review.scrollCodeRight" = ["l", "L", "right", "shift+right"]
+"hunk.view.toggleLineNumbers" = "#"
+
 [themes.omarchy]
 base = "github-{{ mode }}-default"
 label = "Omarchy"

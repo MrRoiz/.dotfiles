@@ -164,4 +164,5 @@ and the audio helpers (headset mic, HDMI).
   cursor and moves on; `Enter`, `l` or `Esc` go back to the diff. Both
   live in the `hunk` package's `extensions/viewed/`, loaded from
   `~/.config/hunk/extensions/`. Session-only; a file whose diff changes
-  expands again.
+  expands again. The template binds `h`/`l` (`H`/`L` fast) to scroll the
+  diff sideways, moving line numbers to `#`.
