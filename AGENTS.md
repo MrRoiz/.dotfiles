@@ -165,7 +165,8 @@ and the audio helpers (headset mic, HDMI).
   live in the `hunk` package's `extensions/viewed/`, loaded from
   `~/.config/hunk/extensions/`. Session-only; a file whose diff changes
   expands again. The template binds `h`/`l` (`H`/`L` fast) to scroll the
-  diff sideways, moving line numbers to `#`, and `y` to
-  `extensions/claude-reference.ts`: Hunk's copy of a visual selection, or
-  without one a Claude Code reference (`@path:42`, the hunk's lines when no
-  line is current) through `wl-copy`.
+  diff sideways, moving line numbers to `#`, and `y`/`Y`/`v` to
+  `extensions/claude-reference.ts`: `y` copies a Claude Code reference
+  through `wl-copy` (`@path:42`, `@path:10-14` for a visual selection, the
+  hunk's lines when no line is current) and `Y` the selected code; `v` runs
+  through it to record where a selection starts.
