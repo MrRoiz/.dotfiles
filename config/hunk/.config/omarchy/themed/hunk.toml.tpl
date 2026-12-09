@@ -13,6 +13,9 @@ menu_bar = false
 "hunk.review.scrollCodeLeft" = ["h", "H", "left", "shift+left"]
 "hunk.review.scrollCodeRight" = ["l", "L", "right", "shift+right"]
 "hunk.view.toggleLineNumbers" = "#"
+# Copies the visual selection, or a Claude Code reference without one
+# (extensions/claude-reference.ts); Hunk's own copy then runs through it.
+"claude-reference.copy" = "y"
 
 [themes.omarchy]
 base = "github-{{ mode }}-default"
