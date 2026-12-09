@@ -21,6 +21,7 @@ GitHub release yet, so `v4.5.0` is still marked latest), latest prerelease
 | Screen-share cursor | **patched** — `cursor_mode = 2` in the `hypr` package's `xdph.conf` | #15577 (issue), #15580 (PR); #15690 closed in favour of #15580 | Stable ships `cursor_mode = 2` as the default and a browser share shows the pointer |
 | Claude Desktop sign-in not saved | **patched** — `claude-desktop` package pins `--password-store=gnome-libsecret` | `omacom/omarchy-pkgs` issue 1303, PRs 2346 and 1387 (all open); #10005 is adjacent | The stable `claude-desktop` launcher pins the password store and `main.log` shows a non-`basic_text` backend without our flags file |
 | 1Password `.env` mount jams | **accepted** — toggle the destination off/on; `op run --environment` avoids it | 1Password community thread "Strange Issue with environments (failure)"; no tracked bug | A 1Password release notes a fix and the jam stops recurring here |
+| Hunk ignores the Omarchy theme | **patched** — `hunk` package renders a full Hunk theme from an Omarchy template | #13518 relies on Hunk's `terminal` theme, which modem-dev/hunk#1195 made non-default and which borrows only the ANSI tints; #22617 (issue) | Omarchy themes Hunk's panels, text and accent from the palette, and Hunk matches the theme without ours |
 | herdr-app floating terminal | **waiting** — not built; a first try was rolled back | herdrdev/herdr-app issue 781, PR 995 (open); issue 677 is adjacent | Stable herdr-app focuses a window's terminal from a command and `prefix+f` / `prefix+x` work without a click |
 
 Re-check with the `gap-watch` skill or
@@ -313,3 +314,29 @@ it.
 4. Re-stow the affected package (for example `restow hypr` after editing
    `input.lua`, or `restow bin` after editing `restow`).
 5. Do not commit unless asked.
+
+## Hunk ignores the Omarchy theme
+
+Omarchy themes Hunk only through `omarchy-theme-set-hunk`, which sends running
+sessions `SIGWINCH` so Hunk's `terminal` theme re-reads the terminal palette
+(#13518, #15045). Two things keep that from matching the theme:
+
+- Hunk's default has been `github-dark-default` again since modem-dev/hunk#1195
+  (2026-10-16), so out of the box Hunk keeps GitHub's palette.
+- Even set, `terminal` takes only the background, foreground and ANSI colours:
+  panels and borders are greys mixed from those, and the accent is ANSI blue.
+  In herdr the ANSI colours are libghostty's defaults too (herdrdev/herdr-app
+  issue 827).
+
+- Local patch: the `hunk` package's `config/hunk/.config/omarchy/themed/hunk.toml.tpl`
+  is Hunk's whole config with an `omarchy` theme drawn from the palette;
+  Omarchy renders it into `~/.local/state/omarchy/current/theme/hunk.toml`, and
+  the package's `config.toml` is a link to that file. Hunk reads it at
+  startup, so open sessions keep the old colours until reopened. Hunk custom
+  themes can't drop their base syntax theme: GitHub's foreground shows for a
+  moment before highlighting lands.
+- Upstream: #22617 (issue) proposes shipping `theme = "terminal"` or a
+  generated theme; the closed #10917 generated a palette the same way and was
+  superseded by #13518.
+- Once fixed: drop the template and the `config.toml` link, keeping the
+  `hunk` package only if Hunk still needs a setting.
