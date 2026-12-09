@@ -58,6 +58,19 @@ OWNED_PLUGINS=(
   "roiz.omacabin https://github.com/MrRoiz/omacabin.git"  # Docker in the bar
 )
 
+# The agent harnesses set up here, by their skills CLI ids
+# (`npx skills add --help`). A harness added here gets every AGENT_SKILLS
+# entry on the next install.
+AGENT_HARNESSES=(claude-code opencode)
+
+# Agent skills that live in other repos, installed or updated in every
+# AGENT_HARNESSES harness with the skills CLI on each run. One
+# "<skill name> <GitHub owner/repo>" per entry. Skills of our own go in
+# agent/skills instead.
+AGENT_SKILLS=(
+  "hunk-review modem-dev/hunk"  # review changes through Hunk
+)
+
 # Stow packages applied on Omarchy. The rest of config/ (hyprland, swaync,
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
@@ -627,6 +640,20 @@ stow_personal_dotfiles() {
   omarchy-agent-instructions
 }
 
+# Install every AGENT_SKILLS entry into every AGENT_HARNESSES harness. The
+# skills CLI keeps one copy in ~/.agents/skills and links it where a harness
+# needs it. Installed skills aren't skipped: re-adding fetches the latest
+# version from the repo, which updates them, and reaches a newly listed
+# harness.
+install_agent_skills() {
+  local entry skill repo
+  for entry in "${AGENT_SKILLS[@]}"; do
+    read -r skill repo <<< "$entry"
+    print_step "Installing via skills: $skill"
+    mise exec -- npx --yes skills add "$repo" --skill "$skill" --global --agent "${AGENT_HARNESSES[@]}" --yes
+  done
+}
+
 # Merge templates/ into the files Claude Code and the Herdr app rewrite
 # themselves; refresh-templates (bin package) owns the merge.
 merge_app_templates() {
@@ -745,6 +772,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   # conflict, plus the dirs for apps we no longer install here.
   stow_personal_dotfiles
   merge_app_templates
+  install_agent_skills
   stow_hypr_overrides
   setup_headset_mic
   setup_hdmi_audio

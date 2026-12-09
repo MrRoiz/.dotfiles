@@ -120,6 +120,10 @@ and the audio helpers (headset mic, HDMI).
 - `agent/skills/` — shared skills. OpenCode reads the folder via `skills`;
   Claude Code needs a link per skill in `config/claude/.claude/skills/`.
   Skills lean on the global rules and keep `description` short.
+- Skills from other repos go in `AGENT_SKILLS` in `scripts/omarchy.sh`
+  (`"<skill> <owner/repo>"`); `install_agent_skills` adds them with
+  `npx skills add` to every harness in `AGENT_HARNESSES` (add a new harness
+  there), updating the installed ones on each run.
 - `~/.claude/settings.json` is untracked (Claude rewrites it);
   `templates/claude/settings.json` holds the managed keys (status line, output
   style, secret-path deny list). The merge replaces arrays, so its
