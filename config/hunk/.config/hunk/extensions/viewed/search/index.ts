@@ -6,7 +6,7 @@
 // `session.ts` are Hunk's own. The keys are taken from Hunk's search in the
 // `[keybindings]` table of `hunk.toml.tpl`.
 //
-// `/` opens the status-line prompt; Enter jumps to the next match, `n` / `N`
+// `/` opens the status-line prompt; Enter jumps to the next match, `n` / `p`
 // repeat it either way, wrapping, and every match is marked in the diff.
 import type {
   ExtensionCommandContext,

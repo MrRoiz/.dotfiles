@@ -22,7 +22,7 @@ menu_bar = false
 # Content search that skips viewed files (extensions/viewed/search/).
 "viewed.find" = "/"
 "viewed.findNext" = "n"
-"viewed.findPrevious" = "N"
+"viewed.findPrevious" = "p"
 
 [themes.omarchy]
 base = "github-{{ mode }}-default"
