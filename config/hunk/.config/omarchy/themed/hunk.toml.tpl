@@ -13,6 +13,11 @@ menu_bar = false
 "hunk.review.scrollCodeLeft" = ["h", "H", "left", "shift+left"]
 "hunk.review.scrollCodeRight" = ["l", "L", "right", "shift+right"]
 "hunk.view.toggleLineNumbers" = "#"
+# Tab / Shift+Tab step through files instead of `.` / `,`; Tab no longer
+# switches focus between the files pane and the filter.
+"hunk.review.nextFile" = "tab"
+"hunk.review.previousFile" = "shift+tab"
+"hunk.app.toggleFocusArea" = false
 # `y` copies a Claude Code reference, `Y` the code (selection or hunk), and
 # `v` records where a selection starts (extensions/claude-reference.ts).
 # Hunk's own copy and selection commands run through them.
