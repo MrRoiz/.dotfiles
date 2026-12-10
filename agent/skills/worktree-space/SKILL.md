@@ -10,10 +10,14 @@ push, stash and delete nothing.
 
 ## 1. Repos and branch
 
-- **Repos:** the current repo. When the current folder is not a repo but
-  holds repos (a workspace such as `~/Work/acme`), take the ones the
-  change touches, named by the user or clear from the task; otherwise list
-  the workspace's repos and ask.
+- **Repos:** the ones the change touches, decided from the task (the
+  user's words, the ticket, the code it names), never from where the shell
+  happens to be. The workspace is the folder that holds repos (such as
+  `~/Work/acme`): the current folder, or the current repo's parent when it
+  holds other repos. A repo with no workspace around it is the only repo.
+  Check which repos hold the code the change needs (backend, web,
+  infrastructure) and take all of them; when it is not clear, list the
+  workspace's repos and ask.
 - **Branch `B`,** one name for every repo: the user's (for a PR number or
   link, its `headRefName` from `gh pr view <pr>`); else the current repo's
   branch when it is not the default; else ask, following the names in
@@ -63,5 +67,6 @@ when `B` holds one (`feature/abc-123-fix-login` → `ABC-123`), else the repo
 (or workspace) and `B`'s last segment (`api login-fix`).
 
 Report per repo its folder, which case of step 3 applied and what its main
-checkout is on now, then the space. Cleanup, once the work merges: close the
+checkout is on now, then the space. In a workspace, say in one line why
+each repo left out was not needed. Cleanup, once the work merges: close the
 space, then `git worktree remove <dir>` in each repo.
