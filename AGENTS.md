@@ -86,8 +86,9 @@ and the audio helpers (headset mic, HDMI).
   for the dev to remove. `SUPER + CTRL + RETURN` opens the app.
 - herdr-core starts terminals in zsh (`shell` in `config.toml`): bash's
   exec-zsh drop-in only fires at `SHLVL 1`.
-- `keys.json` replaces the whole keymap: only the `tui` prefix (`ctrl-b`) and
-  copy/paste, so every other key reaches the terminal's program.
+- `keys.json` replaces the whole keymap: only the `tui` prefix (`ctrl-b`),
+  copy/paste and Herdr's default zoom keys (`ctrl-=`/`ctrl--`/`ctrl-0`), so
+  every other key reaches the terminal's program.
 - Look: the `tui` layout uses `"theme": "omarchy"` (regenerated on theme
   change); fonts match kitty via `templates/herdr-app/settings.json`, and the
   22 px tab bar block in `layouts/tui.json` is one line at that font size.

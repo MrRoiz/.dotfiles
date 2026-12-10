@@ -1,4 +1,10 @@
 {
+  "global": {
+    "ctrl-=": "app.zoom_in",
+    "ctrl-+": "app.zoom_in",
+    "ctrl--": "app.zoom_out",
+    "ctrl-0": "app.zoom_reset"
+  },
   "layout:tui": {
     "ctrl-b": "mod.open:tui"
   },
