@@ -59,6 +59,13 @@ Stop if a worktree folder already exists.
 
 If a repo fails, stop and report which worktrees exist; don't roll back.
 
+**Secrets.** A worktree gets no ignored files, and a 1Password `.env` is a
+pipe (FIFO) that copying can't carry. Link each of the main checkout's pipes
+(`find <repo> -name '.env*' -type p -not -path '*/node_modules/*'`) into the
+worktree at the same path, with an absolute target; never read or copy them.
+All checkouts then share one pipe: of two reads at the same moment, one gets
+an empty file with no error.
+
 ## 4. Space and report
 
 `herdr-app do space.new --name <name> --folder <space folder>`. The sidebar
@@ -66,7 +73,19 @@ already shows the branch under the name, so the name is short: the ticket key
 when `B` holds one (`feature/abc-123-fix-login` → `ABC-123`), else the repo
 (or workspace) and `B`'s last segment (`api login-fix`).
 
+To start an agent there when asked, add `--argv '["claude"]'` (or the agent
+the user names) and `--task`: the user's request, plus these instructions:
+
+- When `.env` pipes were linked: they are shared with other checkouts, and
+  a read at the same moment as another gets an empty file without an error.
+  Start one server or container at a time; if one starts with missing
+  config, restart it alone.
+- When done, stop every server, container and watcher it started, and
+  nothing else.
+
 Report per repo its folder, which case of step 3 applied and what its main
-checkout is on now, then the space. In a workspace, say in one line why
-each repo left out was not needed. Cleanup, once the work merges: close the
-space, then `git worktree remove <dir>` in each repo.
+checkout is on now and the `.env` pipes it linked, then the space and any
+agent started. With linked pipes, warn that two checkouts starting their
+apps at the same moment can leave one without config. In a workspace, say
+in one line why each repo left out was not needed. Cleanup, once the work
+merges: close the space, then `git worktree remove <dir>` in each repo.
