@@ -76,6 +76,22 @@ when `B` holds one (`feature/abc-123-fix-login` → `ABC-123`), else the repo
 To start an agent there when asked, add `--argv '["claude"]'` (or the agent
 the user names) and `--task`: the user's request, plus these instructions:
 
+- Keep the space named `<name> - <status>` (`ABC-123 - Building`) while
+  working, renaming it as the stage changes:
+  - Planning: reading the code and deciding the change.
+  - Building: writing the change.
+  - Testing: running checks or the app.
+  - Blocked: waiting on the user.
+  - Watching PR: `/ship` or `/steward` has pushed and is waiting on CI
+    and review.
+  - Solving Comments: fixing review comments.
+  - Solving Conflicts: rebasing onto the target branch.
+  - Ready To Merge: checks pass and nothing is left to do.
+
+  Rename only its own space, found by its terminal:
+  `herdr-app do space.rename --id <id> --name '<name> - <status>'`, `<id>`
+  being the space in `herdr-app ls` whose terminals include
+  `$HC_TERMINAL_ID` (without `--id` it renames the focused space).
 - When `.env` pipes were linked: they are shared with other checkouts, and
   a read at the same moment as another gets an empty file without an error.
   Start one server or container at a time; if one starts with missing
