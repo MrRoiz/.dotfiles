@@ -51,6 +51,9 @@ export function FilesPane({ files, selectedFileId, width, theme, actions }: Exte
     if (focus.request) actions.selectFile(focus.request.fileId);
   }, [focus.request]);
 
+  // A folder under the cursor takes the highlight from the selected file: one highlighted row.
+  const isCursorOnFolder = focus.isFocused && cursorFolderKey !== null;
+
   const renderRow = (row: TreeRow) => {
     if (row.kind === "folder") {
       return (
@@ -72,7 +75,7 @@ export function FilesPane({ files, selectedFileId, width, theme, actions }: Exte
         file={row.file}
         name={row.name}
         depth={row.depth}
-        isSelected={row.file.id === selectedFileId}
+        isSelected={!isCursorOnFolder && row.file.id === selectedFileId}
         isCursor={focus.isFocused && cursorFolderKey === null && row.file.id === selectedFileId}
         isFileViewed={isViewed(row.file, viewedPatches)}
         width={width}
