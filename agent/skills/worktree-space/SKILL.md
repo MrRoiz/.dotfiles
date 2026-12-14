@@ -73,8 +73,20 @@ already shows the branch under the name, so the name is short: the ticket key
 when `B` holds one (`feature/abc-123-fix-login` → `ABC-123`), else the repo
 (or workspace) and `B`'s last segment (`api login-fix`).
 
-To start an agent there when asked, add `--argv '["claude"]'` (or the agent
-the user names) and `--task`: the user's request, plus these instructions:
+To start an agent there when asked, add `--argv` with the agent launched
+through zsh, and `--task`: the user's request, plus these instructions. The
+agent is the one the user names; for Claude it follows the space folder:
+`claude` under `~/Projects`, the `claude-work` alias (the work account)
+under `~/Work`. The app starts `--argv` in the login shell, bash, ignoring
+herdr-core's `shell`; zsh makes the agent's shell tool and the shell left
+after it exits zsh. The agent goes inside the command string, where zsh
+expands aliases, and the app appends the task as `"$@"`:
+
+```sh
+--argv '["zsh", "-ic", "export SHELL=/usr/bin/zsh; claude-work \"$@\"; exec zsh -i", "zsh"]'
+```
+
+The instructions for the agent:
 
 - Keep the space named `<name> - <status>` (`ABC-123 - Building`) while
   working, renaming it as the stage changes:
