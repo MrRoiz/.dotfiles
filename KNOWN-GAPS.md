@@ -9,8 +9,8 @@ Most rows track Omarchy; other upstreams (1Password, herdr-app) get a row too, a
 `gap-status.sh` checks only the GitHub refs. Spotify's flags still live in
 `AGENTS.md`.
 
-Snapshot 2026-12-09: installed `omarchy 4.6.0-1` (stable, tag `v4.6.0`,
-released 2026-12-05), latest prerelease `v4.6.0-rc2`.
+Snapshot 2026-12-15: installed `omarchy 4.6.1-1` (stable, tag `v4.6.1`,
+released 2026-12-10), latest prerelease `v4.6.0-rc2`.
 
 | Gap | Local state | Upstream | Closes when |
 | --- | --- | --- | --- |
