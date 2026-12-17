@@ -7,3 +7,4 @@
 @~/.dotfiles/agent/instructions/GIT.md
 @~/.dotfiles/agent/instructions/NOTIFY.md
 @~/.dotfiles/agent/instructions/COMMUNICATION.md
+@~/.dotfiles/agent/instructions/ARTIFACTS.md
