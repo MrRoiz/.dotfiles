@@ -19,6 +19,7 @@ released 2026-12-10), latest prerelease `v4.6.0-rc2`.
 | Per-monitor workspaces | **port** — #16213 toggle in Lua + CLI + menu; bar half not ported | #16213 (open) | Stable ships the per-monitor workspace toggle |
 | Screen-share cursor | **patched** — `cursor_mode = 2` in the `hypr` package's `xdph.conf` | #15577 (issue), #15580 (PR); #15690 closed in favour of #15580 | Stable ships `cursor_mode = 2` as the default and a browser share shows the pointer |
 | Claude Desktop sign-in not saved | **patched** — `claude-desktop` package pins `--password-store=gnome-libsecret` | `omacom/omarchy-pkgs` issue 1303, PRs 2346 and 1387 (all open); #10005 is adjacent | The stable `claude-desktop` launcher pins the password store and `main.log` shows a non-`basic_text` backend without our flags file |
+| Claude accounts share limits | **accepted** — no local code; Claude Desktop stays on the personal account (Main) | #23527 (issue); #15981, #16144 and #18681 are adjacent | Stable takes a Claude home's identity from its login, and both panel rows keep their own numbers after a Code session in a Desktop signed in to the other account |
 | 1Password `.env` mount jams | **accepted** — toggle the destination off/on; `op run --environment` avoids it | 1Password community thread "Strange Issue with environments (failure)"; no tracked bug | A 1Password release notes a fix and the jam stops recurring here |
 | Hunk ignores the Omarchy theme | **patched** — `hunk` package renders a full Hunk theme from an Omarchy template | #13518 relies on Hunk's `terminal` theme, which modem-dev/hunk#1195 made non-default and which borrows only the ANSI tints; #22617 (issue) | Omarchy themes Hunk's panels, text and accent from the palette, and Hunk matches the theme without ours |
 | herdr-app floating terminal | **waiting** — not built; a first try was rolled back | herdrdev/herdr-app issue 781, PR 995 (open); issue 677 is adjacent | Stable herdr-app focuses a window's terminal from a command and `prefix+f` / `prefix+x` work without a click |
@@ -226,6 +227,35 @@ the packaged `/usr/bin/claude-desktop` launcher sets only the Ozone platform.
   `claude-desktop` from `STOW_PACKAGES` (`scripts/omarchy.sh`),
   `DEFAULT_PACKAGES` (`restow`), `AGENTS.md` and the
   `validate-gap` skill's app list.
+
+## Claude accounts share limits
+
+The agents panel (`omarchy.agents`) showed Main (`~/.claude`, Pro) and
+`oscar.ruiz` (the `claude-work` home, Team) with the same Session and Weekly
+limits. `omarchy-agent-usage-claude` takes a home's identity from the
+`oauthAccount` in its `.claude.json`, not from its login, and names the limits
+cache after it. Claude Desktop runs Claude Code with its own sign-in and the
+default config, so a Code session in a Desktop signed in to work wrote the work
+profile into Main's `~/.claude.json` while Main's login stayed personal; both
+rows then shared `claude-limits-<work uuid>.json` and Main's plan read
+"Pro 5x". Shown 2026-12-17 on 4.6.1-1 from `~/.claude/backups` (the profile
+flipped 2026-12-16 at 17:39:14) and Desktop's `main.log` (a Code session on
+the work org at 17:39:12–14); not reproduced live.
+
+- Local state: none. Claude Desktop is signed in to the personal account, so
+  its Code sessions write Main's own profile; work uses claude.ai in the
+  browser. A wrong profile is repaired by `/login` in `claude` with the
+  personal account. A second Desktop for work (`--user-data-dir` plus
+  `CLAUDE_CONFIG_DIR`) runs, but its browser sign-in opens the default
+  Desktop, so it was dropped (tested 2026-12-17).
+- Upstream: #23527 (open) is this bug. #15981 (open) is the one-user, two-org
+  collision; its fixes #16144 and #18681 (both open) key an account by
+  `accountUuid` plus `organizationUuid`, both read from the same profile, so
+  they don't close this.
+- Closes when: the installed stable release takes a Claude home's identity
+  from its login, and the two rows keep their own numbers after a Code session
+  in a Desktop signed in to the other account.
+- Removal: drop this row and section.
 
 ## 1Password `.env` mount jams
 
