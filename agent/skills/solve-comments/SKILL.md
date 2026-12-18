@@ -25,12 +25,13 @@ differs.
 
 ## 1. Triage, then stop
 
-With subagents, send one read-only investigator per thread (per hunk when
-threads share code) in a single message, folding trivial threads (agreement, a
-question, a typo) into a neighbour's; without them, do it yourself in one pass.
-Each answers: does the branch already handle it, which written rule applies,
-does it duplicate another thread, what is the smallest fix. They gather
-evidence; the tables and decisions stay here.
+Investigate a few threads on code you can read quickly yourself, in one pass.
+Fan out only when many threads need separate digging: one read-only
+investigator per thread (per hunk when threads share code) in a single
+message, folding trivial threads (agreement, a question, a typo) into a
+neighbour's. Each check answers: does the branch already handle it, which
+written rule applies, does it duplicate another thread, what is the smallest
+fix. Investigators gather evidence; the tables and decisions stay here.
 
 Levels, for threads worth solving:
 

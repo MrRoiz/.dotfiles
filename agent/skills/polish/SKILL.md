@@ -21,10 +21,11 @@ rules add to the global ones, never replace them.
 
 ## 2. Review
 
-With subagents, launch one per angle in a single message — a search agent for
-reuse and dead code, a general one for altitude — each told to read the
-governing instructions, which it starts without. The angles are independent.
-Without subagents, cover every angle yourself in one pass.
+Cover every angle yourself in one pass when the diff is a few files you can
+read whole. Fan out only for a large diff spread across areas, where a
+subagent's start-up reading pays off: one per angle in a single message — a
+search agent for reuse and dead code, a general one for altitude — each told
+to read the governing instructions, which it starts without.
 
 Report each finding as `file:line`, a one-line summary and its concrete cost.
 
