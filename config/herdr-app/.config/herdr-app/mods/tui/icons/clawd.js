@@ -27,7 +27,7 @@ const CLAWD_COLOR = "#D97757";
 export const SPRITE_FRAME_MS = 110;
 const WAVE_FRAME_MS = SPRITE_FRAME_MS * 3;
 const CELEBRATE_FRAME_MS = SPRITE_FRAME_MS * 2;
-const TURNED_SHADE_OPACITY = 0.3;
+const SHADE_OPACITY = 0.3;
 const BLINK_PERIOD_MS = 3400;
 // How many of its own heights a blink travels; the larger, the shorter it shows.
 const BLINK_TRAVEL = 20;
@@ -106,6 +106,11 @@ class ClawdDrawing {
     return this.rect(part, CLAWD_COLOR);
   }
 
+  // Darkens a part already drawn, as in shadow.
+  shade(part) {
+    return this.rect(part, this.t.background).opacity(SHADE_OPACITY);
+  }
+
   // Open eyes, each with an eyelid that blinks over it.
   eyes(parts) {
     return parts.flatMap((part, index) => [
@@ -118,13 +123,18 @@ class ClawdDrawing {
     return `clawd-${this.key}-${part}`;
   }
 
+  // Its edges snap to whole screen pixels, so half grid pixels stay sharp too.
   rect([x, y, width, height], color) {
+    const left = Math.round(x * this.scale);
+    const top = Math.round(y * this.scale);
+    const right = Math.round((x + width) * this.scale);
+    const bottom = Math.round((y + height) * this.scale);
     return div()
       .absolute()
-      .left(x * this.scale)
-      .top(y * this.scale)
-      .w(width * this.scale)
-      .h(height * this.scale)
+      .left(left)
+      .top(top)
+      .w(right - left)
+      .h(bottom - top)
       .bg(color);
   }
 
@@ -142,17 +152,17 @@ class ClawdDrawing {
   }
 }
 
-// Turned to the laptop, the frame's arm bobbing over the keys.
-function typingParts(drawing, limbs) {
-  const t = drawing.t;
-  const shade = drawing.rect(sprite.TURNED_SHADE, t.background).opacity(TURNED_SHADE_OPACITY);
-  const laptop = sprite.LAPTOP.map((part) => drawing.rect(part, t.muted));
+// Turned to the laptop, the frame's arms tapping the keys in turn.
+function typingParts(drawing, { nearArm, farArm }) {
+  const laptop = sprite.LAPTOP.map((part) => drawing.rect(part, drawing.t.muted));
   return [
     drawing.body(sprite.TURNED_BODY),
-    shade,
-    ...sprite.LEGS.map((part) => drawing.body(part)),
+    ...sprite.TURNED_LEGS.map((part) => drawing.body(part)),
+    ...sprite.TURNED_SHADES.map((part) => drawing.shade(part)),
     ...drawing.eyes(sprite.TURNED_EYES),
-    ...limbs.map((part) => drawing.body(part)),
+    drawing.body(farArm),
+    drawing.shade(farArm),
+    drawing.body(nearArm),
     ...laptop,
   ];
 }

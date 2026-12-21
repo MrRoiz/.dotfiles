@@ -41,19 +41,30 @@ const CELEBRATE_REST_FRAMES = 8;
 export const CELEBRATE_FRAMES = [CHEER, HOP, CHEER, HOP, ...Array(CELEBRATE_REST_FRAMES).fill(STAND)];
 
 // Typing: crouched one row and turned to its left, so both eyes sit toward
-// that side and its far side is in shadow. One arm bobs in front while the
-// other hand taps the laptop, whose lid and base sit left of the body's grid.
+// that side, one right on its edge, and its other side is in shadow down to
+// the far leg. Its legs slant away from the laptop. Its arms take turns on the
+// laptop, whose lid and base sit left of the body. Legs and laptop use half
+// pixels to stay slim.
 export const TURNED_BODY = [2, 2, 12, 7];
-export const TURNED_SHADE = [13, 2, 1, 7];
-export const TURNED_EYES = [[3, 4, 1, 2], [9, 4, 1, 2]];
-export const LAPTOP = [[-3, 8, 1, 1], [-2, 9, 1, 1], [-1, 10, 2, 1]];
-const ARM_LOW = [0, 7, 2, 2];
-const ARM_HIGH = [0, 6, 2, 2];
-const ARM_STRETCHED = [0, 6, 2, 3];
-const HAND_ON_KEYS = [0, 9, 2, 1];
-// Claude Code's typing loop, frame by frame: its arm and, when down, the hand.
-// A frame held twice is the same array, so the clock sees nothing change.
-const ARM_DOWN = [ARM_LOW];
-const ARM_REACHING = [ARM_HIGH, HAND_ON_KEYS];
-const ARM_STRETCHING = [ARM_STRETCHED, HAND_ON_KEYS];
-export const TYPING_FRAMES = [ARM_DOWN, ARM_REACHING, ARM_STRETCHING, ARM_STRETCHING];
+const FAR_LEG = [[12.5, 9, 1.5, 1], [13.5, 10, 1.5, 1]];
+export const TURNED_LEGS = [
+  [2, 9, 1.5, 1], [3, 10, 1.5, 1],
+  [5, 9, 1.5, 1], [6, 10, 1.5, 1],
+  [9.5, 9, 1.5, 1], [10.5, 10, 1.5, 1],
+  ...FAR_LEG,
+];
+export const TURNED_SHADES = [[11, 2, 3, 7], ...FAR_LEG];
+export const TURNED_EYES = [[2, 4, 1, 2], [8, 4, 1, 2]];
+const LAPTOP_LID = [
+  [-3, 7, 0.5, 1], [-2.5, 7.5, 0.5, 1], [-2, 8, 0.5, 1],
+  [-1.5, 8.5, 0.5, 1], [-1, 9, 0.5, 1], [-0.5, 9.5, 0.5, 1],
+];
+const LAPTOP_BASE = [-0.5, 10, 2.5, 0.5];
+export const LAPTOP = [...LAPTOP_LID, LAPTOP_BASE];
+// Claude Code's typing loop, frame by frame. The far arm is in shadow, so the
+// two read as separate arms where they touch.
+// A frame held twice is the same object, so the clock sees nothing change.
+const ARMS_LEVEL = { nearArm: [0, 6, 2, 2], farArm: [0, 8, 2, 1] };
+const FAR_ARM_TAPS = { nearArm: [0, 5, 2, 2], farArm: [0, 8, 2, 2] };
+const NEAR_ARM_TAPS = { nearArm: [0, 7, 2, 2], farArm: [0, 5, 2, 2] };
+export const TYPING_FRAMES = [ARMS_LEVEL, FAR_ARM_TAPS, NEAR_ARM_TAPS, NEAR_ARM_TAPS];
