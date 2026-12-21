@@ -129,10 +129,10 @@ and the audio helpers (headset mic, HDMI).
   there), updating the installed ones on each run.
 - `~/.claude/settings.json` is untracked (Claude rewrites it);
   `templates/claude/settings.json` holds the managed keys (status line, output
-  style, secret-path deny list). The merge replaces arrays, so its
-  `permissions.deny` is the whole list. OpenCode's `permissions` mirror the
-  same secret paths: change both. Claude's deny beats allow, so it lists the
-  secret `.env.*` variants to keep `.env.example` readable.
+  style, no commit/PR attribution, secret-path deny list). The merge replaces
+  arrays, so its `permissions.deny` is the whole list. OpenCode's `permissions`
+  mirror the same secret paths: change both. Claude's deny beats allow, so it
+  lists the secret `.env.*` variants to keep `.env.example` readable.
 - Status line: `config/claude/.claude/statusline.sh` (ANSI names only). Its
   plan segment reads `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.credentials.json`,
   so `claude-work` shows its own plan.

@@ -4,6 +4,10 @@
     "command": "~/.claude/statusline.sh"
   },
   "outputStyle": "Concise",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "deny": [
       "Read(**/.env)",
