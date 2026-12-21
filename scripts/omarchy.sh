@@ -486,6 +486,13 @@ install_mise_toolchains() {
     omarchy-pkg-drop sops
   fi
   mise use --global aws-cli@latest gh@latest just@latest sops@latest terraform@latest terragrunt@latest uv@latest
+
+  # Claude Code ships several releases a day; wait 1h instead of mise's 24h
+  # default before picking one up. The version is set first because a tool
+  # entry needs one before it takes options.
+  print_step "Holding back Claude Code releases for 1h (mise default: 24h)"
+  mise config set --global tools.claude.version latest
+  mise config set --global tools.claude.minimum_release_age 1h
 }
 
 setup_omarchy_docker() {
