@@ -67,9 +67,7 @@ AGENT_HARNESSES=(claude-code opencode)
 # AGENT_HARNESSES harness with the skills CLI on each run. One
 # "<skill name> <GitHub owner/repo>" per entry. Skills of our own go in
 # agent/skills instead.
-AGENT_SKILLS=(
-  "hunk-review modem-dev/hunk"  # review changes through Hunk
-)
+AGENT_SKILLS=()
 
 # Stow packages applied on Omarchy. The rest of config/ (hyprland, swaync,
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps

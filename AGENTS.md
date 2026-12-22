@@ -118,13 +118,14 @@ and the audio helpers (headset mic, HDMI).
   `omarchy-agent-instructions` links to `~/.claude/CLAUDE.md` (run by the
   installer and `restow agents`). A new file goes in both loaders; each rule
   lives in one file only.
-- `agent/skills/` — shared skills. `herdr-core` and `herdr-app` only point
-  at the guides the Herdr app prints (`hc --skill`, `herdr-app --skill`), so
-  they follow its updates. OpenCode reads the folder via `skills`;
-  Claude Code needs a link per skill in `config/claude/.claude/skills/`.
-  Skills lean on the global rules and keep `description` short.
+- `agent/skills/` — shared skills. `herdr-core`, `herdr-app` and `hunk-review`
+  only point at the guides their apps print (`hc --skill`, `herdr-app --skill`,
+  `hunk skill show hunk-review`), so they follow the apps' updates.
+  OpenCode reads the folder via `skills`; Claude Code needs a link per skill
+  in `config/claude/.claude/skills/`. Skills lean on the global rules and keep
+  `description` short.
 - Skills from other repos go in `AGENT_SKILLS` in `scripts/omarchy.sh`
-  (`"<skill> <owner/repo>"`); `install_agent_skills` adds them with
+  (`"<skill> <owner/repo>"`, none now); `install_agent_skills` adds them with
   `npx skills add` to every harness in `AGENT_HARNESSES` (add a new harness
   there), updating the installed ones on each run.
 - `~/.claude/settings.json` is untracked (Claude rewrites it);
