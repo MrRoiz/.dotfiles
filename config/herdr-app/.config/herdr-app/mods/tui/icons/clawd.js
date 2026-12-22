@@ -1,7 +1,7 @@
 // Pattern: Strategy — POSES gives each agent status its own way to draw the
 // mascot, after Claude Code's own animation: working, it types on a small
-// laptop; waiting for you, it waves both arms up and down; done,
-// it cheers and hops with happy eyes; any other status, idle included,
+// laptop; waiting for you, it wags both arms over its head; done,
+// it leaps with happy eyes; any other status, idle included,
 // RESTING, it stands and blinks.
 // Extend: add an entry to POSES: its sprite `frames` and `frameMs` when it
 // moves frame by frame, and `parts(drawing, frame)`. Every pose keeps the
@@ -24,9 +24,8 @@ import * as sprite from "./sprite.js";
 const CLAWD_COLOR = "#D97757";
 // The clock ticks every SPRITE_FRAME_MS; slower sprites hold a frame for
 // several ticks.
-export const SPRITE_FRAME_MS = 110;
-const WAVE_FRAME_MS = SPRITE_FRAME_MS * 3;
-const CELEBRATE_FRAME_MS = SPRITE_FRAME_MS * 2;
+export const SPRITE_FRAME_MS = 37;
+const TYPING_FRAME_MS = SPRITE_FRAME_MS * 3;
 const SHADE_OPACITY = 0.3;
 const BLINK_PERIOD_MS = 3400;
 // How many of its own heights a blink travels; the larger, the shorter it shows.
@@ -35,17 +34,17 @@ const BLINK_TRAVEL = 20;
 const POSES = {
   working: {
     frames: sprite.TYPING_FRAMES,
-    frameMs: SPRITE_FRAME_MS,
+    frameMs: TYPING_FRAME_MS,
     parts: typingParts,
   },
   blocked: {
     frames: sprite.WAVE_FRAMES,
-    frameMs: WAVE_FRAME_MS,
+    frameMs: SPRITE_FRAME_MS,
     parts: wavingParts,
   },
   done: {
     frames: sprite.CELEBRATE_FRAMES,
-    frameMs: CELEBRATE_FRAME_MS,
+    frameMs: SPRITE_FRAME_MS,
     parts: celebratingParts,
   },
 };
@@ -167,18 +166,28 @@ function typingParts(drawing, { nearArm, farArm }) {
   ];
 }
 
-function wavingParts(drawing, arms) {
-  const shapes = [sprite.HEAD, ...arms, sprite.LOWER_BODY, ...sprite.LEGS];
-  return [...shapes.map((part) => drawing.body(part)), ...drawing.eyes(sprite.EYES)];
+function wavingParts(drawing, frame) {
+  const eyes = lifted(sprite.EYES, frame.liftRows);
+  return [...movingBody(drawing, frame), ...drawing.eyes(eyes)];
 }
 
-// The frame's arms, lifted off the ground when it hops.
-function celebratingParts(drawing, { liftRows, arms }) {
-  const lift = ([x, y, width, height]) => [x, y - liftRows, width, height];
-  const shapes = [sprite.HEAD, ...arms, sprite.LOWER_BODY, ...sprite.LEGS];
-  const body = shapes.map((part) => drawing.body(lift(part)));
-  const eyes = sprite.HAPPY_EYES.map((part) => drawing.rect(lift(part), drawing.t.background));
-  return [...body, ...eyes];
+function celebratingParts(drawing, frame) {
+  const eyes = lifted(sprite.HAPPY_EYES, frame.liftRows);
+  return [
+    ...movingBody(drawing, frame),
+    ...eyes.map((part) => drawing.rect(part, drawing.t.background)),
+  ];
+}
+
+// The frame's arms and legs with the rest of the body, all lifted off the
+// ground or sunk into a crouch.
+function movingBody(drawing, { liftRows, arms, legs }) {
+  const shapes = [sprite.HEAD, ...arms, sprite.LOWER_BODY, ...legs];
+  return lifted(shapes, liftRows).map((part) => drawing.body(part));
+}
+
+function lifted(parts, rows) {
+  return parts.map(([x, y, width, height]) => [x, y - rows, width, height]);
 }
 
 function restingParts(drawing) {

@@ -23,22 +23,71 @@ export const HAPPY_EYES = [
   [11, 3, 1, 1], [10, 4, 1, 1], [12, 4, 1, 1],
 ];
 
-// Its arms out at its sides, or up on the head's corners; raised, they poke
-// one grid row above the grid.
+// Its arms out at its sides, partway up beside the head, or up on the head's
+// corners; raised, they poke one grid row above the grid.
 const TORSO = [2, 5, 12, 2];
-const RAISED_ARMS = [[2, -1, 2, 2], [12, -1, 2, 2]];
 const ARMS_OUT = [ARMS];
-const ARMS_UP = [TORSO, ...RAISED_ARMS];
-// Waving: both arms go up and down.
-export const WAVE_FRAMES = [ARMS_OUT, ARMS_UP];
+const ARMS_HALFWAY = armsBeside(3);
+const ARMS_WIDE = armsBeside(0);
+const ARMS_UP = [TORSO, [2, -1, 2, 2], [12, -1, 2, 2]];
 
-// Celebrating: cheer with arms up, hop one grid row with arms out, twice,
-// then stand still a while before cheering again.
-const CHEER = { liftRows: 0, arms: ARMS_UP };
-const HOP = { liftRows: 1, arms: ARMS_OUT };
-const STAND = { liftRows: 0, arms: ARMS_OUT };
-const CELEBRATE_REST_FRAMES = 8;
-export const CELEBRATE_FRAMES = [CHEER, HOP, CHEER, HOP, ...Array(CELEBRATE_REST_FRAMES).fill(STAND)];
+// A frame of a pose that moves its whole body: how far it is lifted, its arms
+// and its legs. A frame held for a while is one object, so the clock sees
+// nothing change.
+const STAND = grounded(0, ARMS_OUT);
+const HALF_CROUCH = grounded(-0.5, ARMS_OUT);
+const CROUCH = grounded(-1, ARMS_OUT);
+
+// Waving: it dips, swings its arms up, wags them over its head three times,
+// stretching up with each, then lowers them and rests before waving again.
+const REACH = grounded(0.5, ARMS_UP);
+const SPREAD = grounded(0, ARMS_WIDE);
+const WAG = [REACH, REACH, REACH, REACH, SPREAD, SPREAD, SPREAD, SPREAD];
+const WAVE_REST_FRAMES = 24;
+export const WAVE_FRAMES = [
+  HALF_CROUCH, HALF_CROUCH,
+  grounded(0, ARMS_HALFWAY), SPREAD,
+  ...WAG, ...WAG, ...WAG,
+  grounded(0, ARMS_HALFWAY),
+  HALF_CROUCH, HALF_CROUCH,
+  ...Array(WAVE_REST_FRAMES).fill(STAND),
+];
+
+// Celebrating: it crouches, leaps with its arms swinging up, hangs a moment at
+// the top, lands into a crouch and bounces once lower, then stands still a
+// while before leaping again. The rises follow a thrown body's arc: fast near
+// the ground, slow at the top.
+const LEAP = [
+  airborne(1, ARMS_HALFWAY), airborne(2, ARMS_UP), airborne(2.5, ARMS_UP), airborne(3, ARMS_UP),
+  airborne(3, ARMS_UP), airborne(2.5, ARMS_UP), airborne(2, ARMS_HALFWAY), airborne(1, ARMS_OUT),
+];
+const BOUNCE = [
+  airborne(0.5, ARMS_OUT), airborne(1, ARMS_HALFWAY), airborne(1, ARMS_HALFWAY), airborne(0.5, ARMS_OUT),
+];
+const CELEBRATE_REST_FRAMES = 32;
+export const CELEBRATE_FRAMES = [
+  HALF_CROUCH, CROUCH, CROUCH, HALF_CROUCH,
+  ...LEAP,
+  HALF_CROUCH, CROUCH, HALF_CROUCH,
+  ...BOUNCE,
+  HALF_CROUCH,
+  ...Array(CELEBRATE_REST_FRAMES).fill(STAND),
+];
+
+function airborne(liftRows, arms) {
+  return { liftRows, arms, legs: LEGS };
+}
+
+// The body rises or sinks on legs longer or shorter by as much, so the feet
+// stay on the ground.
+function grounded(liftRows, arms) {
+  const legs = LEGS.map(([x, y, width, height]) => [x, y, width, height + liftRows]);
+  return { liftRows, arms, legs };
+}
+
+function armsBeside(row) {
+  return [TORSO, [0, row, 2, 2], [14, row, 2, 2]];
+}
 
 // Typing: crouched one row and turned to its left, so both eyes sit toward
 // that side, one right on its edge, and its other side is in shadow down to
