@@ -63,9 +63,14 @@ OWNED_PLUGINS=(
 # entry on the next install.
 AGENT_HARNESSES=(claude-code opencode)
 
-# Agent skills that live in other repos, installed or updated in every
-# AGENT_HARNESSES harness with the skills CLI on each run. One
-# "<skill name> <GitHub owner/repo>" per entry. Skills of our own go in
+# The skills CLI release to run. Pinned, like the skills below, so that a
+# compromised release can't reach this machine through a re-run.
+SKILLS_CLI_VERSION=1.10.1
+
+# Agent skills that live in other repos, installed in every AGENT_HARNESSES
+# harness with the skills CLI on each run. One
+# "<skill name> <GitHub owner/repo> <full commit SHA>" per entry: read the
+# skill at that commit before adding or bumping it. Skills of our own go in
 # agent/skills instead.
 AGENT_SKILLS=()
 
@@ -645,17 +650,25 @@ stow_personal_dotfiles() {
   omarchy-agent-instructions
 }
 
-# Install every AGENT_SKILLS entry into every AGENT_HARNESSES harness. The
-# skills CLI keeps one copy in ~/.agents/skills and links it where a harness
-# needs it. Installed skills aren't skipped: re-adding fetches the latest
-# version from the repo, which updates them, and reaches a newly listed
-# harness.
+# Install every AGENT_SKILLS entry, at its pinned commit, into every
+# AGENT_HARNESSES harness. The skills CLI keeps one copy in ~/.agents/skills
+# and links it where a harness needs it. Installed skills aren't skipped:
+# re-adding applies a bumped commit and reaches a newly listed harness.
 install_agent_skills() {
-  local entry skill repo
+  local entry skill repo commit
   for entry in "${AGENT_SKILLS[@]}"; do
-    read -r skill repo <<< "$entry"
+    read -r skill repo commit <<< "$entry"
+    if [[ ! $commit =~ ^[0-9a-f]{40}$ ]]; then
+      echo "AGENT_SKILLS: '$entry' needs a full commit SHA" >&2
+      return 1
+    fi
+
     print_step "Installing via skills: $skill"
-    mise exec -- npx --yes skills add "$repo" --skill "$skill" --global --agent "${AGENT_HARNESSES[@]}" --yes
+    mise exec -- npx --yes "skills@$SKILLS_CLI_VERSION" add "$repo#$commit" \
+      --skill "$skill" \
+      --global \
+      --agent "${AGENT_HARNESSES[@]}" \
+      --yes
   done
 }
 

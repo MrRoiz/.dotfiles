@@ -125,9 +125,10 @@ and the audio helpers (headset mic, HDMI).
   in `config/claude/.claude/skills/`. Skills lean on the global rules and keep
   `description` short.
 - Skills from other repos go in `AGENT_SKILLS` in `scripts/omarchy.sh`
-  (`"<skill> <owner/repo>"`, none now); `install_agent_skills` adds them with
-  `npx skills add` to every harness in `AGENT_HARNESSES` (add a new harness
-  there), updating the installed ones on each run.
+  (`"<skill> <owner/repo> <commit>"`, none now); `install_agent_skills` adds
+  them to every harness in `AGENT_HARNESSES` (add a new harness there) with
+  the skills CLI pinned in `SKILLS_CLI_VERSION`. Read a skill at its commit
+  before adding or bumping it.
 - `~/.claude/settings.json` is untracked (Claude rewrites it);
   `templates/claude/settings.json` holds the managed keys (status line, output
   style, no commit/PR attribution, secret-path deny list). The merge replaces
