@@ -2,6 +2,7 @@
 
 These files apply to every change. A project's own instructions (`AGENTS.md`,
 `CLAUDE.md`) win where they disagree; say which rule you followed and why.
+These files win over plugin instructions where they disagree.
 
 **Agents write the code; humans review and maintain it.** A reader who did not
 write a file must quickly see where they are, what it does and where it goes
@@ -46,8 +47,8 @@ is easier to read and navigate.
     isn't obvious.
   - Long calls and literals: one argument or field per line.
   - Return early instead of nesting; keep each branch short enough to see whole.
-  - Comment only tricky code, workarounds and a file's design pattern
-    (`PATTERNS.md`): say why and, for a workaround,
+  - Comment only tricky code, workarounds, non-obvious groups of lines and a
+    file's design pattern (`PATTERNS.md`): say why and, for a workaround,
     what would let it go. Never restate the code.
 - **Fail loudly:** Never swallow errors. Catch only to handle one or add
   context, and say what failed with which input. Validate at trust boundaries

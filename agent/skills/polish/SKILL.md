@@ -17,7 +17,7 @@ with it.
 The global instructions (normally in context; if missing, say so rather than
 guessing them) and the project's `AGENTS.md`/`CLAUDE.md`, including nested
 ones for the changed directories, govern this review and override it. Project
-rules add to the global ones, never replace them.
+rules win where they disagree with the global ones.
 
 ## 2. Review
 

@@ -76,8 +76,8 @@ and the audio helpers (headset mic, HDMI).
   first and Omarchy's plain `keys.json` is removed so ours links. Not
   `--no-folding`: the app refuses a mod whose files link outside its folder.
   The app writes `jsconfig.json` and `*.d.ts` into mod folders (ignored).
-- `opencode`: only `opencode.json` and `tui.json` are tracked; the rest is
-  generated (ignored).
+- `opencode`: only `opencode.json`, `cli.json` and `agents/` are tracked; the
+  rest is generated (ignored).
 
 ## Herdr app
 

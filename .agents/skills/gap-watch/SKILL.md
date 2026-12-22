@@ -46,7 +46,7 @@ proof, and stable can regress.
 
 - A ref closed without a merged fix (duplicate, won't fix): update the row's
   upstream ref instead of removing the local piece.
-- Add any new gap found while working, with its upstream ref and closing
-  condition.
-- Checks are read-only; any machine change follows "Change boundaries" in
-  `AGENTS.md`. Don't commit or push unless asked.
+- Run `validate-gap` on any new gap found while working before adding it, with
+  its upstream ref and closing condition.
+- Checks are read-only; any machine change follows "Change the machine only
+  through this repo" in `AGENTS.md`. Don't commit or push unless asked.

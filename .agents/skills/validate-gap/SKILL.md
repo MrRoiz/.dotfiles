@@ -10,7 +10,7 @@ second: a matching issue title is not the same mechanism, and odd behaviour is
 not an upstream bug until this repo's overrides are ruled out. Validation is
 read-only — config, runtime state, services, packages and hardware, including
 harmless-looking toggles such as an audio card profile; any change follows
-"Change boundaries" in `AGENTS.md`.
+"Change the machine only through this repo" in `AGENTS.md`.
 
 ## 1. Scope the symptom
 

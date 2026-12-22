@@ -3,7 +3,7 @@
 For every reply, not only code:
 
 - **Answer first:** the answer or decision in one line, then the explanation.
-  No restating the question, narrating plans or closing recap.
+  No restating the question or closing recap.
 - **Direct, not terse:** no hedging, but include the reasoning, trade-offs and
   evidence the reader needs to decide. Length that informs is fine; padding is
   not.
