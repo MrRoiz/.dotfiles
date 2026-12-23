@@ -11,27 +11,11 @@
   "children": [
     {
       "id": "sidebar",
-      "type": "column",
+      "type": "block",
       "size": { "px": 220 },
       "min": 150,
       "max": 360,
-      "divider": { "width": 1, "color": "border" },
-      "children": [
-        {
-          "id": "spaces",
-          "type": "block",
-          "size": { "weight": 1 },
-          "min": 60,
-          "content": { "mod": "tui", "props": { "part": "spaces" } }
-        },
-        {
-          "id": "agents",
-          "type": "block",
-          "size": { "weight": 2 },
-          "min": 60,
-          "content": { "mod": "tui", "props": { "part": "agents" } }
-        }
-      ]
+      "content": { "mod": "tui", "props": { "part": "spaces" } }
     },
     {
       "id": "work",

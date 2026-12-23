@@ -96,8 +96,11 @@ and the audio helpers (headset mic, HDMI).
 - Notifications show in the app through Herdr's default `toast` mod (the
   layout sets no `"toast"`).
 - `mods/tui/` draws the layout like the herdr TUI. `main.js` declares the
-  pattern: stateless `PARTS` and stateful `VIEWS` (sidebar spaces, tab bar,
-  prefix mode and overlays). Prefix keys are listed once in
+  pattern: `VIEWS`, one per part (sidebar, tab bar, prefix mode and overlays).
+  The sidebar (`sidebar.js`) is one box per space, its name and tab count
+  set into the border, with its agents inside, or its terminal when it has none.
+  An agent is named by its pane or tab when someone named it, else by its title
+  (without the ticket number its space starts with). Prefix keys are listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
   `prefix/keybinds.js`, framed by `dialog.js` and opened by `overlay.js`.
   `prefix+c` asks for the new tab's name; the tab bar's `agent-tab-names.js`

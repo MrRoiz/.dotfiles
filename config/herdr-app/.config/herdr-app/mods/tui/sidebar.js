@@ -1,43 +1,39 @@
-// The TUI sidebar: spaces as [folder, name, state, tab count] / [branch] rows,
-// ordered by dragging, and agents as cards: the harness's icon as an avatar (Claude Code's mascot,
-// acting out the agent's status) beside [space, state] / [title] /
-// [harness · status].
+// The TUI sidebar: one box per space, its name and tab count set into the top
+// border, with its agents inside, ordered by dragging a space. An agent is the
+// harness's icon as an avatar (Claude Code's mascot, acting out the agent's
+// status) beside [name, state] / [detail]. A space without agents shows its
+// terminal in a dimmer row of the same shape.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, run, setAgentOrder, theme } from "herdr";
+import { spaces, agents, panes, run, setAgentOrder, theme } from "herdr";
 import {
   cellMetrics,
   statusSymbol,
-  statusColor,
   sectionHeading,
   highlightRow,
-  branchLabel,
+  borderLabel,
   ROW_PADDING_PX,
   ACCENT_BAR_PX,
+  BORDER_PX,
+  FRAME_RADIUS_PX,
 } from "./cells.js";
 import { programIcon, hasAgentIcon, isMascot, iconColumnWidth } from "./icons/program-icon.js";
-import { stripTitle } from "./titles.js";
+import { stripTitle, dropSharedTicket } from "./titles.js";
 import { openContextMenu } from "./overlay.js";
 import { Reorder } from "./reorder.js";
 
-// Nerd Font glyphs for the headings (nf-fa-folder, nf-md-robot).
+// Nerd Font glyph for the heading (nf-fa-folder).
 const SPACES_ICON = "";
-const AGENTS_ICON = "\u{f06a9}";
-// A space's marker before its name: a folder outline, open while the space
-// is shown (nf-md-folder_outline, nf-md-folder_open_outline), in a column
-// this many cells wide.
-const SPACE_MARKER = "\u{f0256}";
-const ACTIVE_SPACE_MARKER = "\u{f0dcf}";
-const SPACE_MARKER_CELLS = 2;
-const CARD_PADDING_Y_PX = ROW_PADDING_PX / 2;
+const COUNT_SEPARATOR = " · ";
+const ROW_PADDING_Y_PX = ROW_PADDING_PX / 2;
+// From a box's side to the labels set into its top border.
+const LABEL_INSET_PX = 8;
 // Where a row's text starts: past the accent bar and the row's padding.
 const TEXT_INSET_PX = ACCENT_BAR_PX + ROW_PADDING_PX;
 // The avatar is a line and a half high, in a column that holds any icon, so
 // the text beside it never moves. The mascot keeps to the column's right
 // edge, where centering could split its pixels; other icons sit centered.
 const AVATAR_LINES = 1.5;
-const STATUS_SEPARATOR = " · ";
-const NO_AGENTS = "no agents running";
 
 // The agent order last handed to the app, so it is set only when it changes.
 let sharedAgentOrder = "";
@@ -51,32 +47,27 @@ export class SpacesList {
   }
 
   render() {
-    const all = spaces();
-    const rows = all.map((space, index) => this.reorder.item(spaceRow(space), { id: space.id, index }));
+    const allSpaces = spaces();
+    const allAgents = agents();
+    // Read once: each call copies every pane.
+    const allPanes = panes();
+    shareAgentOrder(allAgents);
+
+    const boxes = allSpaces.map((space, index) => {
+      const spaceAgents = allAgents.filter((agent) => agent.space === space.id);
+      const rows = spaceAgents.length
+        ? spaceAgents.map((agent) => agentRow(agent, space))
+        : terminalRows(space, allPanes);
+      return this.reorder.item(spaceBox(space, rows), { id: space.id, index });
+    });
 
     return this.reorder.list(v_flex()
       .id("tui-spaces")
       .size_full()
       .overflow_y_scrollbar()
-      .child(listHeading({ icon: SPACES_ICON, text: "spaces", count: all.length }))
-      .children(rows));
+      .child(listHeading({ spaceCount: allSpaces.length, agentCount: allAgents.length }))
+      .children(boxes));
   }
-}
-
-export function agentsList() {
-  const t = theme();
-  const { line } = cellMetrics();
-  const all = agents();
-  shareAgentOrder(all);
-  const empty = div().h(line).pl(TEXT_INSET_PX).text_color(t.dim).child(NO_AGENTS);
-
-  return v_flex()
-    .id("tui-agents")
-    .size_full()
-    .overflow_y_scrollbar()
-    .child(listHeading({ icon: AGENTS_ICON, text: "agents", count: all.length }))
-    .when(!all.length, (el) => el.child(empty))
-    .children(all.map(agentCard));
 }
 
 // Hands the app the sidebar's agent order (for its next and previous agent)
@@ -90,58 +81,79 @@ function shareAgentOrder(all) {
   setAgentOrder(order);
 }
 
-// A list's heading with its icon, lined up with the text of the rows under it.
-function listHeading({ icon, text, count }) {
+// The list's heading with both counts.
+function listHeading({ spaceCount, agentCount }) {
+  const count = `${spaceCount}${COUNT_SEPARATOR}${agentCount}`;
+
   return div()
     .pt(ROW_PADDING_PX)
     .pl(TEXT_INSET_PX)
     .pr(ROW_PADDING_PX)
-    .child(sectionHeading({ text: `${icon} ${text}`, count }));
+    .child(sectionHeading({ text: `${SPACES_ICON} spaces & agents`, count }));
 }
 
-// A space: its folder marker, name, state and tab count, then its branch.
-// Right-click opens its menu.
-function spaceRow(space) {
+// A space's box around its rows, in the accent color while the space is
+// shown, with its title over the top border.
+function spaceBox(space, rows) {
   const t = theme();
-  const { line, charWidth } = cellMetrics();
-  const markerWidth = SPACE_MARKER_CELLS * charWidth;
-  // The branch line starts under the name, past the marker and its gap.
-  const branchIndent = markerWidth + ROW_PADDING_PX;
-  const marker = div()
-    .flex_none()
-    .w(markerWidth)
-    .text_color(space.active ? t.accent : t.dim)
-    .child(space.active ? ACTIVE_SPACE_MARKER : SPACE_MARKER);
-  const name = div().flex_1().truncate().text_color(space.active ? t.foreground : t.muted).child(space.name);
-  const tabCount = div().flex_none().text_color(t.dim).child(String(space.tabs.length));
-  const branch = div().h(line).pl(branchIndent).truncate().text_color(t.dim).child(branchLabel(space));
-  const heading = h_flex()
-    .h(line)
-    .gap(ROW_PADDING_PX)
-    .items_center()
-    .child(marker)
-    .child(name)
-    .when(space.status !== null, (el) => el.child(statusSymbol(space.status)))
-    .child(tabCount);
-  const row = v_flex().id(`space-${space.id}`).px(ROW_PADDING_PX).py(CARD_PADDING_Y_PX).flex_none();
+  const { line } = cellMetrics();
+  const halfLine = line / 2;
+  const box = v_flex()
+    .mt(halfLine)
+    .pt(halfLine)
+    .pb(ROW_PADDING_Y_PX)
+    .border(BORDER_PX)
+    .rounded(FRAME_RADIUS_PX)
+    .border_color(space.active ? t.accent : t.border)
+    .children(rows);
 
-  return highlightRow(row, space.active)
+  return div()
+    .flex_none()
+    .px(ROW_PADDING_PX)
+    .pt(ROW_PADDING_PX)
+    .child(v_flex()
+      .relative()
+      .child(box)
+      .child(spaceTitle(space)));
+}
+
+// The space's name and tab count, on its box's top border. A click anywhere
+// along the border shows the space, right-click opens its menu.
+function spaceTitle(space) {
+  const t = theme();
+  const { line } = cellMetrics();
+  const name = borderLabel(space.name)
+    .font_bold()
+    .text_color(t.foreground)
+    // The selection shade, as the usual hover shade is see-through and would
+    // let the border cross the name.
+    .hover((style) => style.bg(t.selection).text_color(t.accent));
+  const tabCount = borderLabel(String(space.tabs.length)).flex_none().text_color(t.dim);
+
+  return h_flex()
+    .id(`space-${space.id}`)
+    .absolute()
+    .top(0)
+    .left(LABEL_INSET_PX)
+    .right(LABEL_INSET_PX)
+    .h(line)
+    .justify_between()
+    .cursor_pointer()
     .on_click(() => run("space.select", { id: space.id }))
     .on_mouse_down("right", (_e, cx) => {
       cx.stop_propagation();
       openContextMenu({ tab: "space", target: { id: space.id } });
     })
-    .child(heading)
-    .when(Boolean(space.branch), (el) => el.child(branch));
+    .child(name)
+    .child(tabCount);
 }
 
-// An agent: its avatar beside its space and state, its title, then its
-// harness and status in the status's color.
-function agentCard(agent) {
+// An agent: its avatar beside its name and state, then its detail.
+function agentRow(agent, space) {
   const t = theme();
-  const { line } = cellMetrics();
   const program = agent.program;
-  const avatarSize = Math.round(line * AVATAR_LINES);
+  const { name, detail } = agentLabel(agent, space);
+  const avatarSize = avatarHeight();
   const icon = () => programIcon({
     program,
     status: agent.status,
@@ -149,46 +161,98 @@ function agentCard(agent) {
     size: avatarSize,
   });
 
-  const avatarColumn = div()
-    .flex_none()
-    .w(iconColumnWidth(avatarSize))
-    .flex()
-    .items_center()
-    .when(hasAgentIcon(program), (el) => el.child(icon()));
-  const avatar = isMascot(program) ? avatarColumn.justify_end() : avatarColumn.justify_center();
-  const space = div().flex_1().truncate().font_bold().text_color(t.foreground).child(agent.space_name);
-  const title = div().h(line).truncate().text_color(t.muted).child(stripTitle(agent.title));
-  const status = () => [
-    div().flex_none().text_color(t.dim).child(STATUS_SEPARATOR),
-    div().truncate().text_color(statusColor(agent.status)).child(agent.status),
+  const column = avatarColumn().when(hasAgentIcon(program), (el) => el.child(icon()));
+  const avatar = isMascot(program) ? column.justify_end() : column.justify_center();
+  const heading = [
+    div().flex_1().truncate().text_color(t.foreground).child(name),
+    statusSymbol(agent.status),
   ];
-  const harness = h_flex()
-    .h(line)
-    .min_w(0)
-    .child(div().flex_none().text_color(t.dim).child(program.name))
-    .when(Boolean(agent.status), (el) => el.children(status()));
-  const heading = h_flex()
+  const row = boxRow({ id: `agent-${agent.address}`, avatar, heading, detail });
+
+  return highlightRow(row, agent.focused)
+    .on_click(() => run("agent.focus", { terminal: agent.address }));
+}
+
+// What a space without agents runs, in one row: the program in its open tab
+// over how many terminals the space has. None for a space of mod panes only.
+function terminalRows(space, allPanes) {
+  const terminals = space.tabs.flatMap((tab) => (
+    allPanes.filter((pane) => pane.tab === tab.id && pane.terminal)
+  ));
+  const openTab = space.tabs.find((tab) => tab.active);
+  const shown = terminals.find((pane) => pane.tab === openTab?.id) ?? terminals[0];
+  if (!shown) return [];
+
+  const program = shown.program;
+  const icon = () => programIcon({ program, status: null, key: shown.pane, size: avatarHeight() });
+  const row = boxRow({
+    id: `terminal-${shown.pane}`,
+    avatar: avatarColumn().justify_center().when(Boolean(program.icon), (el) => el.child(icon())),
+    heading: [div().flex_1().truncate().text_color(theme().muted).child(program.name)],
+    detail: terminals.length === 1 ? "1 terminal" : `${terminals.length} terminals`,
+  });
+
+  return [
+    highlightRow(row, false).on_click(() => run("space.select", { id: space.id })),
+  ];
+}
+
+// A clickable row in a space's box: an avatar beside a heading line, given as
+// its elements, and a detail line.
+function boxRow({ id, avatar, heading, detail }) {
+  const { line } = cellMetrics();
+  const headingLine = h_flex()
     .h(line)
     .gap(ROW_PADDING_PX)
     .items_center()
-    .child(space)
-    .child(statusSymbol(agent.status));
+    .children(heading);
   const text = v_flex()
     .flex_1()
     .min_w(0)
-    .child(heading)
-    .child(title)
-    .child(harness);
-  const card = h_flex()
-    .id(`agent-${agent.address}`)
+    .child(headingLine)
+    .child(div().h(line).truncate().text_color(theme().muted).child(detail));
+
+  return h_flex()
+    .id(id)
     .px(ROW_PADDING_PX)
-    .py(CARD_PADDING_Y_PX)
+    .py(ROW_PADDING_Y_PX)
     .gap(ROW_PADDING_PX)
     .flex_none()
-    .items_center();
-
-  return highlightRow(card, agent.focused)
-    .on_click(() => run("agent.focus", { terminal: agent.address }))
+    .items_center()
+    .cursor_pointer()
     .child(avatar)
     .child(text);
+}
+
+function avatarHeight() {
+  return Math.round(cellMetrics().line * AVATAR_LINES);
+}
+
+// The column that holds any avatar.
+function avatarColumn() {
+  return div()
+    .flex_none()
+    .w(iconColumnWidth(avatarHeight()))
+    .flex()
+    .items_center();
+}
+
+// What tells an agent apart in its space: the name someone gave its pane or
+// tab, over its title; without one, its title over its harness.
+function agentLabel(agent, space) {
+  const harness = agent.program.name;
+  const title = dropSharedTicket({ title: stripTitle(agent.title), spaceName: space.name });
+  const givenName = agent.pane_name ?? givenTabName(agent, space);
+
+  if (givenName) return { name: givenName, detail: title || harness };
+  if (title) return { name: title, detail: harness };
+  return { name: harness, detail: "" };
+}
+
+// The name someone gave the agent's tab, or null: a tab named after its
+// harness got that name from agent-tab-names.js.
+function givenTabName(agent, space) {
+  const tab = space.tabs.find(({ id }) => id === agent.tab);
+  const isGiven = Boolean(tab?.named) && tab.name !== agent.program.name;
+  return isGiven ? tab.name : null;
 }
