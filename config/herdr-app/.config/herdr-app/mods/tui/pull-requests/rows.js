@@ -1,5 +1,6 @@
 // A space's pull requests, under the agents in its sidebar box: one line per
-// checkout whose branch has one, with its repo and, in a word, its status.
+// checkout whose branch has one, with its number, its repo and, in a word, its
+// status.
 import { div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme } from "herdr";
@@ -43,20 +44,39 @@ export function pullRequestRows(entries) {
     .my(ROW_PADDING_Y_PX)
     .flex_none()
     .bg(theme().border);
+  const numberColumns = longestNumber(entries);
   const rows = entries.map((entry) => (
-    entry.error ? errorRow(entry) : pullRequestRow(entry)
+    entry.error ? errorRow(entry) : pullRequestRow({ ...entry, numberColumns })
   ));
   return [rule, ...rows];
 }
 
+// The characters the longest number takes, so that the repos line up.
+function longestNumber(entries) {
+  const lengths = entries
+    .filter(({ pullRequest }) => pullRequest)
+    .map(({ pullRequest }) => numberLabel(pullRequest.number).length);
+  return Math.max(0, ...lengths);
+}
+
+function numberLabel(number) {
+  return `#${number}`;
+}
+
 // A pull request; a click opens it in the browser.
-function pullRequestRow({ id, pullRequest }) {
+function pullRequestRow({ id, pullRequest, numberColumns }) {
   const { repo, number, title, url, status } = pullRequest;
+  const numberCell = div()
+    .w(numberColumns * cellMetrics().charWidth)
+    .flex_none()
+    .text_color(theme().muted)
+    .child(numberLabel(number));
   const row = statusRow({
     id,
     name: repo,
+    leading: [numberCell],
     look: STATUS_LOOKS[status],
-    tooltip: `#${number} ${title}`,
+    tooltip: title,
   });
 
   return highlightRow(row, false)
@@ -70,7 +90,8 @@ function errorRow({ id, name, error }) {
   return highlightRow(row, false);
 }
 
-function statusRow({ id, name, look, tooltip }) {
+// `leading` goes between the icon and the name.
+function statusRow({ id, name, leading = [], look, tooltip }) {
   const t = theme();
   const color = t[look.color];
 
@@ -83,6 +104,7 @@ function statusRow({ id, name, look, tooltip }) {
     .items_center()
     .tooltip(tooltip)
     .child(svg(look.icon).size(ICON_SIZE_PX).flex_none().text_color(color))
+    .children(leading)
     .child(div().h(cellMetrics().line).flex_1().min_w(0).truncate().text_color(t.foreground).child(name))
     .child(div().flex_none().text_color(color).child(look.word));
 }
