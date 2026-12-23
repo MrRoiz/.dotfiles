@@ -1,7 +1,8 @@
 // Keeps every space's pull requests current. Checkouts are looked up often, as
 // that is local and an agent may switch branches any time; GitHub is asked
-// only when they changed or its last answer is old.
-import { checking, spaces, window } from "herdr";
+// only when they changed, its last answer is old or an agent stopped working,
+// as it may have just pushed or replied.
+import { agents, checking, spaces, window } from "herdr";
 import { openFolders, findCheckouts } from "./checkouts.js";
 import { fetchPullRequest } from "./github.js";
 
@@ -32,6 +33,7 @@ export class PullRequestFeed {
   refreshIfDue({ space, cx }) {
     if (!this.bySpace.has(space.id)) this.bySpace.set(space.id, new SpacePullRequests());
     const pullRequests = this.bySpace.get(space.id);
+    pullRequests.noteWorking(workingAgents(space));
     const folders = openFolders(space);
     if (!pullRequests.isDue(folders)) return;
 
@@ -51,6 +53,14 @@ class SpacePullRequests {
     this.lookedAt = 0;
     this.checkoutsKey = null;
     this.askedAt = 0;
+    this.working = [];
+    this.hasAgentStopped = false;
+  }
+
+  // Remembers which agents work, and whether one stopped since GitHub was asked.
+  noteWorking(working) {
+    if (this.working.some((address) => !working.includes(address))) this.hasAgentStopped = true;
+    this.working = working;
   }
 
   isDue(folders) {
@@ -80,14 +90,24 @@ class SpacePullRequests {
 
   async askIfNeeded({ checkouts, machine }) {
     const checkoutsKey = listKey(checkouts.map(({ root, branch }) => `${root} ${branch}`));
-    const isCurrent = this.checkoutsKey === checkoutsKey && !isOlderThan(this.askedAt, ANSWER_MAX_AGE_MS);
+    const isCurrent = this.checkoutsKey === checkoutsKey
+      && !this.hasAgentStopped
+      && !isOlderThan(this.askedAt, ANSWER_MAX_AGE_MS);
     if (isCurrent) return;
 
     this.checkoutsKey = checkoutsKey;
     this.askedAt = Date.now();
+    this.hasAgentStopped = false;
     const answers = await Promise.all(checkouts.map(({ root }) => askAbout({ root, machine })));
     this.entries = answers.filter((answer) => answer !== null);
   }
+}
+
+// The addresses of the space's agents at work.
+function workingAgents(space) {
+  return agents()
+    .filter((agent) => agent.space === space.id && agent.status === "working")
+    .map((agent) => agent.address);
 }
 
 // The entry for the checkout at `root`, or null when its branch has no pull

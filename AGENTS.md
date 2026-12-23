@@ -103,7 +103,8 @@ and the audio helpers (headset mic, HDMI).
   (without the ticket number its space starts with). Under the agents,
   `pull-requests/` lists the PR of each branch checked out in the space's
   terminal folders (or in the repos directly inside one), asked through `gh`
-  once a minute for every space. In the room left under the spaces, `bit/`
+  once a minute for every space, and when one of its agents stops working. In
+  the room left under the spaces, `bit/`
   draws Bit, the mascot: `mood.js` picks the most urgent state among all
   agents (needs you, finished, working, idle; it works harder with 3 and with 5
   agents at work), `poses.js` loops it,
