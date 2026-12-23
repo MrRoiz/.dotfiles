@@ -3,11 +3,10 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { settings, theme } from "herdr";
-import { cellMetrics, ROW_PADDING_PX, BORDER_PX } from "./cells.js";
+import { cellMetrics, borderLabel, ROW_PADDING_PX, BORDER_PX, FRAME_RADIUS_PX } from "./cells.js";
 
 const SEARCH_PROMPT = "/ ";
 const SEARCH_CURSOR = "▏";
-const DIALOG_RADIUS_PX = 6;
 // How many cells wide a short prompt (rename, confirm) is.
 const PROMPT_COLUMNS = 52;
 
@@ -18,15 +17,7 @@ export function dialogFrame({ title, badge, body, color = "accent" }) {
   const t = theme();
   const { line, charWidth } = cellMetrics();
   const halfLine = line / 2;
-  const onTopEdge = (text) => div()
-    .absolute()
-    .top(0)
-    .h(line)
-    .px(charWidth / 2)
-    .flex()
-    .items_center()
-    .bg(t.background)
-    .child(text);
+  const onTopEdge = (text) => borderLabel(text).absolute().top(0);
 
   const box = v_flex()
     .flex_1()
@@ -36,7 +27,7 @@ export function dialogFrame({ title, badge, body, color = "accent" }) {
     .px(ROW_PADDING_PX)
     .border(BORDER_PX)
     .border_color(t[color])
-    .rounded(DIALOG_RADIUS_PX)
+    .rounded(FRAME_RADIUS_PX)
     .child(body);
   const titleLabel = onTopEdge(title).left(charWidth).font_bold().text_color(t[color]);
   const badgeLabel = () => onTopEdge(badge).right(charWidth).text_color(t.dim);

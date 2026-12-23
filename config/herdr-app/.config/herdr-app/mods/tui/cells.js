@@ -1,8 +1,8 @@
 // The TUI's look, shared by every part: the terminals' font and size
 // (settings.json, from templates/herdr-app, matching kitty), rows one
 // terminal line high, the status symbols of herdr's
-// `status_indicators = "symbols"`, the row highlight, section headings, key
-// hints and branch labels.
+// `status_indicators = "symbols"`, the row highlight, labels set into borders,
+// section headings, key hints and branch labels.
 // Colors are theme() names only, so the Omarchy theme drives them.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
@@ -16,6 +16,8 @@ const LINE_HEIGHT_RATIO = 1.5;
 const CHAR_WIDTH_RATIO = 0.6;
 export const ROW_PADDING_PX = 6;
 export const BORDER_PX = 1;
+// The corners of a rounded frame: a dialog's, a space's box.
+export const FRAME_RADIUS_PX = 6;
 // The accent bar on the edge of a selected row or tab.
 export const ACCENT_BAR_PX = 2;
 // The theme color of destructive actions (closing what ends terminals): the
@@ -69,6 +71,20 @@ export function highlightRow(row, isActive) {
     .border_color(isActive ? t.accent : TRANSPARENT)
     .when(isActive, (el) => el.bg(t.selection))
     .hover((style) => style.bg(isActive ? t.selection : t.hover));
+}
+
+// Text set into a frame's border, which it interrupts. The app draws a border
+// over what is inside it, so place the label after the frame, not in it.
+export function borderLabel(text) {
+  const { line, charWidth } = cellMetrics();
+  return div()
+    .h(line)
+    .min_w(0)
+    .px(charWidth / 2)
+    .flex()
+    .items_center()
+    .bg(theme().background)
+    .child(div().truncate().child(text));
 }
 
 // A section heading: its name in the accent color, a dim count if given and a
