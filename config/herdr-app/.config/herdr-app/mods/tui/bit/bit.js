@@ -25,6 +25,7 @@ const INKS = {
   cheer: "done",
   faint: "dim",
   laptop: "muted",
+  sweat: "ansi6",
   shade: "background",
 };
 

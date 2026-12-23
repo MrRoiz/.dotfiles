@@ -25,11 +25,17 @@ const SPARKS = inked("cheer", [
   [25, 6, 1, 1], [23, 2, 1, 1], [27, 1, 1, 1],
 ]);
 
+const LAPTOP_MOVES = { enter: clip(openLaptop()), leave: clip(openLaptop().reverse()) };
+
+// Poses with the same moves share a stance: Bit goes straight from one to the
+// other.
 export const TRANSITIONS = {
   jumping: { enter: clip(startle()), leave: clip(calmDown()) },
   pressing: { enter: clip(comeCloser()), leave: clip(comeCloser().reverse()) },
   hopping: { enter: clip(cheer()), leave: clip(settle()) },
-  typing: { enter: clip(openLaptop()), leave: clip(openLaptop().reverse()) },
+  typing: LAPTOP_MOVES,
+  hurrying: LAPTOP_MOVES,
+  scrambling: LAPTOP_MOVES,
   dozing: { enter: clip(nodOff()), leave: clip(wakeUp()) },
 };
 

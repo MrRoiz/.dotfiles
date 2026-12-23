@@ -28,6 +28,8 @@ export const POSES = {
   pressing: { frames: pressFrames(), frameMs: QUICK_FRAME_MS },
   hopping: { frames: hopFrames(), frameMs: QUICK_FRAME_MS, endsAtRest: true },
   typing: { frames: typeFrames(), frameMs: TYPING_FRAME_MS },
+  hurrying: { frames: hurryFrames(), frameMs: TYPING_FRAME_MS },
+  scrambling: { frames: scrambleFrames(), frameMs: QUICK_FRAME_MS },
   dozing: { frames: dozeFrames(), frameMs: CALM_FRAME_MS },
 };
 
@@ -98,6 +100,49 @@ function typeFrames() {
     ...hold(windUp, 5), ...hold(slam, 2),
     ...hold(proud, 12),
   ];
+}
+
+// Types without a break, a drop of sweat flying off it, and only glances at
+// you without stopping.
+function hurryFrames() {
+  const drops = [[22, 7, 1, 1.5], [24, 5.5, 1, 1.5], [26, 5.5, 1, 1.5], [27.5, 7, 1, 1.5]];
+  const typing = (eyes) => drops.map((drop, index) => {
+    const isNearTap = index % 2 === 1;
+    const arms = isNearTap ? ARMS.nearTaps : ARMS.farTaps;
+    return [...atLaptop({ eyes, arms, dip: isNearTap ? 0.5 : 0 }), ...inked("sweat", [drop])];
+  });
+  return [...repeat(typing("focused"), 6), ...typing("atYou"), ...repeat(typing("focused"), 2), ...typing("shut")];
+}
+
+// Hammers the keys with its eyes squeezed shut: the laptop hops, keys fly off
+// it and sweat goes everywhere. Now and then it stares at the screen in shock.
+function scrambleFrames() {
+  const drops = [
+    [[21, 7, 1, 1.5], [27, 6, 1, 1.5]],
+    [[23, 5, 1, 1.5], [28.5, 8, 1, 1.5]],
+    [[25, 4, 1, 1.5], [25, 9, 1, 1.5]],
+    [[26.5, 4.5, 1, 1.5], [26, 7.5, 1, 1.5]],
+  ];
+  const keys = [
+    [[9, 10, 1, 1], [5, 5, 1, 1]],
+    [[8, 7, 1, 1], [11, 9, 1, 1]],
+    [[6.5, 5, 1, 1], [12, 6, 1, 1]],
+    [[4.5, 6, 1, 1], [11.5, 4, 1, 1]],
+  ];
+  const hammering = (eyes) => drops.map((sweat, index) => {
+    const isNearTap = index % 2 === 1;
+    return [
+      ...atLaptop({
+        eyes,
+        arms: isNearTap ? ARMS.nearTaps : ARMS.farTaps,
+        dip: isNearTap ? 1 : 0,
+        laptopLift: isNearTap ? 0 : 0.5,
+      }),
+      ...inked("sweat", sweat),
+      ...inked("laptop", keys[index]),
+    ];
+  });
+  return [...repeat(hammering("straining"), 6), ...repeat(hammering("wide"), 3)];
 }
 
 // Sat down with its feet tucked in, one eye opening now and then.

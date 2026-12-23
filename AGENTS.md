@@ -105,7 +105,8 @@ and the audio helpers (headset mic, HDMI).
   terminal folders (or in the repos directly inside one), asked through `gh`
   once a minute for every space. In the room left under the spaces, `bit/`
   draws Bit, the mascot: `mood.js` picks the most urgent state among all
-  agents (needs you, finished, working, idle), `poses.js` loops it,
+  agents (needs you, finished, working, idle; it works harder with 3 and with 5
+  agents at work), `poses.js` loops it,
   `transitions.js` moves into and out of each pose through one plain stance
   (played by `acting.js`), and `body.js` is the drawing they share.
   It shrinks and then hides as the spaces fill the sidebar. Prefix keys are

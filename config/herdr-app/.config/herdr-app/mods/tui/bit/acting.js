@@ -13,9 +13,7 @@ export class Acting {
   // The frame Bit is on now, on its way to `wantedPose` or already in it.
   frameFor(wantedPose) {
     if (this.pose === null) this.loop(wantedPose);
-    if (this.phase === "looping" && this.pose !== wantedPose && this.canLeave()) {
-      this.start({ phase: "leaving", clip: TRANSITIONS[this.pose].leave });
-    }
+    if (this.phase === "looping" && this.pose !== wantedPose) this.changeTo(wantedPose);
     if (this.phase === "leaving" && this.isOver()) {
       this.pose = wantedPose;
       this.start({ phase: "entering", clip: TRANSITIONS[wantedPose].enter });
@@ -23,6 +21,16 @@ export class Acting {
     if (this.phase === "entering" && this.isOver()) this.loop(this.pose);
 
     return this.frame();
+  }
+
+  // Straight into a pose of the same stance, else out of this one first.
+  changeTo(pose) {
+    const sharesStance = TRANSITIONS[this.pose] === TRANSITIONS[pose];
+    if (sharesStance) {
+      this.loop(pose);
+    } else if (this.canLeave()) {
+      this.start({ phase: "leaving", clip: TRANSITIONS[this.pose].leave });
+    }
   }
 
   loop(pose) {

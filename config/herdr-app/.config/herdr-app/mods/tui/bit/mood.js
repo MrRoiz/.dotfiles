@@ -8,6 +8,9 @@ import { shortSpaceName } from "../titles.js";
 const IGNORED_AFTER_MS = 3 * 60_000;
 // How long Bit celebrates before it goes back to the agents still working.
 const CELEBRATION_MS = 5000;
+// How many agents at work make Bit hurry, and then scramble.
+const HURRYING_COUNT = 3;
+const SCRAMBLING_COUNT = 5;
 
 // The words for each status, in the order they are counted.
 const STATUS_WORDS = {
@@ -42,14 +45,14 @@ export function currentMood() {
     return aboutAgents({
       all,
       waiting: done,
-      pose: isCelebrating ? "hopping" : "typing",
+      pose: isCelebrating ? "hopping" : workingPose(workingCount),
       verb: "finished",
     });
   }
 
   if (workingCount) {
     return {
-      pose: "typing",
+      pose: workingPose(workingCount),
       status: "working",
       name: null,
       text: `${workingCount} working`,
@@ -66,6 +69,13 @@ export function currentMood() {
     rest: countOthers(all, null) || "no agents",
     waiting: [],
   };
+}
+
+// Bit works harder the more agents do.
+function workingPose(workingCount) {
+  if (workingCount >= SCRAMBLING_COUNT) return "scrambling";
+  if (workingCount >= HURRYING_COUNT) return "hurrying";
+  return "typing";
 }
 
 // The agent a click shows: the first one waiting, or the one after it when you
