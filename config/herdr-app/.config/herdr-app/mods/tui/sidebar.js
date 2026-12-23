@@ -249,10 +249,8 @@ function agentLabel(agent, space) {
   return { name: harness, detail: "" };
 }
 
-// The name someone gave the agent's tab, or null: a tab named after its
-// harness got that name from agent-tab-names.js.
+// The name someone gave the agent's tab, or null.
 function givenTabName(agent, space) {
   const tab = space.tabs.find(({ id }) => id === agent.tab);
-  const isGiven = Boolean(tab?.named) && tab.name !== agent.program.name;
-  return isGiven ? tab.name : null;
+  return tab?.named ? tab.name : null;
 }

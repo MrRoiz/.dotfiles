@@ -1,13 +1,11 @@
 // The TUI tab bar: " 1 name " cells, the active one highlighted, each with
 // its status symbol, ordered by dragging; a zoom block, the current prefix
-// mode (prefix, resize, copy) and the prefix legend on the right. It is
-// always shown, so it also names tabs after the agents that start in them.
+// mode (prefix, resize, copy) and the prefix legend on the right.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme } from "herdr";
 import { statusSymbol, statusColor, highlightRow, hintLine, ROW_PADDING_PX, BORDER_PX } from "./cells.js";
 import { programIcon, hasAgentIcon } from "./icons/program-icon.js";
-import { AgentTabNamer } from "./agent-tab-names.js";
 import { keyLabel } from "./keys.js";
 import { openContextMenu } from "./overlay.js";
 import { prefixKey } from "./prefix/actions.js";
@@ -33,11 +31,9 @@ export class TabBar {
       axis: "x",
       move: ({ id, index }) => run("tab.move", { id, index }),
     });
-    this.agentTabNamer = new AgentTabNamer();
   }
 
   render() {
-    this.agentTabNamer.update();
     return tabBar(this.reorder);
   }
 }
