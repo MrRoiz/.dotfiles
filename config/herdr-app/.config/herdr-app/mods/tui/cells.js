@@ -2,7 +2,7 @@
 // (settings.json, from templates/herdr-app, matching kitty), rows one
 // terminal line high, the status symbols of herdr's
 // `status_indicators = "symbols"`, the row highlight, labels set into borders,
-// section headings, key hints and branch labels.
+// section headings and key hints.
 // Colors are theme() names only, so the Omarchy theme drives them.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
@@ -25,8 +25,6 @@ export const ACCENT_BAR_PX = 2;
 export const DESTRUCTIVE_COLOR = "ansi1";
 // No color at all, so an unselected row keeps its bar's room.
 export const TRANSPARENT = "#00000000";
-// Nerd Font's git branch glyph (nf-dev-git_branch).
-const GIT_BRANCH_ICON = "\ue725";
 const HINT_SEPARATOR = "·";
 const SPINNER_FRAMES = ["◐", "◓", "◑", "◒"];
 const SPINNER_FRAME_MS = 150;
@@ -120,9 +118,4 @@ export function hintLine(hints) {
   const parts = hints.flatMap((pair, index) => (index ? [dot(), ...hint(pair)] : hint(pair)));
 
   return h_flex().h(line).flex_none().items_center().overflow_hidden().children(parts);
-}
-
-// A space's git branch behind the branch glyph.
-export function branchLabel(space) {
-  return `${GIT_BRANCH_ICON} ${space.branch}`;
 }

@@ -18,26 +18,14 @@ const WORKTREE_DIALOG = { width: 440, height: 260 };
 // Opens one of this mod's parts as a frameless dialog of `size` px (a list
 // dialog's by default), handing it `partProps` beside its name.
 export function openPart({ part, size = LIST_DIALOG_SIZE, partProps = {} }) {
-  openOverlay({
-    mod: TUI_MOD,
-    kind: "dialog",
-    frame: "none",
-    ...size,
-    props: { part, ...partProps },
-  });
+  openFrameless({ part, size, partProps, placement: { kind: "dialog" } });
 }
 
 // Opens one of this mod's parts, `size` px, in the window's top-right corner,
 // handing it `partProps` beside its name.
-export function openCornerPart({ part, size, partProps = {} }) {
-  openOverlay({
-    mod: TUI_MOD,
-    kind: "popup",
-    frame: "none",
-    ...size,
-    at: { x: PAST_RIGHT_EDGE_PX, y: CORNER_MARGIN_PX },
-    props: { part, ...partProps },
-  });
+export function openCornerPart({ part, size, partProps }) {
+  const corner = { x: PAST_RIGHT_EDGE_PX, y: CORNER_MARGIN_PX };
+  openFrameless({ part, size, partProps, placement: { kind: "popup", at: corner } });
 }
 
 // Closes the overlay the calling part is drawn in.
@@ -65,5 +53,16 @@ export function openWorktreeDialog() {
     kind: "dialog",
     ...WORKTREE_DIALOG,
     props: { space: space.id, action: "new" },
+  });
+}
+
+// Opens one of this mod's parts without the app's frame, as it draws its own.
+function openFrameless({ part, size, partProps, placement }) {
+  openOverlay({
+    mod: TUI_MOD,
+    frame: "none",
+    ...placement,
+    ...size,
+    props: { part, ...partProps },
   });
 }

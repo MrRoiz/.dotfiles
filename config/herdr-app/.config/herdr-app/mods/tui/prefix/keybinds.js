@@ -5,7 +5,7 @@ import { v_flex, h_flex } from "gpui-base";
 import { theme } from "herdr";
 import { cellMetrics, sectionHeading, hintLine, DESTRUCTIVE_COLOR } from "../cells.js";
 import { keyToken, keyLabel, typeInto, ROW_MOVES } from "../keys.js";
-import { dialogFrame, searchLine, separator, RowWindow } from "../dialog.js";
+import { dialog, searchLine, separator, RowWindow } from "../dialog.js";
 import { closeSelf } from "../overlay.js";
 import { PREFIX_ACTIONS, PREFIX_SECTIONS, prefixKey, shownKey } from "./actions.js";
 
@@ -109,12 +109,13 @@ export class KeybindsSheet {
       .child(list)
       .child(hintLine(HINTS));
 
-    return v_flex()
-      .id("tui-keybinds")
-      .track_focus(this.handle)
-      .on_key_down((e, cx) => this.handleKey(e, cx))
-      .size_full()
-      .child(dialogFrame({ title: TITLE, badge: CLOSE_BADGE, body }));
+    return dialog({
+      id: "tui-keybinds",
+      view: this,
+      title: TITLE,
+      badge: CLOSE_BADGE,
+      body,
+    });
   }
 }
 

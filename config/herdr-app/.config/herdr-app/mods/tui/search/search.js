@@ -7,7 +7,7 @@ import { v_flex } from "gpui-base";
 import { focused, props, run } from "herdr";
 import { hintLine } from "../cells.js";
 import { keyToken, typeInto } from "../keys.js";
-import { dialogFrame, searchLine, separator, promptSize } from "../dialog.js";
+import { dialog, searchLine, separator, promptSize } from "../dialog.js";
 import { openCornerPart, closeSelf } from "../overlay.js";
 import { readRowTexts, findMatches, matchCells } from "./matches.js";
 
@@ -121,12 +121,12 @@ export class TerminalSearch {
       .child(separator())
       .child(hintLine(HINTS));
 
-    return v_flex()
-      .id("tui-search")
-      .track_focus(this.handle)
-      .on_key_down((e, cx) => this.handleKey(e, cx))
-      .size_full()
-      .child(dialogFrame({ title: TITLE, body }));
+    return dialog({
+      id: "tui-search",
+      view: this,
+      title: TITLE,
+      body,
+    });
   }
 
   // "3/12", counted from the oldest match, that nothing matched, or that the

@@ -1,5 +1,5 @@
-// What the TUI's dialogs draw: their rounded frame, search and input lines
-// and rule, a list that scrolls in whole rows, and a short prompt's size.
+// What the TUI's dialogs draw: the dialog itself, search and input lines and
+// rule, a list that scrolls in whole rows, and a short prompt's size.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { settings, theme } from "herdr";
@@ -10,10 +10,21 @@ const SEARCH_CURSOR = "▏";
 // How many cells wide a short prompt (rename, confirm) is.
 const PROMPT_COLUMNS = 52;
 
+// A whole dialog, framed as dialogFrame says, that hands the keys typed in it
+// to `view` (its focus `handle` and its `handleKey`).
+export function dialog({ id, view, ...frame }) {
+  return v_flex()
+    .id(id)
+    .track_focus(view.handle)
+    .on_key_down((e, cx) => view.handleKey(e, cx))
+    .size_full()
+    .child(dialogFrame(frame));
+}
+
 // A dialog's box: a rounded border in theme color `color` (the accent by
 // default) with `title` set into its top edge and, if given, `badge` at that
 // edge's right end; `body` fills the box.
-export function dialogFrame({ title, badge, body, color = "accent" }) {
+function dialogFrame({ title, badge, body, color = "accent" }) {
   const t = theme();
   const { line, charWidth } = cellMetrics();
   const halfLine = line / 2;

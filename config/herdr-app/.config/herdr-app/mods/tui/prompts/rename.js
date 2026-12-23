@@ -6,7 +6,7 @@ import { v_flex } from "gpui-base";
 import { props, run } from "herdr";
 import { hintLine } from "../cells.js";
 import { keyToken, typeInto } from "../keys.js";
-import { dialogFrame, inputLine, separator, promptSize } from "../dialog.js";
+import { dialog, inputLine, separator, promptSize } from "../dialog.js";
 import { openPart, closeSelf } from "../overlay.js";
 import { focusedTarget, targetNoun, emptyNameHint, renameTarget } from "./targets.js";
 
@@ -84,11 +84,11 @@ export class RenamePrompt {
         ["esc", "cancel"],
       ]));
 
-    return v_flex()
-      .id("tui-rename")
-      .track_focus(this.handle)
-      .on_key_down((e, cx) => this.handleKey(e, cx))
-      .size_full()
-      .child(dialogFrame({ title: this.purpose.title(this.target), body }));
+    return dialog({
+      id: "tui-rename",
+      view: this,
+      title: this.purpose.title(this.target),
+      body,
+    });
   }
 }

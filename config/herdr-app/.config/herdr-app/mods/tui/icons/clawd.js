@@ -168,20 +168,20 @@ function typingParts(drawing, { nearArm, farArm }) {
 
 function wavingParts(drawing, frame) {
   const eyes = lifted(sprite.EYES, frame.liftRows);
-  return [...movingBody(drawing, frame), ...drawing.eyes(eyes)];
+  return [...standingBody(drawing, frame), ...drawing.eyes(eyes)];
 }
 
 function celebratingParts(drawing, frame) {
   const eyes = lifted(sprite.HAPPY_EYES, frame.liftRows);
   return [
-    ...movingBody(drawing, frame),
+    ...standingBody(drawing, frame),
     ...eyes.map((part) => drawing.rect(part, drawing.t.background)),
   ];
 }
 
 // The frame's arms and legs with the rest of the body, all lifted off the
 // ground or sunk into a crouch.
-function movingBody(drawing, { liftRows, arms, legs }) {
+function standingBody(drawing, { liftRows, arms, legs }) {
   const shapes = [sprite.HEAD, ...arms, sprite.LOWER_BODY, ...legs];
   return lifted(shapes, liftRows).map((part) => drawing.body(part));
 }
@@ -191,12 +191,7 @@ function lifted(parts, rows) {
 }
 
 function restingParts(drawing) {
-  return [...standingParts(drawing), ...drawing.eyes(sprite.EYES)];
-}
-
-function standingParts(drawing) {
-  const shapes = [sprite.HEAD, sprite.ARMS, sprite.LOWER_BODY, ...sprite.LEGS];
-  return shapes.map((part) => drawing.body(part));
+  return [...standingBody(drawing, sprite.STAND), ...drawing.eyes(sprite.EYES)];
 }
 
 // The grid's columns with the room on both sides of it.

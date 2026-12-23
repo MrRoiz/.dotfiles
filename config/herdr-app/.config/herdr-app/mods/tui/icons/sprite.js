@@ -12,9 +12,9 @@ export const SIDE_COLUMNS = 3;
 // Standing: a tall head with two tall eyes, arms out low on both sides, then
 // two pairs of legs.
 export const HEAD = [2, 1, 12, 4];
-export const ARMS = [0, 5, 16, 2];
+const ARMS = [0, 5, 16, 2];
 export const LOWER_BODY = [2, 7, 12, 2];
-export const LEGS = [[3, 9, 1, 2], [5, 9, 1, 2], [10, 9, 1, 2], [12, 9, 1, 2]];
+const LEGS = [[3, 9, 1, 2], [5, 9, 1, 2], [10, 9, 1, 2], [12, 9, 1, 2]];
 export const EYES = [[4, 3, 1, 2], [11, 3, 1, 2]];
 // Happy, its eyes squint into arches, "^^": each a pixel atop the open eye
 // and one at either side below it.
@@ -34,7 +34,7 @@ const ARMS_UP = [TORSO, [2, -1, 2, 2], [12, -1, 2, 2]];
 // A frame of a pose that moves its whole body: how far it is lifted, its arms
 // and its legs. A frame held for a while is one object, so the clock sees
 // nothing change.
-const STAND = grounded(0, ARMS_OUT);
+export const STAND = grounded(0, ARMS_OUT);
 const HALF_CROUCH = grounded(-0.5, ARMS_OUT);
 const CROUCH = grounded(-1, ARMS_OUT);
 

@@ -61,14 +61,18 @@ function tabBar(reorder) {
     .items_center()
     .overflow_x_scrollbar()
     .children(cells));
-  const zoomLabel = zoomedPane ? `${ZOOM_LABEL}${ZOOM_SEPARATOR}${paneName(zoomedPane)}` : "";
-  const zoomBlock = indicatorBlock({ label: zoomLabel, color: t[ZOOM_COLOR] });
-  const modeColor = t[MODE_COLORS[mode] ?? MODE_COLORS.prefix];
-  const modeBlock = indicatorBlock({ label: mode ? capitalize(mode) : "", color: modeColor });
-  const legend = div()
+  const zoomBlock = () => indicatorBlock({
+    label: `${ZOOM_LABEL}${ZOOM_SEPARATOR}${paneName(zoomedPane)}`,
+    color: t[ZOOM_COLOR],
+  });
+  const modeBlock = () => indicatorBlock({
+    label: capitalize(mode),
+    color: t[MODE_COLORS[mode]],
+  });
+  const legend = () => div()
     .flex_none()
     .px(ROW_PADDING_PX)
-    .child(hintLine([[`${keyLabel(prefix ?? "")} ?`, LEGEND_ACTION]]));
+    .child(hintLine([[`${keyLabel(prefix)} ?`, LEGEND_ACTION]]));
 
   return h_flex()
     .size_full()
@@ -76,9 +80,9 @@ function tabBar(reorder) {
     .border_t(BORDER_PX)
     .border_color(t.border)
     .child(tabRow)
-    .when(Boolean(zoomedPane), (el) => el.child(zoomBlock))
-    .when(Boolean(mode), (el) => el.child(modeBlock))
-    .when(Boolean(prefix), (el) => el.child(legend));
+    .when(Boolean(zoomedPane), (el) => el.child(zoomBlock()))
+    .when(Boolean(mode), (el) => el.child(modeBlock()))
+    .when(Boolean(prefix), (el) => el.child(legend()));
 }
 
 // A square block the bar's full height, tinted in its color, so a state

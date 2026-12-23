@@ -4,10 +4,10 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { focused, run, theme } from "herdr";
-import { cellMetrics, statusSymbol, highlightRow, hintLine, branchLabel, ACCENT_BAR_PX } from "../cells.js";
+import { cellMetrics, statusSymbol, highlightRow, hintLine, ACCENT_BAR_PX } from "../cells.js";
 import { keyToken, typeInto, ROW_MOVES } from "../keys.js";
 import { programIcon, hasAgentIcon } from "../icons/program-icon.js";
-import { dialogFrame, searchLine, separator, RowWindow } from "../dialog.js";
+import { dialog, searchLine, separator, RowWindow } from "../dialog.js";
 import { closeSelf } from "../overlay.js";
 import { terminalGroups } from "./entries.js";
 
@@ -31,6 +31,8 @@ const SEARCH_HINTS = [
 const BRANCH = "├─ ";
 const LAST_BRANCH = "└─ ";
 const HERE_MARK = "◆ ";
+// Nerd Font's git branch glyph (nf-dev-git_branch).
+const GIT_BRANCH_ICON = "\ue725";
 const PROGRAM_COLUMN_CHARS = 14;
 const STATE_COLUMN_CHARS = 9;
 
@@ -155,12 +157,12 @@ export class GotoNavigator {
       .when(Boolean(current), (el) => el.child(separator()).children(selectionFooter(current)))
       .child(hintLine(this.isSearching ? SEARCH_HINTS : BROWSE_HINTS));
 
-    return v_flex()
-      .id("tui-goto")
-      .track_focus(this.handle)
-      .on_key_down((e, cx) => this.handleKey(e, cx))
-      .size_full()
-      .child(dialogFrame({ title: TITLE, body }));
+    return dialog({
+      id: "tui-goto",
+      view: this,
+      title: TITLE,
+      body,
+    });
   }
 
   // Keeps the selected row in view, and its space's heading when it is the first.
@@ -236,7 +238,7 @@ function groupRow({ space }) {
   const t = theme();
   const { line } = cellMetrics();
   const name = div().flex_1().min_w(0).truncate().font_bold().text_color(t.foreground).child(space.name);
-  const branch = div().flex_none().text_color(t.muted).child(branchLabel(space));
+  const branch = div().flex_none().text_color(t.muted).child(`${GIT_BRANCH_ICON} ${space.branch}`);
 
   return h_flex()
     .h(line)

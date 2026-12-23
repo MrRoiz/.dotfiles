@@ -7,7 +7,7 @@ import { v_flex } from "gpui-base";
 import { props, theme } from "herdr";
 import { cellMetrics, hintLine, DESTRUCTIVE_COLOR } from "../cells.js";
 import { keyToken } from "../keys.js";
-import { dialogFrame, separator, promptSize } from "../dialog.js";
+import { dialog, separator, promptSize } from "../dialog.js";
 import { openPart, closeSelf } from "../overlay.js";
 import { focusedTarget, targetNoun, closeTarget } from "./targets.js";
 
@@ -56,9 +56,8 @@ export class CloseConfirmation {
   }
 
   close() {
-    const { kind, id } = this.target;
     closeSelf();
-    closeTarget({ kind, id });
+    closeTarget(this.target);
   }
 
   render() {
@@ -69,12 +68,13 @@ export class CloseConfirmation {
       .child(separator())
       .child(hintLine(HINTS));
 
-    return v_flex()
-      .id("tui-close")
-      .track_focus(this.handle)
-      .on_key_down((e, cx) => this.handleKey(e, cx))
-      .size_full()
-      .child(dialogFrame({ title: `close ${noun}`, body, color: DESTRUCTIVE_COLOR }));
+    return dialog({
+      id: "tui-close",
+      view: this,
+      title: `close ${noun}`,
+      body,
+      color: DESTRUCTIVE_COLOR,
+    });
   }
 
   questionLines(noun) {
