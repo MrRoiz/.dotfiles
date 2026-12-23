@@ -19,7 +19,7 @@ import { TerminalSearch } from "./search/search.js";
 const PREFIX_PART = "prefix";
 
 const VIEWS = {
-  spaces: { create: () => new SpacesList(), hasIcons: true },
+  spaces: { create: (cx) => new SpacesList(cx), hasIcons: true },
   tabs: { create: () => new TabBar(), hasIcons: true },
   [PREFIX_PART]: { create: (cx) => new PrefixMode(cx), hasIcons: false },
   goto: { create: (cx) => new GotoNavigator(cx), hasIcons: true },

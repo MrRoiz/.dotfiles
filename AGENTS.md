@@ -100,7 +100,10 @@ and the audio helpers (headset mic, HDMI).
   The sidebar (`sidebar.js`) is one box per space, its name and tab count
   set into the border, with its agents inside, or its terminal when it has none.
   An agent is named by its pane or tab when someone named it, else by its title
-  (without the ticket number its space starts with). Prefix keys are listed once in
+  (without the ticket number its space starts with). Under the agents,
+  `pull-requests/` lists the PR of each branch checked out in the space's
+  terminal folders (or in the repos directly inside one), asked through `gh`
+  once a minute for every space. Prefix keys are listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
   `prefix/keybinds.js`, framed by `dialog.js` and opened by `overlay.js`.
   `prefix+c` asks for the new tab's name; the tab bar shows a tab nobody named

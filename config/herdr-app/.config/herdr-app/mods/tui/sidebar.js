@@ -2,7 +2,7 @@
 // border, with its agents inside, ordered by dragging a space. An agent is the
 // harness's icon as an avatar (Claude Code's mascot, acting out the agent's
 // status) beside [name, state] / [detail]. A space without agents shows its
-// terminal in a dimmer row of the same shape.
+// terminal in a dimmer row of the same shape. Its pull requests come last.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, agents, panes, run, setAgentOrder, theme } from "herdr";
@@ -20,6 +20,8 @@ import {
 import { programIcon, hasAgentIcon, isMascot, iconColumnWidth } from "./icons/program-icon.js";
 import { stripTitle, dropSharedTicket } from "./titles.js";
 import { openContextMenu } from "./overlay.js";
+import { PullRequestFeed } from "./pull-requests/feed.js";
+import { pullRequestRows } from "./pull-requests/rows.js";
 import { Reorder } from "./reorder.js";
 
 // Nerd Font glyph for the heading (nf-fa-folder).
@@ -39,7 +41,8 @@ const AVATAR_LINES = 1.5;
 let sharedAgentOrder = "";
 
 export class SpacesList {
-  constructor() {
+  constructor(cx) {
+    this.pullRequests = new PullRequestFeed(cx);
     this.reorder = new Reorder({
       axis: "y",
       move: ({ id, index }) => run("space.move", { id, index }),
@@ -58,7 +61,9 @@ export class SpacesList {
       const rows = spaceAgents.length
         ? spaceAgents.map((agent) => agentRow(agent, space))
         : terminalRows(space, allPanes);
-      return this.reorder.item(spaceBox(space, rows), { id: space.id, index });
+      const pullRequests = pullRequestRows(this.pullRequests.entries(space));
+      const box = spaceBox(space, [...rows, ...pullRequests]);
+      return this.reorder.item(box, { id: space.id, index });
     });
 
     return this.reorder.list(v_flex()

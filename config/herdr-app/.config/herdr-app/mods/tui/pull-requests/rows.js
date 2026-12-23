@@ -1,0 +1,93 @@
+// A space's pull requests, under the agents in its sidebar box: one line per
+// checkout whose branch has one, with its repo and, in a word, its status.
+import { div, svg } from "gpui-kit";
+import { h_flex } from "gpui-base";
+import { theme } from "herdr";
+import {
+  cellMetrics,
+  highlightRow,
+  BORDER_PX,
+  DESTRUCTIVE_COLOR,
+  ROW_PADDING_PX,
+} from "../cells.js";
+import { TUI_MOD } from "../overlay.js";
+
+const ROW_PADDING_Y_PX = ROW_PADDING_PX / 2;
+const ICON_SIZE_PX = 14;
+const OPEN_ICON = iconPath("open");
+const DRAFT_ICON = iconPath("draft");
+const MERGED_ICON = iconPath("merged");
+
+// Each status's icon, word and theme color.
+const STATUS_LOOKS = {
+  failing: { icon: OPEN_ICON, word: "failing", color: "ansi1" },
+  conflicts: { icon: OPEN_ICON, word: "conflicts", color: "ansi1" },
+  changes: { icon: OPEN_ICON, word: "changes", color: "ansi1" },
+  running: { icon: OPEN_ICON, word: "running", color: "ansi3" },
+  draft: { icon: DRAFT_ICON, word: "draft", color: "muted" },
+  review: { icon: OPEN_ICON, word: "review", color: "accent" },
+  ready: { icon: OPEN_ICON, word: "ready", color: "ansi2" },
+  merged: { icon: MERGED_ICON, word: "merged", color: "ansi5" },
+  closed: { icon: OPEN_ICON, word: "closed", color: "dim" },
+};
+const ERROR_LOOK = { icon: OPEN_ICON, word: "error", color: DESTRUCTIVE_COLOR };
+
+// The rows for a space's feed `entries`, under a rule that sets them apart
+// from its agents; none without entries.
+export function pullRequestRows(entries) {
+  if (!entries.length) return [];
+
+  const rule = div()
+    .h(BORDER_PX)
+    .mx(ROW_PADDING_PX)
+    .my(ROW_PADDING_Y_PX)
+    .flex_none()
+    .bg(theme().border);
+  const rows = entries.map((entry) => (
+    entry.error ? errorRow(entry) : pullRequestRow(entry)
+  ));
+  return [rule, ...rows];
+}
+
+// A pull request; a click opens it in the browser.
+function pullRequestRow({ id, pullRequest }) {
+  const { repo, number, title, url, status } = pullRequest;
+  const row = statusRow({
+    id,
+    name: repo,
+    look: STATUS_LOOKS[status],
+    tooltip: `#${number} ${title}`,
+  });
+
+  return highlightRow(row, false)
+    .cursor_pointer()
+    .on_click((_e, cx) => cx.open_url(url));
+}
+
+// A checkout that could not be asked about; its tooltip says why.
+function errorRow({ id, name, error }) {
+  const row = statusRow({ id, name, look: ERROR_LOOK, tooltip: error });
+  return highlightRow(row, false);
+}
+
+function statusRow({ id, name, look, tooltip }) {
+  const t = theme();
+  const color = t[look.color];
+
+  return h_flex()
+    .id(`pull-request-${id}`)
+    .px(ROW_PADDING_PX)
+    .py(ROW_PADDING_Y_PX)
+    .gap(ROW_PADDING_PX)
+    .flex_none()
+    .items_center()
+    .tooltip(tooltip)
+    .child(svg(look.icon).size(ICON_SIZE_PX).flex_none().text_color(color))
+    .child(div().h(cellMetrics().line).flex_1().min_w(0).truncate().text_color(t.foreground).child(name))
+    .child(div().flex_none().text_color(color).child(look.word));
+}
+
+// An icon beside this file, by its path in the app's home.
+function iconPath(name) {
+  return `mods/${TUI_MOD}/pull-requests/${name}.svg`;
+}
