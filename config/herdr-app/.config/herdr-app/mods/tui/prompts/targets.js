@@ -1,6 +1,7 @@
 // What the rename and close prompts act on: the focused workspace, tab or
 // pane, how the TUI names it, and the commands that rename and close it.
 import { focused, panes, run, spaces } from "herdr";
+import { paneName, tabLabel } from "../titles.js";
 
 // Per kind: its noun, what typing no name does, how to find the
 // focused one and read its names, and its commands. `typed` is the name
@@ -21,11 +22,11 @@ const TARGETS = {
   },
   tab: {
     noun: "tab",
-    emptyNameHint: "leave empty to show its number",
+    emptyNameHint: "leave empty to show what it runs",
     find: (where) => focusedSpace(where)?.tabs.find((tab) => tab.id === where.tab),
     id: (tab) => tab.id,
     typed: (tab) => (tab.named ? tab.name : ""),
-    label: (tab) => (tab.named ? `${tab.index}:${tab.name}` : `tab ${tab.index}`),
+    label: tabLabel,
     isLastInSpace: (_tab, space) => space.tabs.length === 1,
     rename: ({ id, name }) => run("tab.rename", { id, name }),
     close: (id) => run("tab.close", { id, confirmed: true }),
@@ -36,9 +37,7 @@ const TARGETS = {
     find: (where) => panes().find((pane) => pane.pane === where.pane),
     id: (pane) => pane.pane,
     typed: (pane) => pane.name ?? "",
-    // Its title is the terminal's id ("t2c") until the program sets one, so
-    // an unnamed pane goes by its program ("zsh"), as the tab bar shows it.
-    label: (pane) => pane.name ?? pane.program.name,
+    label: paneName,
     isLastInSpace: (_pane, space) => space.tabs.length === 1 && space.tabs[0].panes === 1,
     rename: ({ id, name }) => run("pane.rename", { pane: id, name }),
     close: (id) => run("pane.close", { pane: id }),

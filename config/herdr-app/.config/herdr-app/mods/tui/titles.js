@@ -1,8 +1,20 @@
-// Terminal titles as the TUI shows them.
+// Tab and pane names and terminal titles as the TUI shows them.
 
 // A ticket number a name starts with ("BRT-1827"), and what separates it from
 // the rest.
 const LEADING_TICKET = /^([A-Z][A-Z0-9]*-\d+)(?:[\s:·-]+|$)/;
+
+// A tab in text, by its number and the name someone gave it, if any.
+export function tabLabel(tab) {
+  return tab.named ? `${tab.index}:${tab.name}` : `tab ${tab.index}`;
+}
+
+// A name someone gave the pane, else the program it runs: its title is the
+// terminal's id ("t2c") until the program sets one. A mod pane runs none, and
+// its title is its mod.
+export function paneName(pane) {
+  return pane.name ?? pane.program?.name ?? pane.title;
+}
 
 // Drops the status glyph or spinner an agent puts first in its title, as the
 // TUI's terminal_title_stripped does.

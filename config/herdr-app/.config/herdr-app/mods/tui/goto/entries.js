@@ -1,6 +1,6 @@
 // The terminals goto lists, grouped by space, each with what runs there.
 import { spaces, panes } from "herdr";
-import { stripTitle } from "../titles.js";
+import { stripTitle, tabLabel } from "../titles.js";
 
 // What a row says when its pane has no program or status to show.
 const NO_PROGRAM = "terminal";
@@ -36,9 +36,9 @@ export function terminalGroups({ query, status }) {
 function terminalEntry({ pane, tab, space }) {
   const programName = pane.program?.name ?? NO_PROGRAM;
   const label = pane.name ?? (programTitle(pane) || folderName(pane.cwd) || programName);
-  const tabLabel = tab.named ? `${tab.index}:${tab.name}` : `tab ${tab.index}`;
+  const tabText = tabLabel(tab);
   const state = pane.status ?? NO_STATUS;
-  const searchText = [space.name, label, tabLabel, programName, state, pane.cwd]
+  const searchText = [space.name, label, tabText, programName, state, pane.cwd]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -50,7 +50,7 @@ function terminalEntry({ pane, tab, space }) {
     cwd: pane.cwd,
     space,
     label,
-    tabLabel,
+    tabLabel: tabText,
     program: pane.program,
     programName,
     state,

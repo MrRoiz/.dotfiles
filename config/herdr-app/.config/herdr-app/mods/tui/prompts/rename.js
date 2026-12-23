@@ -1,6 +1,6 @@
 // herdr's rename prompt (prefix W, T, P): the focused workspace, tab or
 // pane's name, typed over; Enter renames it, Esc cancels. An empty name gives
-// back the default (its folder, its number, no name). The new-tab prompt
+// back the default (its folder, what it runs, no name). The new-tab prompt
 // (prefix c) is the same prompt: Enter opens a tab with the name, Esc opens none.
 import { v_flex } from "gpui-base";
 import { props, run } from "herdr";

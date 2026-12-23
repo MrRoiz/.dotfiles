@@ -11,6 +11,7 @@ import { openContextMenu } from "./overlay.js";
 import { prefixKey } from "./prefix/actions.js";
 import { currentMode } from "./prefix/mode.js";
 import { Reorder } from "./reorder.js";
+import { paneName } from "./titles.js";
 
 const TAB_NAME_MAX_PX = 240;
 const ZOOM_LABEL = "Zoom";
@@ -138,11 +139,6 @@ function leadPane(tab, allPanes) {
 function tabName(tab, lead) {
   if (tab.named) return tab.name;
   return lead?.program?.name ?? "";
-}
-
-// A name someone gave, else the program it runs (a mod pane's title is its mod).
-function paneName(pane) {
-  return pane.name ?? pane.program?.name ?? pane.title;
 }
 
 // "prefix" as "Prefix".
