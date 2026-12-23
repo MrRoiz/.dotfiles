@@ -1,0 +1,157 @@
+// Bit's drawing: one block, two big eyes and two feet, on one stage. Every
+// shape is a rectangle of grid pixels, [x, y, width, height], with the ink it
+// is drawn in (INKS in bit.js); a frame is the list of them. The loops in
+// poses.js and the moves between them in transitions.js are made of these.
+import { SPRITE_FRAME_MS } from "../icons/pixel-art.js";
+import { TURNED_BODY, TYPING_FRAMES } from "../icons/sprite.js";
+
+export const STAGE_COLUMNS = 32;
+export const STAGE_ROWS = 18;
+
+const BODY_WIDTH = 10;
+export const BODY_HEIGHT = 8;
+const FOOT_HEIGHT = 1;
+const BODY_X = (STAGE_COLUMNS - BODY_WIDTH) / 2;
+
+export const QUICK_FRAME_MS = SPRITE_FRAME_MS * 2;
+
+// Eyes by the body's top left corner.
+const EYES = {
+  open: [[2, 2, 2, 3], [6, 2, 2, 3]],
+  wide: [[1.5, 1.5, 3, 4], [5.5, 1.5, 3, 4]],
+  happy: [
+    [2, 2, 1, 1], [1, 3, 1, 1], [3, 3, 1, 1],
+    [7, 2, 1, 1], [6, 3, 1, 1], [8, 3, 1, 1],
+  ],
+  sleepy: [[1.5, 3.5, 2.5, 1.5], [6, 3.5, 2.5, 1.5]],
+  shut: [[1, 4, 3, 1], [6, 4, 3, 1]],
+  oneOpen: [[1, 4, 3, 1], [6, 3, 2, 2]],
+};
+
+// Turned to its laptop, as Clawd does: Bit's body right of the middle, its far
+// side in shadow, and both eyes toward the laptop. They stay off its edge, where
+// eyes this big would break its outline.
+export const TURNED_X = 14;
+const SHADE_WIDTH = 3;
+const TURNED_EYES = {
+  focused: [[1, 2.5, 2, 2], [5, 2.5, 2, 2]],
+  wide: [[1, 1, 2.5, 3.5], [4.5, 1, 2.5, 3.5]],
+  atYou: [[1.5, 2, 2, 3], [5, 2, 2, 3]],
+  shut: [[1, 3, 2.5, 1], [4.5, 3, 2.5, 1]],
+  happy: [
+    [2, 2, 1, 1], [1, 3, 1, 1], [3, 3, 1, 1],
+    [6, 2, 1, 1], [5, 3, 1, 1], [7, 3, 1, 1],
+  ],
+};
+
+// Clawd's own arms as it types, the far one in shadow, and the near one raised.
+const [LEVEL, FAR_TAPS, NEAR_TAPS] = TYPING_FRAMES;
+export const ARMS = {
+  level: LEVEL,
+  farTaps: FAR_TAPS,
+  nearTaps: NEAR_TAPS,
+  raised: { ...LEVEL, nearArm: [0, 3, 2, 2] },
+};
+export const LAPTOP = [
+  [7.5, 11.5, 1, 1], [8, 12.5, 1, 1], [8.5, 13.5, 1, 1],
+  [9, 14.5, 1, 1], [9.5, 15.5, 1, 1], [10, 16.5, 1, 0.5],
+  [10, 17, 5, 1],
+];
+
+// Its mouth in a yawn, by the body's top left corner.
+const YAWN = [4, 5.5, 2, 2];
+
+// Its face so near the glass that it fills the stage.
+export const NEAR_GLASS = [
+  ...inked("body", [[4, 2, 24, 16]]),
+  ...inked("hole", [[9, 6, 4, 7], [19, 6, 4, 7]]),
+];
+
+export const EXCLAMATION = inked("alert", [[27, 1, 2, 5], [27, 7, 2, 2]]);
+
+// Bit facing you, `lift` rows off the floor on feet `feet` rows long.
+export function bit({
+  lift = 0,
+  width = BODY_WIDTH,
+  height = BODY_HEIGHT,
+  feet = FOOT_HEIGHT,
+  eyes,
+}) {
+  const x = (STAGE_COLUMNS - width) / 2;
+  const y = STAGE_ROWS - lift - feet - height;
+  const footY = y + height;
+  const footShapes = feet ? [[x + 1, footY, 2, feet], [x + width - 3, footY, 2, feet]] : [];
+  const eyeShapes = EYES[eyes].map(([eyeX, eyeY, eyeWidth, eyeHeight]) => (
+    [BODY_X + eyeX, y + eyeY, eyeWidth, eyeHeight]
+  ));
+
+  return [
+    ...inked("body", [[x, y, width, height], ...footShapes]),
+    ...inked("hole", eyeShapes),
+  ];
+}
+
+export function crouched(eyes) {
+  return bit({ width: BODY_WIDTH + 2, height: BODY_HEIGHT - 2, eyes });
+}
+
+// Bit stretched a row taller, eyes shut and mouth open.
+export function yawning() {
+  const height = BODY_HEIGHT + 1;
+  const [mouthX, mouthY, width, mouthHeight] = YAWN;
+  const top = STAGE_ROWS - FOOT_HEIGHT - height;
+  return [
+    ...bit({ height, eyes: "shut" }),
+    ...inked("hole", [[BODY_X + mouthX, top + mouthY, width, mouthHeight]]),
+  ];
+}
+
+// Bit turned toward its laptop, `x` columns in and sunk `dip` rows into its
+// feet, `shadeWidth` columns of its far side in shadow.
+export function turned({ x = TURNED_X, shadeWidth = SHADE_WIDTH, eyes, dip = 0 }) {
+  const height = BODY_HEIGHT - dip;
+  const footY = STAGE_ROWS - FOOT_HEIGHT;
+  const y = footY - height;
+  const nearFoot = [x + 1, footY, 2, FOOT_HEIGHT];
+  const farFoot = [x + BODY_WIDTH - 3, footY, 2, FOOT_HEIGHT];
+  const shadeX = x + BODY_WIDTH - shadeWidth;
+  const eyeShapes = TURNED_EYES[eyes].map(([eyeX, eyeY, width, eyeHeight]) => (
+    [x + eyeX, y + eyeY, width, eyeHeight]
+  ));
+
+  return [
+    ...inked("body", [[x, y, BODY_WIDTH, height], nearFoot, farFoot]),
+    ...inked("shade", [[shadeX, y, shadeWidth, height], [shadeX, footY, shadeWidth - 1, FOOT_HEIGHT]]),
+    ...inked("hole", eyeShapes),
+  ];
+}
+
+// Bit at its open laptop, the laptop `laptopLift` rows off the floor.
+export function atLaptop({ eyes, arms, dip = 0, laptopLift = 0 }) {
+  const farArm = besideBody(arms.farArm);
+  const nearArm = besideBody(arms.nearArm);
+  const laptop = LAPTOP.map(([x, y, width, height]) => [x, y - laptopLift, width, height]);
+
+  return [
+    ...turned({ eyes, dip }),
+    ...inked("body", [farArm]),
+    ...inked("shade", [farArm]),
+    ...inked("body", [nearArm]),
+    ...inked("laptop", laptop),
+  ];
+}
+
+// A shape beside Clawd's turned body, moved beside Bit's.
+function besideBody([x, y, width, height]) {
+  const [clawdX, clawdY] = TURNED_BODY;
+  const bodyY = STAGE_ROWS - FOOT_HEIGHT - BODY_HEIGHT;
+  return [x - clawdX + TURNED_X, y - clawdY + bodyY, width, height];
+}
+
+export function inked(ink, shapes) {
+  return shapes.map((shape) => ({ shape, ink }));
+}
+
+export function hold(frame, count) {
+  return Array(count).fill(frame);
+}

@@ -103,7 +103,13 @@ and the audio helpers (headset mic, HDMI).
   (without the ticket number its space starts with). Under the agents,
   `pull-requests/` lists the PR of each branch checked out in the space's
   terminal folders (or in the repos directly inside one), asked through `gh`
-  once a minute for every space. Prefix keys are listed once in
+  once a minute for every space. In the room left under the spaces, `bit/`
+  draws Bit, the mascot: `mood.js` picks the most urgent state among all
+  agents (needs you, finished, working, idle), `poses.js` loops it,
+  `transitions.js` moves into and out of each pose through one plain stance
+  (played by `acting.js`), and `body.js` is the drawing they share.
+  It shrinks and then hides as the spaces fill the sidebar. Prefix keys are
+  listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
   `prefix/keybinds.js`, framed by `dialog.js` and opened by `overlay.js`.
   `prefix+c` asks for the new tab's name; the tab bar shows a tab nobody named

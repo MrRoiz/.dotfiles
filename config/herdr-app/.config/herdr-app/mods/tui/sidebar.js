@@ -3,6 +3,7 @@
 // harness's icon as an avatar (Claude Code's mascot, acting out the agent's
 // status) beside [name, state] / [detail]. A space without agents shows its
 // terminal in a dimmer row of the same shape. Its pull requests come last.
+// Bit, the mascot, lives in the room left under the boxes.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, agents, panes, run, setAgentOrder, theme } from "herdr";
@@ -23,6 +24,7 @@ import { openContextMenu } from "./overlay.js";
 import { PullRequestFeed } from "./pull-requests/feed.js";
 import { pullRequestRows } from "./pull-requests/rows.js";
 import { Reorder } from "./reorder.js";
+import { Bit } from "./bit/bit.js";
 
 // Nerd Font glyph for the heading (nf-fa-folder).
 const SPACES_ICON = "";
@@ -43,10 +45,16 @@ let sharedAgentOrder = "";
 export class SpacesList {
   constructor(cx) {
     this.pullRequests = new PullRequestFeed(cx);
+    this.bit = new Bit();
     this.reorder = new Reorder({
       axis: "y",
       move: ({ id, index }) => run("space.move", { id, index }),
     });
+  }
+
+  // The frames of the list's own sprites, for the view's clock.
+  spriteFrames() {
+    return this.bit.spriteFrames();
   }
 
   render() {
@@ -71,7 +79,8 @@ export class SpacesList {
       .size_full()
       .overflow_y_scrollbar()
       .child(listHeading({ spaceCount: allSpaces.length, agentCount: allAgents.length }))
-      .children(boxes));
+      .children(boxes)
+      .child(this.bit.render()));
   }
 }
 

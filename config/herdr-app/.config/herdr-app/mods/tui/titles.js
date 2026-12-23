@@ -22,6 +22,13 @@ export function stripTitle(title) {
   return (title ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}~/]+/u, "").trim();
 }
 
+// The ticket number a space's name starts with, else the whole name: enough to
+// know the space by where room is short.
+export function shortSpaceName(name) {
+  const [, ticket] = name.match(LEADING_TICKET) ?? [];
+  return ticket ?? name;
+}
+
 // Drops the ticket number `title` starts with when the space's name starts
 // with the same one, unless nothing else is left.
 export function dropSharedTicket({ title, spaceName }) {

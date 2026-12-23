@@ -26,9 +26,9 @@ export function gridRect({ shape, scale, color }) {
     .bg(color);
 }
 
-// The frame a sprite is on now. The same frame is the same object, so a clock
+// The frame a sprite is on now, its loop counted from `startedAt`. The same frame is the same object, so a clock
 // can tell when the drawing changes.
-export function currentFrame({ frames, frameMs }) {
-  const index = Math.floor(Date.now() / frameMs) % frames.length;
+export function currentFrame({ frames, frameMs, startedAt = 0 }) {
+  const index = Math.floor((Date.now() - startedAt) / frameMs) % frames.length;
   return frames[index];
 }

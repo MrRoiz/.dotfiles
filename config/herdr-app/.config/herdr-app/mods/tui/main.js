@@ -36,7 +36,7 @@ export default class Tui extends View {
     if (!entry) throw new Error(`tui: no part named "${part}" (layout props.part)`);
 
     this.view = entry.create(cx);
-    if (entry.hasIcons) startSpriteClock(cx);
+    if (entry.hasIcons) startSpriteClock(cx, () => this.view.spriteFrames?.() ?? []);
   }
 
   async close() {

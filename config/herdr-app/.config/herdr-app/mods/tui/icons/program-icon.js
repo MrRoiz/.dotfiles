@@ -137,12 +137,13 @@ export function iconColumnWidth(size) {
 }
 
 // A view that shows program icons calls this once from init: it re-renders
-// whenever a Claude Code mascot moves to its sprite's next frame, and stays
-// idle otherwise.
-export function startSpriteClock(cx) {
+// whenever a Claude Code mascot, or a sprite of the view's own, moves to its
+// next frame, and stays idle otherwise. `ownFrames` returns the frames the
+// view's own sprites are on now.
+export function startSpriteClock(cx, ownFrames) {
   let shownFrames = [];
   cx.timer.every(SPRITE_FRAME_MS, (cx) => {
-    const frames = claudeSpriteFrames();
+    const frames = [...claudeSpriteFrames(), ...ownFrames()];
     const hasMoved = frames.length !== shownFrames.length
       || frames.some((frame, index) => frame !== shownFrames[index]);
     shownFrames = frames;
