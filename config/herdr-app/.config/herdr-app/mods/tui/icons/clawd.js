@@ -18,13 +18,11 @@ import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme } from "herdr";
 import { TRANSPARENT } from "../cells.js";
+import { currentFrame, gridRect, SPRITE_FRAME_MS } from "./pixel-art.js";
 import * as sprite from "./sprite.js";
 
 // The logo's own color (icons/claude.svg), not a theme color.
 const CLAWD_COLOR = "#D97757";
-// The clock ticks every SPRITE_FRAME_MS; slower sprites hold a frame for
-// several ticks.
-export const SPRITE_FRAME_MS = 37;
 const TYPING_FRAME_MS = SPRITE_FRAME_MS * 3;
 const SHADE_OPACITY = 0.3;
 const BLINK_PERIOD_MS = 3400;
@@ -53,8 +51,7 @@ const RESTING = {
 };
 
 // The frame a status's sprite is on now, or null when its pose does not move
-// frame by frame. The same frame is the same object, so a clock can tell
-// when the drawing changes.
+// frame by frame.
 export function spriteFrame(status) {
   const pose = POSES[status];
   if (!pose?.frames) return null;
@@ -122,19 +119,8 @@ class ClawdDrawing {
     return `clawd-${this.key}-${part}`;
   }
 
-  // Its edges snap to whole screen pixels, so half grid pixels stay sharp too.
-  rect([x, y, width, height], color) {
-    const left = Math.round(x * this.scale);
-    const top = Math.round(y * this.scale);
-    const right = Math.round((x + width) * this.scale);
-    const bottom = Math.round((y + height) * this.scale);
-    return div()
-      .absolute()
-      .left(left)
-      .top(top)
-      .w(right - left)
-      .h(bottom - top)
-      .bg(color);
+  rect(shape, color) {
+    return gridRect({ shape, scale: this.scale, color });
   }
 
   // An eyelid that drops over its eye for a moment each blink period.
@@ -202,10 +188,4 @@ function roomColumns() {
 // Screen pixels per grid pixel: a whole number, so every edge stays sharp.
 function gridScale(size) {
   return Math.max(1, Math.floor(size / sprite.GRID_ROWS));
-}
-
-// The frame a pose's sprite is on now, from the clock all mascots share.
-function currentFrame({ frames, frameMs }) {
-  const index = Math.floor(Date.now() / frameMs) % frames.length;
-  return frames[index];
 }

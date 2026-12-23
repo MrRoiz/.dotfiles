@@ -8,7 +8,8 @@
 import { div, svg, image } from "gpui-kit";
 import { agents, theme } from "herdr";
 import { cellMetrics } from "../cells.js";
-import { clawdIcon, clawdWidth, spriteFrame, SPRITE_FRAME_MS } from "./clawd.js";
+import { clawdIcon, clawdWidth, spriteFrame } from "./clawd.js";
+import { SPRITE_FRAME_MS } from "./pixel-art.js";
 
 const CLAUDE_KEY = "claude";
 const OPENCODE_KEY = "opencode";
