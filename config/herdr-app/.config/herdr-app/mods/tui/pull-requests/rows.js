@@ -18,12 +18,15 @@ const ICON_SIZE_PX = 14;
 const OPEN_ICON = iconPath("open");
 const DRAFT_ICON = iconPath("draft");
 const MERGED_ICON = iconPath("merged");
+const COMMENT_ICON = iconPath("comment");
 
-// Each status's icon, word and theme color.
+// Each status's icon, word and theme color; comments show their count beside a
+// speech bubble instead of a word (pullRequestLook).
 const STATUS_LOOKS = {
   failing: { icon: OPEN_ICON, word: "failing", color: "ansi1" },
   conflicts: { icon: OPEN_ICON, word: "conflicts", color: "ansi1" },
   changes: { icon: OPEN_ICON, word: "changes", color: "ansi1" },
+  comments: { icon: OPEN_ICON, color: "ansi1" },
   running: { icon: OPEN_ICON, word: "running", color: "ansi3" },
   draft: { icon: DRAFT_ICON, word: "draft", color: "muted" },
   review: { icon: OPEN_ICON, word: "review", color: "accent" },
@@ -65,7 +68,7 @@ function numberLabel(number) {
 
 // A pull request; a click opens it in the browser.
 function pullRequestRow({ id, pullRequest, numberColumns }) {
-  const { repo, number, title, url, status } = pullRequest;
+  const { repo, number, title, url } = pullRequest;
   const numberCell = div()
     .w(numberColumns * cellMetrics().charWidth)
     .flex_none()
@@ -75,13 +78,20 @@ function pullRequestRow({ id, pullRequest, numberColumns }) {
     id,
     name: repo,
     leading: [numberCell],
-    look: STATUS_LOOKS[status],
+    look: pullRequestLook(pullRequest),
     tooltip: title,
   });
 
   return highlightRow(row, false)
     .cursor_pointer()
     .on_click((_e, cx) => cx.open_url(url));
+}
+
+// Its status's look, with how many comments wait when that is its status.
+function pullRequestLook({ status, commentCount }) {
+  const look = STATUS_LOOKS[status];
+  if (status !== "comments") return look;
+  return { ...look, wordIcon: COMMENT_ICON, word: String(commentCount) };
 }
 
 // A checkout that could not be asked about; its tooltip says why.
@@ -94,6 +104,7 @@ function errorRow({ id, name, error }) {
 function statusRow({ id, name, leading = [], look, tooltip }) {
   const t = theme();
   const color = t[look.color];
+  const icon = (path) => svg(path).size(ICON_SIZE_PX).flex_none().text_color(color);
 
   return h_flex()
     .id(`pull-request-${id}`)
@@ -103,9 +114,10 @@ function statusRow({ id, name, leading = [], look, tooltip }) {
     .flex_none()
     .items_center()
     .tooltip(tooltip)
-    .child(svg(look.icon).size(ICON_SIZE_PX).flex_none().text_color(color))
+    .child(icon(look.icon))
     .children(leading)
     .child(div().h(cellMetrics().line).flex_1().min_w(0).truncate().text_color(t.foreground).child(name))
+    .when(look.wordIcon, (el) => el.child(icon(look.wordIcon)))
     .child(div().flex_none().text_color(color).child(look.word));
 }
 
