@@ -46,13 +46,21 @@ function jumpFrames() {
   ];
 }
 
-// Its face against the glass, leaning in and out.
+// Its face against the glass, staring at you; twice it leans in and its eyes
+// turn into exclamation marks, so it reads as asking and not just as close.
 function pressFrames() {
-  const close = [
+  const [nearBody] = NEAR_GLASS;
+  const pleading = [
     ...inked("body", [[2, 0, 28, 18]]),
-    ...inked("hole", [[7, 4, 6, 9], [19, 4, 6, 9]]),
+    ...inked("alert", [[8, 2, 4, 9], [8, 13, 4, 3], [20, 2, 4, 9], [20, 13, 4, 3]]),
   ];
-  return [...hold(close, 12), ...hold(NEAR_GLASS, 12)];
+  const blink = [nearBody, ...inked("hole", [[9, 10, 4, 2], [19, 10, 4, 2]])];
+
+  return [
+    ...hold(NEAR_GLASS, 8),
+    ...hold(pleading, 6), ...hold(NEAR_GLASS, 3), ...hold(pleading, 6),
+    ...hold(NEAR_GLASS, 6), ...hold(blink, 2), ...hold(NEAR_GLASS, 3),
+  ];
 }
 
 // Happy little hops with a rest between them.
