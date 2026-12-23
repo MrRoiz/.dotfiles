@@ -21,6 +21,15 @@ herdr-app do tab.new --space <id> --name "<name>" --folder <folder> \
   --task "<first message or slash command>"
 ```
 
+- **Name:** when the agent works on a PR, `#<PR number> <what it is doing>`
+  (`#482 Solving Comments`), so agents that share a space can be told apart.
+  When the space's work spans several repos, put the repo first, by its name
+  or a short alias (`web #482 Solving Comments` for `acme-web`), the same
+  alias for every agent in the space. Take the number from the task, else from
+  `gh pr view --json number` in the repo's folder; with no PR, leave it out.
+  An agent started with `space.new` needs none: the space's name is its own.
+  One split into a tab that has another agent gets its name with
+  `pane.rename`, not `tab.rename`.
 - **Agent:** the one the user names, inside the command string, where zsh
   expands aliases. The app appends the task as `"$@"`; `pane.split` and
   `terminal.open` take no `--task`, so add it as one more `--argv` item.
