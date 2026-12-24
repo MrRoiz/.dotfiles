@@ -46,7 +46,7 @@ export function pullRequestRows(entries) {
     .mx(ROW_PADDING_PX)
     .my(ROW_PADDING_Y_PX)
     .flex_none()
-    .bg(theme().border);
+    .bg(theme().dim);
   const numberColumns = longestNumber(entries);
   const rows = entries.map((entry) => (
     entry.error ? errorRow(entry) : pullRequestRow({ ...entry, numberColumns })

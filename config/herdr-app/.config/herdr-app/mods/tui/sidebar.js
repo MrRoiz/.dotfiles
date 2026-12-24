@@ -118,7 +118,7 @@ function spaceBox(space, rows) {
     .pb(ROW_PADDING_Y_PX)
     .border(BORDER_PX)
     .rounded(FRAME_RADIUS_PX)
-    .border_color(space.active ? t.accent : t.border)
+    .border_color(space.active ? t.accent : t.dim)
     .children(rows);
 
   return div()
