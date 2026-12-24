@@ -1,12 +1,12 @@
 // Bit, the sidebar's mascot, in the room left under the spaces: it acts out
 // the most urgent state among all agents (mood.js), moving from one to the next
-// (icons/acting.js), over a line that says which space it is about and a count
-// of the rest. A click goes to that agent. It shrinks with the room it has and
+// (icons/acting.js), over a bar that says which space it is about and counts
+// the rest. A click goes to that agent. It shrinks with the room it has and
 // hides when there is too little, or no agent to tell of.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, run, settings, theme } from "herdr";
-import { cellMetrics, statusColor, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
+import { cellMetrics, statusColor, statusSymbol, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
 import { Acting } from "../icons/acting.js";
 import { gridRect } from "../icons/pixel-art.js";
 import { STAGE_COLUMNS, STAGE_ROWS } from "./body.js";
@@ -17,7 +17,11 @@ import { TRANSITIONS } from "./transitions.js";
 // Screen pixels per grid pixel.
 const MIN_SCALE = 3;
 const MAX_SCALE = 4;
-const TEXT_LINES = 2;
+// As high as the tab bar beside it ("tabs" in layouts/tui.json), so that their
+// top borders make one line.
+const BAR_HEIGHT_PX = 22;
+// Where the content of the spaces' boxes starts, so that the bar lines up with it.
+const BAR_INSET_PX = 2 * ROW_PADDING_PX + BORDER_PX;
 
 // The theme color of each ink in the frames.
 const INKS = {
@@ -69,10 +73,9 @@ export class Bit {
   scale() {
     if (!agents().length) return 0;
 
-    const textHeight = TEXT_LINES * cellMetrics().line + 2 * ROW_PADDING_PX + BORDER_PX;
     const fitting = Math.floor(Math.min(
       this.room.width / STAGE_COLUMNS,
-      (this.room.height - textHeight) / STAGE_ROWS,
+      (this.room.height - BAR_HEIGHT_PX) / STAGE_ROWS,
     ));
     return fitting < MIN_SCALE ? 0 : Math.min(fitting, MAX_SCALE);
   }
@@ -86,11 +89,9 @@ export class Bit {
       .left(0)
       .right(0)
       .bottom(0)
-      .pb(ROW_PADDING_PX)
       .items_center()
       .child(stage({ frame: this.acting.frameFor(mood.pose), scale }))
-      .child(div().w_full().h(BORDER_PX).mb(ROW_PADDING_PX).bg(theme().border))
-      .children(moodText(mood));
+      .child(moodBar(mood));
 
     if (!waiting.length) return scene;
     return scene
@@ -112,24 +113,35 @@ function stage({ frame, scale }) {
     )));
 }
 
-// Which space it is about and what of it, then the count of the other agents.
-function moodText({ status, name, text, rest }) {
-  const { line, charWidth } = cellMetrics();
+// Which space it is about and what of it, then the count of the other agents,
+// under the symbols their rows have.
+function moodBar({ status, name, text, rest }) {
+  const t = theme();
+  const { charWidth } = cellMetrics();
   const headline = h_flex()
-    .max_w_full()
-    .h(line)
-    .px(ROW_PADDING_PX)
+    .flex_1()
+    .min_w(0)
     .gap(charWidth)
     .font_bold()
     .text_color(statusColor(status))
     .when(name !== null, (el) => el.child(div().min_w(0).truncate().child(name)))
     .child(div().flex_none().child(text));
-  const others = div()
-    .max_w_full()
-    .h(line)
-    .px(ROW_PADDING_PX)
-    .truncate()
-    .text_color(theme().muted)
-    .child(rest);
-  return [headline, others];
+  const counts = rest.map(({ status: other, count }) => (
+    h_flex()
+      .flex_none()
+      .gap(charWidth)
+      .child(statusSymbol(other))
+      .child(div().text_color(t.muted).child(String(count)))
+  ));
+
+  return h_flex()
+    .w_full()
+    .h(BAR_HEIGHT_PX)
+    .px(BAR_INSET_PX)
+    .gap(2 * charWidth)
+    .items_center()
+    .border_t(BORDER_PX)
+    .border_color(t.border)
+    .child(headline)
+    .children(counts);
 }

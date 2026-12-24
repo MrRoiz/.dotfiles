@@ -12,17 +12,12 @@ const CELEBRATION_MS = 5000;
 const HURRYING_COUNT = 3;
 const SCRAMBLING_COUNT = 5;
 
-// The words for each status, in the order they are counted.
-const STATUS_WORDS = {
-  blocked: "waiting",
-  working: "working",
-  done: "finished",
-  idle: "idle",
-};
+// The statuses that are counted, in that order.
+const COUNTED_STATUSES = ["blocked", "working", "done", "idle"];
 
 // { pose, status, name, text, rest, waiting }: the pose from poses.js, the
 // status it stands for, the space it is about (or null) and what to say of it,
-// the count of the other agents, and the agents a click goes through.
+// the other agents counted by status, and the agents a click goes through.
 export function currentMood() {
   const all = agents();
   const withStatus = (status) => all.filter((agent) => agent.status === status);
@@ -99,14 +94,16 @@ function aboutAgents({ all, waiting, pose, verb }) {
   };
 }
 
-// "2 working · 1 idle": the agents in any state but `status`.
+// How many agents are in each state but `status`, as { status, count }; none
+// for a state without any.
 function countOthers(all, status) {
-  return Object.entries(STATUS_WORDS)
-    .filter(([other]) => other !== status)
-    .map(([other, word]) => ({ word, count: all.filter((agent) => agent.status === other).length }))
-    .filter(({ count }) => count > 0)
-    .map(({ word, count }) => `${count} ${word}`)
-    .join(" · ");
+  return COUNTED_STATUSES
+    .filter((other) => other !== status)
+    .map((other) => ({
+      status: other,
+      count: all.filter((agent) => agent.status === other).length,
+    }))
+    .filter(({ count }) => count > 0);
 }
 
 // How long the agent has been in its state; no time when that is unknown.
