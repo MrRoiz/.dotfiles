@@ -11,7 +11,7 @@ export const STAGE_ROWS = 18;
 const BODY_WIDTH = 10;
 export const BODY_HEIGHT = 8;
 const FOOT_HEIGHT = 1;
-const BODY_X = (STAGE_COLUMNS - BODY_WIDTH) / 2;
+export const BODY_X = (STAGE_COLUMNS - BODY_WIDTH) / 2;
 
 export const QUICK_FRAME_MS = SPRITE_FRAME_MS * 2;
 
@@ -26,6 +26,8 @@ const EYES = {
   sleepy: [[1.5, 3.5, 2.5, 1.5], [6, 3.5, 2.5, 1.5]],
   shut: [[1, 4, 3, 1], [6, 4, 3, 1]],
   oneOpen: [[1, 4, 3, 1], [6, 3, 2, 2]],
+  // Its back to you.
+  hidden: [],
 };
 
 // Turned to its laptop, as Clawd does: Bit's body right of the middle, its far
@@ -110,14 +112,22 @@ export function yawning() {
   ];
 }
 
-// Bit turned toward its laptop, `x` columns in and sunk `dip` rows into its
-// feet, `shadeWidth` columns of its far side in shadow.
-export function turned({ x = TURNED_X, shadeWidth = SHADE_WIDTH, eyes, dip = 0 }) {
+// Bit turned to its left, as toward its laptop: `x` columns in, sunk `dip` rows
+// into its feet or `lift` rows off the floor on feet `feet` rows long,
+// `shadeWidth` columns of its far side in shadow.
+export function turned({
+  x = TURNED_X,
+  shadeWidth = SHADE_WIDTH,
+  eyes,
+  dip = 0,
+  lift = 0,
+  feet = FOOT_HEIGHT,
+}) {
   const height = BODY_HEIGHT - dip;
-  const footY = STAGE_ROWS - FOOT_HEIGHT;
+  const footY = STAGE_ROWS - lift - feet;
   const y = footY - height;
-  const nearFoot = [x + 1, footY, 2, FOOT_HEIGHT];
-  const farFoot = [x + BODY_WIDTH - 3, footY, 2, FOOT_HEIGHT];
+  const nearFoot = [x + 1, footY, 2, feet];
+  const farFoot = [x + BODY_WIDTH - 3, footY, 2, feet];
   const shadeX = x + BODY_WIDTH - shadeWidth;
   const eyeShapes = TURNED_EYES[eyes].map(([eyeX, eyeY, width, eyeHeight]) => (
     [x + eyeX, y + eyeY, width, eyeHeight]
@@ -125,7 +135,7 @@ export function turned({ x = TURNED_X, shadeWidth = SHADE_WIDTH, eyes, dip = 0 }
 
   return [
     ...inked("body", [[x, y, BODY_WIDTH, height], nearFoot, farFoot]),
-    ...inked("shade", [[shadeX, y, shadeWidth, height], [shadeX, footY, shadeWidth - 1, FOOT_HEIGHT]]),
+    ...inked("shade", [[shadeX, y, shadeWidth, height], [shadeX, footY, shadeWidth - 1, feet]]),
     ...inked("hole", eyeShapes),
   ];
 }
@@ -150,6 +160,13 @@ function besideBody([x, y, width, height]) {
   const [clawdX, clawdY] = TURNED_BODY;
   const bodyY = STAGE_ROWS - FOOT_HEIGHT - BODY_HEIGHT;
   return [x - clawdX + TURNED_X, y - clawdY + bodyY, width, height];
+}
+
+// The frame the other way round, left for right.
+export function mirrored(frame) {
+  return frame.map(({ shape: [x, y, width, height], ink }) => (
+    { shape: [STAGE_COLUMNS - x - width, y, width, height], ink }
+  ));
 }
 
 export function inked(ink, shapes) {

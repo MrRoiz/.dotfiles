@@ -4,6 +4,7 @@
 import {
   ARMS,
   BODY_HEIGHT,
+  BODY_X,
   EXCLAMATION,
   LAPTOP,
   NEAR_GLASS,
@@ -14,6 +15,7 @@ import {
   crouched,
   hold,
   inked,
+  mirrored,
   turned,
   yawning,
 } from "./body.js";
@@ -84,13 +86,19 @@ function comeCloser() {
   ];
 }
 
-// Gathers itself, then one big leap with sparks.
+// Gathers itself, then one big leap with a full spin and sparks.
 function cheer() {
-  const leap = (rows) => bit({ lift: rows, feet: 2, eyes: "happy" });
+  const leap = (rows, eyes = "happy") => bit({ lift: rows, feet: 2, eyes });
+  const sideways = (rows) => turned({ x: BODY_X, lift: rows, feet: 2, eyes: "happy" });
+  const spin = [
+    sideways(7),
+    [...leap(8, "hidden"), ...SPARKS],
+    [...mirrored(sideways(8)), ...SPARKS],
+  ];
   const top = [...leap(8), ...SPARKS];
   return [
     ...hold(crouched("shut"), 4),
-    leap(4), leap(7), ...hold(top, 4), leap(7), leap(4),
+    leap(4), ...spin, ...hold(top, 3), leap(7), leap(4),
     ...hold(crouched("happy"), 2),
   ];
 }
