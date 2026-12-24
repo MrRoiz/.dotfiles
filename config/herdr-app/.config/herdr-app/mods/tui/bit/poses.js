@@ -19,7 +19,13 @@ import {
 const TYPING_FRAME_MS = SPRITE_FRAME_MS * 3;
 const CALM_FRAME_MS = SPRITE_FRAME_MS * 6;
 
-const SNORE = inked("faint", [[25, 3, 4, 1], [27, 4, 1, 1], [26, 5, 1, 1], [25, 6, 4, 1]]);
+// A "z" by its top left corner, as it leaves the head and once it has grown.
+const smallZ = (x, y) => (
+  inked("faint", [[x, y, 3, 0.5], [x + 1.5, y + 0.5, 1, 1], [x + 0.5, y + 1.5, 1, 1], [x, y + 2.5, 3, 0.5]])
+);
+const bigZ = (x, y) => (
+  inked("faint", [[x, y, 4, 1], [x + 2, y + 1, 1, 1], [x + 1, y + 2, 1, 1], [x, y + 3, 4, 1]])
+);
 
 // A pose that leaves the floor sets `endsAtRest`: it is left only on its last
 // frame, back on its feet.
@@ -145,11 +151,19 @@ function scrambleFrames() {
   return [...repeat(hammering("straining"), 6), ...repeat(hammering("wide"), 3)];
 }
 
-// Sat down with its feet tucked in, one eye opening now and then.
+// Sat down with its feet tucked in, a "z" floating up from its head, swaying
+// and growing, the next one leaving as it goes. One eye opens now and then.
 function dozeFrames() {
-  const asleep = [...bit({ feet: 0, eyes: "shut" }), ...SNORE];
+  const sleeping = bit({ feet: 0, eyes: "shut" });
+  const leaving = smallZ(22, 8);
+  const rising = [...sleeping, ...smallZ(24.5, 5.5)];
+  const growing = [...sleeping, ...bigZ(23, 2.5)];
+  const nextLeaving = [...sleeping, ...leaving, ...bigZ(26, 0)];
+  const floating = [rising, growing, nextLeaving];
+  const steps = [[...sleeping, ...leaving], ...repeat(floating, 4)];
   const peeking = bit({ feet: 0, eyes: "oneOpen" });
-  return [...hold(asleep, 36), ...hold(peeking, 6)];
+
+  return [...steps.flatMap((step) => hold(step, 3)), ...hold(peeking, 6)];
 }
 
 function repeat(frames, times) {
