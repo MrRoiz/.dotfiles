@@ -4,36 +4,48 @@
 import { currentFrame } from "./pixel-art.js";
 
 export class Acting {
-  // All by pose name: `poses` its loop, `transitions` its `enter` and `leave`
-  // moves; and `reactions`, for a mascot that has them, what it does once when
-  // asked to. Each is a clip, { frames, frameMs }; a loop that must be left on
-  // its last frame sets `endsAtRest`.
-  constructor({ poses, transitions, reactions = {} }) {
+  // Both by pose name: `poses` its loop, `transitions` its `enter` and `leave`
+  // moves. Each is a clip, { frames, frameMs }; a loop that must be left on its
+  // last frame sets `endsAtRest`.
+  constructor({ poses, transitions }) {
     this.poses = poses;
     this.transitions = transitions;
-    this.reactions = reactions;
     this.pose = null;
+  }
+
+  // Takes a pose's loop drawn anew, as for a room of another size.
+  redraw(pose, clip) {
+    this.poses = { ...this.poses, [pose]: clip };
+    if (this.pose === pose && this.isLooping()) this.loop(pose);
   }
 
   // The frame the mascot is on now, on its way to `wantedPose` or already in it.
   frameFor(wantedPose) {
     if (this.pose === null) this.loop(wantedPose);
-    if (this.phase === "looping" && this.pose !== wantedPose) this.changeTo(wantedPose);
+    if (this.isLooping() && this.pose !== wantedPose) this.changeTo(wantedPose);
     if (this.phase === "leaving" && this.isOver()) {
       this.pose = wantedPose;
       this.start({ phase: "entering", clip: this.transitions[wantedPose].enter });
     }
     if (this.phase === "entering" && this.isOver()) this.loop(this.pose);
-    if (this.phase === "reacting" && this.isOver()) this.endReaction(wantedPose);
+    if (this.isReacting() && this.isOver()) this.endReaction(wantedPose);
 
     return this.frame();
   }
 
-  // Plays the pose's reaction at once, even mid-loop, so that it answers a
-  // click; nothing while another move is under way.
-  react() {
-    if (this.phase !== "looping") return;
-    this.start({ phase: "reacting", clip: this.reactions[this.pose] });
+  // Plays a clip once and at once, even mid-loop or over another reaction, so
+  // that it answers a click; nothing while it moves between poses.
+  react(clip) {
+    if (!this.isLooping() && !this.isReacting()) return;
+    this.start({ phase: "reacting", clip });
+  }
+
+  isLooping() {
+    return this.phase === "looping";
+  }
+
+  isReacting() {
+    return this.phase === "reacting";
   }
 
   endReaction(wantedPose) {

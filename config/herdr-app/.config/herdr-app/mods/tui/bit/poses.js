@@ -1,35 +1,31 @@
 // What Bit does while a mood lasts: each pose is a loop of frames (body.js). A
 // frame held for a while is one object, so the clock sees nothing change.
 // Extend: add a pose to POSES, how it starts and ends to TRANSITIONS
-// (transitions.js), what a click does to REACTIONS (reactions.js) and the mood
-// that picks it to mood.js.
+// (transitions.js), what a click does to REACTIONS (reactions.js), what many do
+// to OUTBURSTS (outbursts/outbursts.js) and the mood that picks it to mood.js.
 import { QUICK_FRAME_MS, SPRITE_FRAME_MS, hold, inked } from "../icons/pixel-art.js";
 import {
   ARMS,
+  BODY_WIDTH,
+  BODY_X,
   EXCLAMATION,
-  NEAR_GLASS,
   atLaptop,
   bit,
   crouched,
+  facing,
 } from "./body.js";
+import { bigZ, exclamation, pleading, smallZ } from "./effects.js";
+import { steps } from "./motion.js";
 
 // As fast as Clawd types, so while it does, Bit adds no redraws.
 const TYPING_FRAME_MS = SPRITE_FRAME_MS * 3;
 const CALM_FRAME_MS = SPRITE_FRAME_MS * 6;
 
-// A "z" by its top left corner, as it leaves the head and once it has grown.
-const smallZ = (x, y) => (
-  inked("faint", [[x, y, 3, 0.5], [x + 1.5, y + 0.5, 1, 1], [x + 0.5, y + 1.5, 1, 1], [x, y + 2.5, 3, 0.5]])
-);
-const bigZ = (x, y) => (
-  inked("faint", [[x, y, 4, 1], [x + 2, y + 1, 1, 1], [x + 1, y + 2, 1, 1], [x, y + 3, 4, 1]])
-);
-
 // A pose that leaves the floor sets `endsAtRest`: it is left only on its last
-// frame, back on its feet.
+// frame, back on its feet. The panic depends on the room, so Bit adds it itself
+// (bit.js).
 export const POSES = {
   jumping: { frames: jumpFrames(), frameMs: QUICK_FRAME_MS, endsAtRest: true },
-  pressing: { frames: pressFrames(), frameMs: QUICK_FRAME_MS },
   hopping: { frames: hopFrames(), frameMs: QUICK_FRAME_MS, endsAtRest: true },
   typing: { frames: typeFrames(), frameMs: TYPING_FRAME_MS },
   hurrying: { frames: hurryFrames(), frameMs: TYPING_FRAME_MS },
@@ -52,20 +48,47 @@ function jumpFrames() {
   ];
 }
 
-// Its face against the glass, staring at you; twice it leans in and its eyes
-// turn into exclamation marks, so it reads as asking and not just as close.
-function pressFrames() {
-  const [nearBody] = NEAR_GLASS;
-  const pleading = [
-    ...inked("body", [[2, 0, 28, 18]]),
-    ...inked("alert", [[8, 2, 4, 9], [8, 13, 4, 3], [20, 2, 4, 9], [20, 13, 4, 3]]),
+// Runs from wall to wall under its exclamation mark, sweat flying behind it, and
+// stops in the middle to jump up and down at you.
+export function panicking({ left, right }) {
+  const leftmostX = left + 3;
+  const rightmostX = right - BODY_WIDTH - 4;
+  const toLeft = steps({ from: BODY_X - 5, to: leftmostX + 1, by: -5 }).map(runningLeft);
+  const toRight = steps({ from: leftmostX + 5, to: rightmostX - 1, by: 5 }).map(runningRight);
+  const toMiddle = steps({ from: rightmostX - 5, to: BODY_X + 2, by: -5 }).map(runningLeft);
+  const frames = [
+    ...toLeft, ...hold(skidding({ x: leftmostX, isRightward: false }), 2),
+    ...toRight, ...hold(skidding({ x: rightmostX, isRightward: true }), 2),
+    ...toMiddle,
+    pleading(3), ...hold(pleading(5), 2), pleading(3), ...hold(pleading(0), 2),
   ];
-  const blink = [nearBody, ...inked("hole", [[9, 10, 4, 2], [19, 10, 4, 2]])];
+  return { frames, frameMs: QUICK_FRAME_MS, endsAtRest: true };
+}
 
+const runningLeft = (x, index) => running({ x, index, isRightward: false });
+const runningRight = (x, index) => running({ x, index, isRightward: true });
+
+function running({ x, index, isRightward }) {
+  const lift = index % 2 ? 2 : 0;
+  const middle = x + BODY_WIDTH / 2;
+  const behind = (columns) => middle + (isRightward ? -columns : columns);
+  const wobble = index % 3;
   return [
-    ...hold(NEAR_GLASS, 8),
-    ...hold(pleading, 6), ...hold(NEAR_GLASS, 3), ...hold(pleading, 6),
-    ...hold(NEAR_GLASS, 6), ...hold(blink, 2), ...hold(NEAR_GLASS, 3),
+    ...facing({ isRightward, x, lift, eyes: "wide" }),
+    ...exclamation({ x: middle, bottom: 6 - lift }),
+    ...inked("sweat", [[behind(8), 9 - wobble, 1, 1.5], [behind(11), 7 + wobble, 1, 1.5]]),
+    ...(lift ? inked("faint", [[behind(7), 16.5, 2, 1.5]]) : []),
+  ];
+}
+
+function skidding({ x, isRightward }) {
+  const dust = isRightward
+    ? [[x + 11, 15, 3, 3], [x + 15, 16.5, 2, 1.5]]
+    : [[x - 4, 15, 3, 3], [x - 7, 16.5, 2, 1.5]];
+  return [
+    ...facing({ isRightward, x, dip: 1, eyes: "wide" }),
+    ...exclamation({ x: x + BODY_WIDTH / 2, bottom: 6 }),
+    ...inked("faint", dust),
   ];
 }
 

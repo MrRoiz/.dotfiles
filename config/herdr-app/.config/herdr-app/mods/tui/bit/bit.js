@@ -2,17 +2,21 @@
 // the most urgent state among all agents (mood.js), moving from one to the next
 // (icons/acting.js), over a bar that says which space it is about and counts
 // the rest. A click makes it react (reactions.js) and goes to the agent that
-// waits for you, if any. It shrinks with the room it has and hides when there is
-// too little, or no agent to tell of.
+// waits for you, if any; many quick clicks set off a show (outbursts/). It
+// shrinks with the room it has and hides when there is too little, or no agent
+// to tell of.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, run, settings, theme } from "herdr";
 import { cellMetrics, statusColor, statusSymbol, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
 import { Acting } from "../icons/acting.js";
-import { gridRect } from "../icons/pixel-art.js";
+import { QUICK_FRAME_MS, gridRect } from "../icons/pixel-art.js";
 import { STAGE_COLUMNS, STAGE_ROWS } from "./body.js";
+import { ClickStreak } from "./click-streak.js";
 import { currentMood, nextWaiting } from "./mood.js";
-import { POSES } from "./poses.js";
+import { dashToMiddle } from "./motion.js";
+import { OUTBURSTS } from "./outbursts/outbursts.js";
+import { POSES, panicking } from "./poses.js";
 import { REACTIONS } from "./reactions.js";
 import { TRANSITIONS } from "./transitions.js";
 
@@ -24,6 +28,8 @@ const MAX_SCALE = 4;
 const BAR_HEIGHT_PX = 22;
 // Where the content of the spaces' boxes starts, so that the bar lines up with it.
 const BAR_INSET_PX = 2 * ROW_PADDING_PX + BORDER_PX;
+// Where Bit points to show you the name in the bar: a few letters into it.
+const NAME_AIM_PX = BAR_INSET_PX + 27;
 
 // The theme color of each ink in the frames.
 const INKS = {
@@ -43,11 +49,10 @@ const INK_OPACITY = { shade: 0.3 };
 export class Bit {
   constructor() {
     this.room = { width: 0, height: 0 };
-    this.acting = new Acting({
-      poses: POSES,
-      transitions: TRANSITIONS,
-      reactions: REACTIONS,
-    });
+    this.acting = new Acting({ poses: POSES, transitions: TRANSITIONS });
+    this.clicks = new ClickStreak();
+    // The clip of the last outburst, to tell it from a small reaction.
+    this.outburst = null;
   }
 
   // The frame Bit is on now, for the view's clock; none while it is hidden.
@@ -69,48 +74,95 @@ export class Bit {
       .on_size_change((size, cx) => {
         const { zoom } = settings();
         this.room = { width: size.width / zoom, height: size.height / zoom };
+        this.acting.redraw("panicking", panicking(this.roomColumns()));
         cx.notify();
       })
       .when(scale > 0, (el) => el.child(this.scene(scale)));
   }
 
-  // The largest scale that fits the room, or 0, which hides Bit, when even the
-  // smallest doesn't or there are no agents.
+  // The scale Bit is drawn at, or 0, which hides it, when the room is too small for
+  // it or there are no agents.
   scale() {
-    if (!agents().length) return 0;
+    const fitting = this.fittingScale();
+    const isShown = agents().length > 0 && fitting >= MIN_SCALE;
+    return isShown ? fitting : 0;
+  }
 
+  // The largest scale the room has space for, even when too small to draw.
+  fittingScale() {
     const fitting = Math.floor(Math.min(
       this.room.width / STAGE_COLUMNS,
       (this.room.height - BAR_HEIGHT_PX) / STAGE_ROWS,
     ));
-    return fitting < MIN_SCALE ? 0 : Math.min(fitting, MAX_SCALE);
+    return Math.min(fitting, MAX_SCALE);
   }
 
+  // Where the room's walls and the agent's name in the bar are, in columns of the
+  // stage, which sits in the middle of the room.
+  roomColumns() {
+    const scale = Math.max(this.fittingScale(), MIN_SCALE);
+    const columnCount = Math.floor(this.room.width / scale);
+    const left = Math.ceil((STAGE_COLUMNS - columnCount) / 2);
+    const right = STAGE_COLUMNS - left;
+    const nameX = left + Math.round(NAME_AIM_PX / scale);
+    return { left, right, nameX };
+  }
+
+  // Bit can be anywhere in the room, over the bar; a click counts all along the
+  // floor it stands on.
   scene(scale) {
     const mood = currentMood();
-    return v_flex()
+    const clickable = v_flex()
       .id("bit")
       .absolute()
       .left(0)
       .right(0)
       .bottom(0)
-      .items_center()
-      .child(stage({ frame: this.acting.frameFor(mood.pose), scale }))
+      .h(STAGE_ROWS * scale + BAR_HEIGHT_PX)
+      .justify_end()
       .child(moodBar(mood))
       .cursor_pointer()
       .on_click(() => this.answerClick(mood));
+
+    return div()
+      .size_full()
+      .child(stage({ frame: this.acting.frameFor(mood.pose), scale }))
+      .child(clickable);
   }
 
+  // A click gets a small reaction, unless Bit is busy with one. Clicks that go on
+  // and on set off the outburst instead, and stop switching agents.
   answerClick({ waiting }) {
-    this.acting.react();
+    this.clicks.add();
+    if (this.clicks.isPestering()) {
+      this.burstOut();
+      return;
+    }
+
+    if (this.acting.isLooping()) this.play(REACTIONS);
     if (waiting.length) run("agent.focus", { terminal: nextWaiting(waiting).address });
+  }
+
+  burstOut() {
+    const isBurstingOut = this.acting.isReacting() && this.acting.clip === this.outburst;
+    if (!isBurstingOut) this.outburst = this.play(OUTBURSTS);
+  }
+
+  // Plays what `repertoire` has for the pose Bit is in, from the middle of the
+  // room, and returns the clip.
+  play(repertoire) {
+    const { acting } = this;
+    const show = repertoire[acting.pose](this.roomColumns());
+    const clip = { frames: [...dashToMiddle(acting.frame()), ...show], frameMs: QUICK_FRAME_MS };
+    acting.react(clip);
+    return clip;
   }
 }
 
+// The frame over the bar, in the middle of the room and cut off at the floor.
 function stage({ frame, scale }) {
   const t = theme();
-
-  return div()
+  const drawing = div()
     .relative()
     .flex_none()
     .w(STAGE_COLUMNS * scale)
@@ -118,6 +170,17 @@ function stage({ frame, scale }) {
     .children(frame.map(({ shape, ink }) => (
       gridRect({ shape, scale, color: t[INKS[ink]] }).opacity(INK_OPACITY[ink] ?? 1)
     )));
+
+  return h_flex()
+    .absolute()
+    .left(0)
+    .right(0)
+    .top(0)
+    .bottom(BAR_HEIGHT_PX)
+    .overflow_hidden()
+    .items_end()
+    .justify_center()
+    .child(drawing);
 }
 
 // Which space it is about and what of it, then the count of the other agents,

@@ -1,15 +1,15 @@
 // Bit's drawing: one block, two big eyes and two feet, on one stage. Every
 // shape is a rectangle of grid pixels, [x, y, width, height], with the ink it
 // is drawn in (INKS in bit.js); a frame is the list of them. The loops in
-// poses.js, the moves between them in transitions.js and the reactions to a click
-// in reactions.js are made of these.
+// poses.js, the moves between them in transitions.js, the reactions to a click
+// in reactions.js and to many in outbursts/ are made of these.
 import { TURNED_BODY, TYPING_FRAMES } from "../icons/clawd/sprite.js";
-import { inked } from "../icons/pixel-art.js";
+import { inked, mirrored } from "../icons/pixel-art.js";
 
 export const STAGE_COLUMNS = 32;
 export const STAGE_ROWS = 18;
 
-const BODY_WIDTH = 10;
+export const BODY_WIDTH = 10;
 export const BODY_HEIGHT = 8;
 const FOOT_HEIGHT = 1;
 export const BODY_X = (STAGE_COLUMNS - BODY_WIDTH) / 2;
@@ -25,6 +25,11 @@ const EYES = {
   sleepy: [[1.5, 3.5, 2.5, 1.5], [6, 3.5, 2.5, 1.5]],
   shut: [[1, 4, 3, 1], [6, 4, 3, 1]],
   oneOpen: [[1, 4, 3, 1], [6, 3, 2, 2]],
+  // Slanted down to the middle, in a glare.
+  furious: [
+    [1.25, 1.5, 1, 3.5], [2.25, 2.25, 1, 2.75], [3.25, 3, 1, 2],
+    [7.75, 1.5, 1, 3.5], [6.75, 2.25, 1, 2.75], [5.75, 3, 1, 2],
+  ],
   // Its back to you.
   hidden: [],
 };
@@ -65,12 +70,6 @@ export const LAPTOP = [
 
 // Its mouth in a yawn, by the body's top left corner.
 const YAWN = [4, 5.5, 2, 2];
-
-// Its face so near the glass that it fills the stage.
-export const NEAR_GLASS = [
-  ...inked("body", [[4, 2, 24, 16]]),
-  ...inked("hole", [[9, 6, 4, 7], [19, 6, 4, 7]]),
-];
 
 export const EXCLAMATION = inked("alert", [[27, 1, 2, 5], [27, 7, 2, 2]]);
 export const SPARKS = inked("cheer", [
@@ -141,6 +140,20 @@ export function turned({
     ...inked("shade", [[shadeX, y, shadeWidth, height], [shadeX, footY, shadeWidth - 1, feet]]),
     ...inked("hole", eyeShapes),
   ];
+}
+
+// Bit turned to either side: `turned`, or the other way round when `isRightward`,
+// with `x` still its left edge.
+export function facing({ isRightward, x, ...pose }) {
+  if (!isRightward) return turned({ x, ...pose });
+
+  const mirroredX = STAGE_COLUMNS - BODY_WIDTH - x;
+  return mirrored(turned({ x: mirroredX, ...pose }), STAGE_COLUMNS);
+}
+
+// Bit facing you with its laptop closed in front of it.
+export function holdingLaptop({ eyes, lift = 0, feet = FOOT_HEIGHT }) {
+  return [...bit({ lift, feet, eyes }), ...inked("laptop", [[13, 14 - lift, 6, 1.5]])];
 }
 
 // Bit at its open laptop, the laptop `laptopLift` rows off the floor.

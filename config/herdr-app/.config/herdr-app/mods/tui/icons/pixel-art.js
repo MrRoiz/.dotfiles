@@ -40,6 +40,13 @@ export function mirrored(frame, columns) {
   ));
 }
 
+// The frame moved by `columns` to the right and `rows` down.
+export function shifted(frame, columns, rows = 0) {
+  return frame.map(({ shape: [x, y, width, height], ink }) => (
+    { shape: [x + columns, y + rows, width, height], ink }
+  ));
+}
+
 // A frame held for `count` turns.
 export function hold(frame, count) {
   return Array(count).fill(frame);

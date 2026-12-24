@@ -110,8 +110,12 @@ and the audio helpers (headset mic, HDMI).
   agents at work), `poses.js` loops it,
   `transitions.js` moves into and out of each pose through one plain stance,
   `reactions.js` answers a click in each pose (which also goes to the agent that
-  waits for you), and `body.js` is the drawing they share. Claude's mascot does the same beside
-  each Claude agent (`icons/clawd/`); `icons/acting.js` plays both.
+  waits for you), `outbursts/` has one show per pose for five quick clicks or
+  more (`click-streak.js`), and `body.js`, `effects.js` and `motion.js` are the
+  drawing and moves they share. Bit runs over the sidebar's whole width, and what
+  points at the waiting agent points down at its name in the bar. Claude's mascot
+  acts the same way beside each Claude agent (`icons/clawd/`); `icons/acting.js`
+  plays both.
   It shrinks and then hides as the spaces fill the sidebar, and hides when there
   are no agents. Prefix keys are
   listed once in

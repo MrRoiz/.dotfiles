@@ -4,7 +4,7 @@
 import { agents } from "herdr";
 import { shortSpaceName } from "../titles.js";
 
-// How long an agent waits for you before Bit presses its face to the glass.
+// How long an agent waits for you before Bit panics.
 const IGNORED_AFTER_MS = 3 * 60_000;
 // How long Bit celebrates before it goes back to the agents still working.
 const CELEBRATION_MS = 5000;
@@ -30,7 +30,7 @@ export function currentMood() {
     return aboutAgents({
       all,
       waiting: blocked,
-      pose: isIgnored ? "pressing" : "jumping",
+      pose: isIgnored ? "panicking" : "jumping",
       verb: "needs you",
     });
   }

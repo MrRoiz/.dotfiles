@@ -1,90 +1,119 @@
 // What Bit does when you click it, once, by the pose it is in; then it goes back
-// to that pose. Each starts and ends near the pose's own stance (body.js), so it
-// fits into the loop.
-// Extend: every pose in POSES (poses.js) needs its reaction here.
-import { QUICK_FRAME_MS, hold, inked, mirrored } from "../icons/pixel-art.js";
+// to that pose. Each is a function that takes the room (roomColumns in bit.js) and
+// draws the frames, QUICK_FRAME_MS each; it starts and ends near the pose's own
+// stance (body.js), so it fits into the loop.
+// Extend: every pose needs its reaction here.
+import { hold, inked, mirrored, shifted } from "../icons/pixel-art.js";
 import {
   ARMS,
+  BODY_WIDTH,
   BODY_X,
   EXCLAMATION,
-  NEAR_GLASS,
-  SPARKS,
   STAGE_COLUMNS,
   atLaptop,
   bit,
   crouched,
+  facing,
   turned,
   yawning,
 } from "./body.js";
+import { BESIDE_ARROW_COLUMNS, downArrow, dust, exclamation, pleading } from "./effects.js";
+import { countUp, leap } from "./motion.js";
+import { TRANSITIONS } from "./transitions.js";
 
 export const REACTIONS = {
-  jumping: { frames: leadTheWay(), frameMs: QUICK_FRAME_MS },
-  pressing: { frames: getPoked(), frameMs: QUICK_FRAME_MS },
-  hopping: { frames: takeABow(), frameMs: QUICK_FRAME_MS },
-  typing: { frames: waveHello(), frameMs: QUICK_FRAME_MS },
-  hurrying: { frames: shooAway(), frameMs: QUICK_FRAME_MS },
-  scrambling: { frames: fumbleLaptop(), frameMs: QUICK_FRAME_MS },
-  dozing: { frames: wakeWithAStart(), frameMs: QUICK_FRAME_MS },
+  jumping: jumpOnName,
+  panicking: tapName,
+  hopping: flip,
+  typing: waveHello,
+  hurrying: shooAway,
+  scrambling: fumbleLaptop,
+  dozing: wakeWithAStart,
 };
 
-// Turns to the terminals and hops their way, as the click takes you there.
-function leadTheWay() {
-  const toTerminals = ({ steps, lift = 0 }) => [
-    ...mirrored(turned({ x: BODY_X - steps, lift, eyes: "wide" }), STAGE_COLUMNS),
-    ...EXCLAMATION,
-  ];
-  const nudge = [
-    toTerminals({ steps: 4, lift: 1 }),
-    ...hold(toTerminals({ steps: 4, lift: 2 }), 2),
-    toTerminals({ steps: 4, lift: 1 }),
-    ...hold(toTerminals({ steps: 4 }), 2),
+// Leaps over to the name of who needs you, in the bar under it, and jumps up and
+// down on it.
+function jumpOnName({ nameX }) {
+  const onName = (pose) => shifted(bit(pose), nameX - STAGE_COLUMNS / 2);
+  const markOnName = (lift) => exclamation({ x: nameX + 11, bottom: 10 - lift });
+  const markAlong = ({ x, lift }) => exclamation({ x: x + BODY_WIDTH + 6, bottom: 9 - lift });
+
+  const landingX = nameX - BODY_WIDTH / 2;
+  const there = leap({ from: BODY_X, to: landingX, height: 7, frameCount: 5 });
+  const back = leap({ from: landingX, to: BODY_X, height: 5, frameCount: 4 });
+  const withMark = (moment) => [...moment.frame, ...markAlong(moment)];
+
+  const inTheAir = (lift) => onName({ lift, feet: 2, eyes: "wide" });
+  const squashed = onName({ width: 13, height: 6, eyes: "shut" });
+  const stomp = [
+    [...inTheAir(3), ...markOnName(1)],
+    ...hold([...inTheAir(5), ...markOnName(2)], 2),
+    [...inTheAir(2), ...markOnName(1)],
+    ...hold([...squashed, ...markOnName(0), ...dust({ x: nameX, age: 1 })], 2),
+    [...onName({ eyes: "wide" }), ...markOnName(0), ...dust({ x: nameX, age: 3 })],
   ];
 
   return [
-    [...crouched("open"), ...EXCLAMATION],
-    ...hold(toTerminals({ steps: 0 }), 2),
-    toTerminals({ steps: 1, lift: 1 }),
-    toTerminals({ steps: 3, lift: 1 }),
-    ...nudge, ...nudge,
-    toTerminals({ steps: 2 }),
+    ...hold([...crouched("open"), ...EXCLAMATION], 2),
+    ...there.map(withMark),
+    ...stomp, ...stomp, ...stomp,
+    ...hold([...onName({ eyes: "wide" }), ...markOnName(0)], 3),
+    ...back.map(withMark),
     ...hold([...bit({ eyes: "wide" }), ...EXCLAMATION], 3),
   ];
 }
 
-// Your finger lands in its eyes; then it beams, as you noticed it at last.
-function getPoked() {
-  const [nearBody] = NEAR_GLASS;
-  const squeezed = inked("hole", [
-    [9, 7, 2, 2], [11, 9, 2, 2], [9, 11, 2, 2],
-    [21, 7, 2, 2], [19, 9, 2, 2], [21, 11, 2, 2],
-  ]);
-  const beaming = inked("hole", [
-    [10, 7, 2, 2], [8, 9, 2, 2], [12, 9, 2, 2],
-    [20, 7, 2, 2], [18, 9, 2, 2], [22, 9, 2, 2],
-  ]);
-  const recoiling = inked("body", [[5, 3, 22, 15]]);
+// Hops over beside the name, tosses its exclamation mark above it, and that
+// turns into an arrow that taps the name, while Bit looks from it to you.
+function tapName({ nameX }) {
+  const besideX = nameX + BESIDE_ARROW_COLUMNS;
+  const lookingAtName = (lift = 0) => (
+    facing({ isRightward: false, x: besideX, lift, feet: lift > 1 ? 2 : 1, eyes: "wide" })
+  );
+  const lookingAtYou = (pose) => shifted(bit({ eyes: "wide", ...pose }), besideX - BODY_X);
+
+  const middle = STAGE_COLUMNS / 2;
+  const overHead = exclamation({ x: middle, bottom: 6 });
+  const landing = [
+    ...bit({ width: 12, height: 7, eyes: "wide" }),
+    ...overHead,
+    ...dust({ x: middle, age: 1 }),
+  ];
+  const there = leap({ from: BODY_X, to: besideX, height: 4, frameCount: 3 });
+  const back = leap({ from: besideX, to: BODY_X, height: 3, frameCount: 2 });
+  const toss = [[12, 1], [7, -2], [2, -2]].map(([columnsOff, bottom]) => (
+    [...lookingAtName(), ...exclamation({ x: nameX + columnsOff, bottom })]
+  ));
+
+  const arrow = downArrow({ x: nameX, top: 7 });
+  const tap = [
+    ...hold([...lookingAtName(2), ...downArrow({ x: nameX, top: 2 })], 2),
+    [...lookingAtName(1), ...downArrow({ x: nameX, top: 4 })],
+    ...countUp(4).map((age) => {
+      const isSquashed = age < 2;
+      const pose = isSquashed ? { width: 11, height: 7 } : {};
+      return [...dust({ x: nameX, age }), ...lookingAtYou(pose), ...arrow];
+    }),
+    [...lookingAtYou(), ...arrow],
+  ];
 
   return [
-    ...hold([...recoiling, ...squeezed], 3),
-    ...hold([nearBody, ...squeezed], 4),
-    ...hold([nearBody, ...beaming], 14),
-    ...hold(NEAR_GLASS, 3),
+    ...hold(landing, 2),
+    ...hold([...bit({ eyes: "wide" }), ...overHead], 6),
+    ...there.map(({ x, lift, frame }) => (
+      [...frame, ...exclamation({ x: x + BODY_WIDTH / 2, bottom: 6 - lift })]
+    )),
+    ...toss,
+    ...tap, ...tap, ...tap,
+    ...hold([...lookingAtYou(), ...arrow], 4),
+    ...back.map(({ frame }) => frame),
+    ...hold(pleading(0), 3),
   ];
 }
 
-// Bows so low that its eyes don't show, then springs up among sparks.
-function takeABow() {
-  const bowing = bit({ width: 12, height: 5, eyes: "hidden" });
-  const showingOff = [...bit({ eyes: "happy" }), ...SPARKS];
-  return [
-    crouched("happy"),
-    ...hold(bowing, 6),
-    crouched("shut"),
-    [...bit({ lift: 2, eyes: "happy" }), ...SPARKS],
-    ...hold([...bit({ lift: 3, eyes: "happy" }), ...SPARKS], 2),
-    ...hold(showingOff, 5),
-    ...hold(bit({ eyes: "happy" }), 2),
-  ];
+// The leap with a full spin it came in with.
+function flip() {
+  return TRANSITIONS.hopping.enter.frames;
 }
 
 // Looks up from its laptop, waves and gets back to work.

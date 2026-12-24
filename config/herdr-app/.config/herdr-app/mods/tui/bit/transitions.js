@@ -8,27 +8,32 @@ import {
   BODY_X,
   EXCLAMATION,
   LAPTOP,
-  NEAR_GLASS,
   SPARKS,
   STAGE_COLUMNS,
   TURNED_X,
   atLaptop,
   bit,
   crouched,
+  facing,
   turned,
   yawning,
 } from "./body.js";
+import { PLEAS, pleading } from "./effects.js";
 
 const STANDING = bit({ eyes: "open" });
 const BLINKING = bit({ eyes: "shut" });
+
+// The dots of the exclamation marks, the last to go and the first to show.
+const [, DOT] = EXCLAMATION;
+const [, LEFT_DOT, , RIGHT_DOT] = PLEAS;
 
 const LAPTOP_MOVES = { enter: clip(openLaptop()), leave: clip(openLaptop().reverse()) };
 
 // Poses with the same moves share a stance: Bit goes straight from one to the
 // other.
 export const TRANSITIONS = {
-  jumping: { enter: clip(startle()), leave: clip(calmDown()) },
-  pressing: { enter: clip(comeCloser()), leave: clip(comeCloser().reverse()) },
+  jumping: { enter: clip(startle()), leave: clip(calmDown([DOT])) },
+  panicking: { enter: clip(panic()), leave: clip(calmDown([LEFT_DOT, RIGHT_DOT])) },
   hopping: { enter: clip(cheer()), leave: clip(settle()) },
   typing: LAPTOP_MOVES,
   hurrying: LAPTOP_MOVES,
@@ -42,42 +47,27 @@ function clip(frames) {
 
 // Shoots up with huge eyes as the exclamation mark pops out.
 function startle() {
-  const [, dot] = EXCLAMATION;
   const stretched = bit({ height: BODY_HEIGHT + 1, eyes: "wide" });
   return [
-    [...stretched, dot],
-    ...hold([...stretched, ...inked("alert", [[27, 0, 2, 6]]), dot], 2),
+    [...stretched, DOT],
+    ...hold([...stretched, ...inked("alert", [[27, 0, 2, 6]]), DOT], 2),
     ...hold([...bit({ eyes: "wide" }), ...EXCLAMATION], 3),
   ];
 }
 
-function calmDown() {
-  const [, dot] = EXCLAMATION;
-  return [[...STANDING, dot], ...hold(STANDING, 2), ...hold(BLINKING, 2), ...hold(STANDING, 2)];
+// Its exclamation marks go, the dots last, and it blinks.
+function calmDown(dots) {
+  return [[...STANDING, ...dots], ...hold(STANDING, 2), ...hold(BLINKING, 2), ...hold(STANDING, 2)];
 }
 
-// Stomps up to the glass, growing with each step.
-function comeCloser() {
-  const step = (progress) => {
-    const along = (from, to) => from + (to - from) * progress;
-    const between = (from, to) => from.map((value, index) => along(value, to[index]));
-    const [body, leftFoot, rightFoot, ...eyes] = STANDING.map(({ shape }) => shape);
-    const [nearBody, ...nearEyes] = NEAR_GLASS.map(({ shape }) => shape);
-    return [
-      ...inked("body", [
-        between(body, nearBody),
-        between(leftFoot, [6, 18, 5, 0]),
-        between(rightFoot, [21, 18, 5, 0]),
-      ]),
-      ...inked("hole", eyes.map((eye, index) => between(eye, nearEyes[index]))),
-    ];
-  };
+// Looks one way and the other, then leaps up in alarm.
+function panic() {
+  const looking = (isRightward) => facing({ isRightward, x: BODY_X, eyes: "wide" });
   return [
-    ...hold(STANDING, 2),
-    ...hold(step(0.25), 2),
-    ...hold(step(0.5), 2),
-    ...hold(step(0.75), 2),
-    ...hold(NEAR_GLASS, 3),
+    STANDING,
+    ...hold(looking(false), 2), ...hold(looking(true), 2),
+    ...hold(crouched("open"), 2),
+    pleading(3), ...hold(pleading(5), 2), pleading(3),
   ];
 }
 
