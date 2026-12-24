@@ -16,7 +16,7 @@ import { TRANSITIONS } from "./transitions.js";
 
 // Screen pixels per grid pixel.
 const MIN_SCALE = 3;
-const MAX_SCALE = 6;
+const MAX_SCALE = 4;
 const TEXT_LINES = 2;
 
 // The theme color of each ink in the frames.
