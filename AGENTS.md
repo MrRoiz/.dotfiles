@@ -109,7 +109,8 @@ and the audio helpers (headset mic, HDMI).
   agents (needs you, finished, working, idle; it works harder with 3 and with 5
   agents at work), `poses.js` loops it,
   `transitions.js` moves into and out of each pose through one plain stance,
-  and `body.js` is the drawing they share. Claude's mascot does the same beside
+  `reactions.js` answers a click in each pose (which also goes to the agent that
+  waits for you), and `body.js` is the drawing they share. Claude's mascot does the same beside
   each Claude agent (`icons/clawd/`); `icons/acting.js` plays both.
   It shrinks and then hides as the spaces fill the sidebar, and hides when there
   are no agents. Prefix keys are

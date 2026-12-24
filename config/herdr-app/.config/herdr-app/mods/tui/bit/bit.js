@@ -1,8 +1,9 @@
 // Bit, the sidebar's mascot, in the room left under the spaces: it acts out
 // the most urgent state among all agents (mood.js), moving from one to the next
 // (icons/acting.js), over a bar that says which space it is about and counts
-// the rest. A click goes to that agent. It shrinks with the room it has and
-// hides when there is too little, or no agent to tell of.
+// the rest. A click makes it react (reactions.js) and goes to the agent that
+// waits for you, if any. It shrinks with the room it has and hides when there is
+// too little, or no agent to tell of.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, run, settings, theme } from "herdr";
@@ -12,6 +13,7 @@ import { gridRect } from "../icons/pixel-art.js";
 import { STAGE_COLUMNS, STAGE_ROWS } from "./body.js";
 import { currentMood, nextWaiting } from "./mood.js";
 import { POSES } from "./poses.js";
+import { REACTIONS } from "./reactions.js";
 import { TRANSITIONS } from "./transitions.js";
 
 // Screen pixels per grid pixel.
@@ -41,7 +43,11 @@ const INK_OPACITY = { shade: 0.3 };
 export class Bit {
   constructor() {
     this.room = { width: 0, height: 0 };
-    this.acting = new Acting({ poses: POSES, transitions: TRANSITIONS });
+    this.acting = new Acting({
+      poses: POSES,
+      transitions: TRANSITIONS,
+      reactions: REACTIONS,
+    });
   }
 
   // The frame Bit is on now, for the view's clock; none while it is hidden.
@@ -82,8 +88,7 @@ export class Bit {
 
   scene(scale) {
     const mood = currentMood();
-    const { waiting } = mood;
-    const scene = v_flex()
+    return v_flex()
       .id("bit")
       .absolute()
       .left(0)
@@ -91,12 +96,14 @@ export class Bit {
       .bottom(0)
       .items_center()
       .child(stage({ frame: this.acting.frameFor(mood.pose), scale }))
-      .child(moodBar(mood));
-
-    if (!waiting.length) return scene;
-    return scene
+      .child(moodBar(mood))
       .cursor_pointer()
-      .on_click(() => run("agent.focus", { terminal: nextWaiting(waiting).address }));
+      .on_click(() => this.answerClick(mood));
+  }
+
+  answerClick({ waiting }) {
+    this.acting.react();
+    if (waiting.length) run("agent.focus", { terminal: nextWaiting(waiting).address });
   }
 }
 

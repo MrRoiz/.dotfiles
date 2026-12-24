@@ -1,7 +1,8 @@
 // Bit's drawing: one block, two big eyes and two feet, on one stage. Every
 // shape is a rectangle of grid pixels, [x, y, width, height], with the ink it
 // is drawn in (INKS in bit.js); a frame is the list of them. The loops in
-// poses.js and the moves between them in transitions.js are made of these.
+// poses.js, the moves between them in transitions.js and the reactions to a click
+// in reactions.js are made of these.
 import { TURNED_BODY, TYPING_FRAMES } from "../icons/clawd/sprite.js";
 import { inked } from "../icons/pixel-art.js";
 
@@ -72,6 +73,10 @@ export const NEAR_GLASS = [
 ];
 
 export const EXCLAMATION = inked("alert", [[27, 1, 2, 5], [27, 7, 2, 2]]);
+export const SPARKS = inked("cheer", [
+  [6, 6, 1, 1], [8, 2, 1, 1], [4, 1, 1, 1],
+  [25, 6, 1, 1], [23, 2, 1, 1], [27, 1, 1, 1],
+]);
 
 // Bit facing you, `lift` rows off the floor on feet `feet` rows long.
 export function bit({

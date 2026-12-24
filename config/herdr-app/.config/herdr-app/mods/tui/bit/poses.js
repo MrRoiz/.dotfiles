@@ -1,7 +1,8 @@
 // What Bit does while a mood lasts: each pose is a loop of frames (body.js). A
 // frame held for a while is one object, so the clock sees nothing change.
 // Extend: add a pose to POSES, how it starts and ends to TRANSITIONS
-// (transitions.js) and the mood that picks it to mood.js.
+// (transitions.js), what a click does to REACTIONS (reactions.js) and the mood
+// that picks it to mood.js.
 import { QUICK_FRAME_MS, SPRITE_FRAME_MS, hold, inked } from "../icons/pixel-art.js";
 import {
   ARMS,

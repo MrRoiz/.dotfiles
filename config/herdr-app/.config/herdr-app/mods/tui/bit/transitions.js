@@ -9,6 +9,7 @@ import {
   EXCLAMATION,
   LAPTOP,
   NEAR_GLASS,
+  SPARKS,
   STAGE_COLUMNS,
   TURNED_X,
   atLaptop,
@@ -20,10 +21,6 @@ import {
 
 const STANDING = bit({ eyes: "open" });
 const BLINKING = bit({ eyes: "shut" });
-const SPARKS = inked("cheer", [
-  [6, 6, 1, 1], [8, 2, 1, 1], [4, 1, 1, 1],
-  [25, 6, 1, 1], [23, 2, 1, 1], [27, 1, 1, 1],
-]);
 
 const LAPTOP_MOVES = { enter: clip(openLaptop()), leave: clip(openLaptop().reverse()) };
 
