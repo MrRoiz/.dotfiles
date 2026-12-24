@@ -2,7 +2,7 @@
 // shape is a rectangle of grid pixels, [x, y, width, height], with the ink it
 // is drawn in (INKS in bit.js); a frame is the list of them. The loops in
 // poses.js and the moves between them in transitions.js are made of these.
-import { SPRITE_FRAME_MS } from "../icons/pixel-art.js";
+import { inked } from "../icons/pixel-art.js";
 import { TURNED_BODY, TYPING_FRAMES } from "../icons/sprite.js";
 
 export const STAGE_COLUMNS = 32;
@@ -12,8 +12,6 @@ const BODY_WIDTH = 10;
 export const BODY_HEIGHT = 8;
 const FOOT_HEIGHT = 1;
 export const BODY_X = (STAGE_COLUMNS - BODY_WIDTH) / 2;
-
-export const QUICK_FRAME_MS = SPRITE_FRAME_MS * 2;
 
 // Eyes by the body's top left corner.
 const EYES = {
@@ -160,19 +158,4 @@ function besideBody([x, y, width, height]) {
   const [clawdX, clawdY] = TURNED_BODY;
   const bodyY = STAGE_ROWS - FOOT_HEIGHT - BODY_HEIGHT;
   return [x - clawdX + TURNED_X, y - clawdY + bodyY, width, height];
-}
-
-// The frame the other way round, left for right.
-export function mirrored(frame) {
-  return frame.map(({ shape: [x, y, width, height], ink }) => (
-    { shape: [STAGE_COLUMNS - x - width, y, width, height], ink }
-  ));
-}
-
-export function inked(ink, shapes) {
-  return shapes.map((shape) => ({ shape, ink }));
-}
-
-export function hold(frame, count) {
-  return Array(count).fill(frame);
 }

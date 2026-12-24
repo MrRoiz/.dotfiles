@@ -109,7 +109,7 @@ and the audio helpers (headset mic, HDMI).
   agents (needs you, finished, working, idle; it works harder with 3 and with 5
   agents at work), `poses.js` loops it,
   `transitions.js` moves into and out of each pose through one plain stance
-  (played by `acting.js`), and `body.js` is the drawing they share.
+  (played by `icons/acting.js`), and `body.js` is the drawing they share.
   It shrinks and then hides as the spaces fill the sidebar. Prefix keys are
   listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and

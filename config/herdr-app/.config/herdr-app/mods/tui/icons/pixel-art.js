@@ -1,11 +1,13 @@
 // What every pixel-art sprite shares: rectangles on a grid whose edges stay
-// sharp, and frames picked by the clock. A view re-renders on each new frame (see startSpriteClock in
-// program-icon.js).
+// sharp, inks for the shapes of a frame, and frames picked by the clock. A view
+// re-renders on each new frame (see startSpriteClock in program-icon.js).
 import { div } from "gpui-kit";
 
 // The clock ticks every SPRITE_FRAME_MS; slower sprites hold a frame for
 // several ticks.
 export const SPRITE_FRAME_MS = 37;
+// A mascot's frame as it moves from one pose to the next.
+export const QUICK_FRAME_MS = SPRITE_FRAME_MS * 2;
 
 // A grid rectangle, [x, y, width, height], at `scale` screen pixels per grid
 // pixel. Its edges snap to whole screen pixels, so parts of a grid pixel stay
@@ -26,8 +28,25 @@ export function gridRect({ shape, scale, color }) {
     .bg(color);
 }
 
-// The frame a sprite is on now, its loop counted from `startedAt`. The same frame is the same object, so a clock
-// can tell when the drawing changes.
+// Shapes with the ink each is drawn in; a frame is a list of them.
+export function inked(ink, shapes) {
+  return shapes.map((shape) => ({ shape, ink }));
+}
+
+// The frame, on a grid `columns` wide, the other way round, left for right.
+export function mirrored(frame, columns) {
+  return frame.map(({ shape: [x, y, width, height], ink }) => (
+    { shape: [columns - x - width, y, width, height], ink }
+  ));
+}
+
+// A frame held for `count` turns.
+export function hold(frame, count) {
+  return Array(count).fill(frame);
+}
+
+// The frame a sprite is on now, its loop counted from `startedAt`. The same
+// frame is the same object, so a clock can tell when the drawing changes.
 export function currentFrame({ frames, frameMs, startedAt = 0 }) {
   const index = Math.floor((Date.now() - startedAt) / frameMs) % frames.length;
   return frames[index];

@@ -1,6 +1,7 @@
 // How Bit gets into each pose and out of it again. Every `enter` starts from,
 // and every `leave` ends in, the same plain stance, so any pose can follow any
 // other.
+import { QUICK_FRAME_MS, hold, inked, mirrored } from "../icons/pixel-art.js";
 import {
   ARMS,
   BODY_HEIGHT,
@@ -8,14 +9,11 @@ import {
   EXCLAMATION,
   LAPTOP,
   NEAR_GLASS,
-  QUICK_FRAME_MS,
+  STAGE_COLUMNS,
   TURNED_X,
   atLaptop,
   bit,
   crouched,
-  hold,
-  inked,
-  mirrored,
   turned,
   yawning,
 } from "./body.js";
@@ -93,7 +91,7 @@ function cheer() {
   const spin = [
     sideways(7),
     [...leap(8, "hidden"), ...SPARKS],
-    [...mirrored(sideways(8)), ...SPARKS],
+    [...mirrored(sideways(8), STAGE_COLUMNS), ...SPARKS],
   ];
   const top = [...leap(8), ...SPARKS];
   return [

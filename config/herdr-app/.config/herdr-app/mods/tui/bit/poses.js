@@ -2,17 +2,14 @@
 // frame held for a while is one object, so the clock sees nothing change.
 // Extend: add a pose to POSES, how it starts and ends to TRANSITIONS
 // (transitions.js) and the mood that picks it to mood.js.
-import { SPRITE_FRAME_MS } from "../icons/pixel-art.js";
+import { QUICK_FRAME_MS, SPRITE_FRAME_MS, hold, inked } from "../icons/pixel-art.js";
 import {
   ARMS,
   EXCLAMATION,
   NEAR_GLASS,
-  QUICK_FRAME_MS,
   atLaptop,
   bit,
   crouched,
-  hold,
-  inked,
 } from "./body.js";
 
 // As fast as Clawd types, so while it does, Bit adds no redraws.

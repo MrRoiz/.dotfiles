@@ -1,16 +1,18 @@
 // Bit, the sidebar's mascot, in the room left under the spaces: it acts out
 // the most urgent state among all agents (mood.js), moving from one to the next
-// (acting.js), over a line that says which space it is about and a count of the
-// rest. A click goes to that agent. It shrinks with the room it has and hides
-// when there is too little.
+// (icons/acting.js), over a line that says which space it is about and a count
+// of the rest. A click goes to that agent. It shrinks with the room it has and
+// hides when there is too little.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { run, settings, theme } from "herdr";
 import { cellMetrics, statusColor, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
+import { Acting } from "../icons/acting.js";
 import { gridRect } from "../icons/pixel-art.js";
-import { Acting } from "./acting.js";
 import { STAGE_COLUMNS, STAGE_ROWS } from "./body.js";
 import { currentMood, nextWaiting } from "./mood.js";
+import { POSES } from "./poses.js";
+import { TRANSITIONS } from "./transitions.js";
 
 // Screen pixels per grid pixel.
 const MIN_SCALE = 3;
@@ -35,7 +37,7 @@ const INK_OPACITY = { shade: 0.3 };
 export class Bit {
   constructor() {
     this.room = { width: 0, height: 0 };
-    this.acting = new Acting();
+    this.acting = new Acting({ poses: POSES, transitions: TRANSITIONS });
   }
 
   // The frame Bit is on now, for the view's clock; none while it is hidden.
