@@ -111,7 +111,8 @@ and the audio helpers (headset mic, HDMI).
   `transitions.js` moves into and out of each pose through one plain stance,
   and `body.js` is the drawing they share. Claude's mascot does the same beside
   each Claude agent (`icons/clawd/`); `icons/acting.js` plays both.
-  It shrinks and then hides as the spaces fill the sidebar. Prefix keys are
+  It shrinks and then hides as the spaces fill the sidebar, and hides when there
+  are no agents. Prefix keys are
   listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
   `prefix/keybinds.js`, framed by `dialog.js` and opened by `overlay.js`.

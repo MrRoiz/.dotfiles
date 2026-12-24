@@ -66,7 +66,7 @@ export function currentMood() {
     status: "idle",
     name: null,
     text: "all quiet",
-    rest: countOthers(all, null) || "no agents",
+    rest: countOthers(all, null),
     waiting: [],
   };
 }

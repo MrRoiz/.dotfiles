@@ -2,10 +2,10 @@
 // the most urgent state among all agents (mood.js), moving from one to the next
 // (icons/acting.js), over a line that says which space it is about and a count
 // of the rest. A click goes to that agent. It shrinks with the room it has and
-// hides when there is too little.
+// hides when there is too little, or no agent to tell of.
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { run, settings, theme } from "herdr";
+import { agents, run, settings, theme } from "herdr";
 import { cellMetrics, statusColor, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
 import { Acting } from "../icons/acting.js";
 import { gridRect } from "../icons/pixel-art.js";
@@ -64,8 +64,11 @@ export class Bit {
       .when(scale > 0, (el) => el.child(this.scene(scale)));
   }
 
-  // The largest scale that fits the room, or 0 when even the smallest doesn't.
+  // The largest scale that fits the room, or 0, which hides Bit, when even the
+  // smallest doesn't or there are no agents.
   scale() {
+    if (!agents().length) return 0;
+
     const textHeight = TEXT_LINES * cellMetrics().line + 2 * ROW_PADDING_PX + BORDER_PX;
     const fitting = Math.floor(Math.min(
       this.room.width / STAGE_COLUMNS,
