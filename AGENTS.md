@@ -129,8 +129,9 @@ and the audio helpers (headset mic, HDMI).
   `icons/clawd/clawd.js`.
 - Mod API limits: the app interrupts a script that runs too long (search reads
   `terminalRows` in chunks), its find bar takes no input from mods, there's no
-  in-app drag source (`reorder.js` tracks the pointer) and layout `colors`
-  take hex only.
+  in-app drag source (`reorder.js` tracks the pointer), layout `colors`
+  take hex only, and an `on_click` can get lost when its view redraws during
+  the click: views with mascots use `onClick` from `clicks.js`.
 
 ## Agents
 

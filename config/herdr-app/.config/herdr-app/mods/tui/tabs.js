@@ -5,6 +5,7 @@ import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme } from "herdr";
 import { statusSymbol, statusColor, highlightRow, hintLine, ROW_PADDING_PX, BORDER_PX } from "./cells.js";
+import { onClick } from "./clicks.js";
 import { programIcon, hasAgentIcon } from "./icons/program-icon.js";
 import { keyLabel } from "./keys.js";
 import { openContextMenu } from "./overlay.js";
@@ -50,7 +51,11 @@ function tabBar(reorder) {
   const mode = currentMode();
 
   const cells = tabs.map((tab, index) => {
-    const cell = tabCell({ tab, space, lead: leadPane(tab, allPanes) });
+    // In an element of its own, as the cell and the drag each need the press.
+    const cell = div()
+      .h_full()
+      .flex_none()
+      .child(tabCell({ tab, space, lead: leadPane(tab, allPanes) }));
     return reorder.item(cell, { id: tab.id, index });
   });
   const tabRow = reorder.list(h_flex()
@@ -109,8 +114,9 @@ function tabCell({ tab, space, lead }) {
   const numberColor = tab.status ? statusColor(tab.status) : color;
   const icon = () => programIcon({ program: lead.program, status: lead.status, key: lead.pane });
 
+  const id = `tab-${tab.id}`;
   const cell = h_flex()
-    .id(`tab-${tab.id}`)
+    .id(id)
     .h_full()
     .px(ROW_PADDING_PX)
     .gap(ROW_PADDING_PX)
@@ -118,11 +124,12 @@ function tabCell({ tab, space, lead }) {
     .items_center()
     .text_color(color);
 
-  return highlightRow(cell, tab.active)
-    .on_click((e) => {
-      const isDoubleClick = e.click_count === DOUBLE_CLICK;
-      run(isDoubleClick ? "tab.rename" : "tab.select", { id: tab.id });
-    })
+  const showOrRename = (e) => {
+    const isDoubleClick = e.click_count === DOUBLE_CLICK;
+    run(isDoubleClick ? "tab.rename" : "tab.select", { id: tab.id });
+  };
+
+  return onClick(highlightRow(cell, tab.active), { id, handler: showOrRename })
     .on_mouse_down("right", (_e, cx) => {
       cx.stop_propagation();
       openContextMenu({ tab: "tab", target: { id: tab.id, space: space.id } });

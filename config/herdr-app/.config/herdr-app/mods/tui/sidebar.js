@@ -18,6 +18,7 @@ import {
   BORDER_PX,
   FRAME_RADIUS_PX,
 } from "./cells.js";
+import { onClick } from "./clicks.js";
 import { programIcon, hasAgentIcon, isMascot, iconColumnWidth } from "./icons/program-icon.js";
 import { stripTitle, dropSharedTicket } from "./titles.js";
 import { openContextMenu } from "./overlay.js";
@@ -144,8 +145,9 @@ function spaceTitle(space) {
     .hover((style) => style.bg(t.selection).text_color(t.accent));
   const tabCount = borderLabel(String(space.tabs.length)).flex_none().text_color(t.dim);
 
-  return h_flex()
-    .id(`space-${space.id}`)
+  const id = `space-${space.id}`;
+  const title = h_flex()
+    .id(id)
     .absolute()
     .top(0)
     .left(LABEL_INSET_PX)
@@ -153,13 +155,14 @@ function spaceTitle(space) {
     .h(line)
     .justify_between()
     .cursor_pointer()
-    .on_click(() => run("space.select", { id: space.id }))
     .on_mouse_down("right", (_e, cx) => {
       cx.stop_propagation();
       openContextMenu({ tab: "space", target: { id: space.id } });
     })
     .child(name)
     .child(tabCount);
+
+  return onClick(title, { id, handler: () => run("space.select", { id: space.id }) });
 }
 
 // An agent: its avatar beside its name and state, then its detail.
@@ -181,10 +184,13 @@ function agentRow(agent, space) {
     div().flex_1().truncate().text_color(t.foreground).child(name),
     statusSymbol(agent.status),
   ];
-  const row = boxRow({ id: `agent-${agent.address}`, avatar, heading, detail });
+  const id = `agent-${agent.address}`;
+  const row = boxRow({ id, avatar, heading, detail });
 
-  return highlightRow(row, agent.focused)
-    .on_click(() => run("agent.focus", { terminal: agent.address }));
+  return onClick(highlightRow(row, agent.focused), {
+    id,
+    handler: () => run("agent.focus", { terminal: agent.address }),
+  });
 }
 
 // What a space without agents runs, in one row: the program in its open tab
@@ -199,15 +205,19 @@ function terminalRows(space, allPanes) {
 
   const program = shown.program;
   const icon = () => programIcon({ program, status: null, key: shown.pane, size: avatarHeight() });
+  const id = `terminal-${shown.pane}`;
   const row = boxRow({
-    id: `terminal-${shown.pane}`,
+    id,
     avatar: avatarColumn().justify_center().when(Boolean(program.icon), (el) => el.child(icon())),
     heading: [div().flex_1().truncate().text_color(theme().muted).child(program.name)],
     detail: terminals.length === 1 ? "1 terminal" : `${terminals.length} terminals`,
   });
 
   return [
-    highlightRow(row, false).on_click(() => run("space.select", { id: space.id })),
+    onClick(highlightRow(row, false), {
+      id,
+      handler: () => run("space.select", { id: space.id }),
+    }),
   ];
 }
 

@@ -5,6 +5,7 @@ import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { focused, run, theme } from "herdr";
 import { cellMetrics, statusSymbol, highlightRow, hintLine, ACCENT_BAR_PX } from "../cells.js";
+import { onClick } from "../clicks.js";
 import { keyToken, typeInto, ROW_MOVES } from "../keys.js";
 import { programIcon, hasAgentIcon } from "../icons/program-icon.js";
 import { dialog, searchLine, separator, RowWindow } from "../dialog.js";
@@ -208,20 +209,22 @@ export class GotoNavigator {
       .flex_none()
       .pl(charWidth)
       .child(programIcon({ program: entry.program, status: entry.status, key: entry.pane }));
+    const id = `tui-goto-${entry.pane}`;
     const row = h_flex()
-      .id(`tui-goto-${entry.pane}`)
+      .id(id)
       .h(line)
       .flex_none()
       .items_center()
       .text_color(t.foreground)
       .when(isSelected, (el) => el.font_bold());
 
-    return highlightRow(row, isSelected)
-      .on_click((_e, cx) => {
-        this.selectedPane = entry.pane;
-        this.open();
-        cx.notify();
-      })
+    const openEntry = (_e, cx) => {
+      this.selectedPane = entry.pane;
+      this.open();
+      cx.notify();
+    };
+
+    return onClick(highlightRow(row, isSelected), { id, handler: openEntry })
       .child(branch)
       .when(isHere, (el) => el.child(div().flex_none().child(HERE_MARK)))
       .child(statusSymbol(entry.status))

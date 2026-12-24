@@ -11,6 +11,7 @@ import {
   DESTRUCTIVE_COLOR,
   ROW_PADDING_PX,
 } from "../cells.js";
+import { onClick } from "../clicks.js";
 import { TUI_MOD } from "../overlay.js";
 
 const ROW_PADDING_Y_PX = ROW_PADDING_PX / 2;
@@ -82,9 +83,10 @@ function pullRequestRow({ id, pullRequest, numberColumns }) {
     tooltip: title,
   });
 
-  return highlightRow(row, false)
-    .cursor_pointer()
-    .on_click((_e, cx) => cx.open_url(url));
+  return onClick(highlightRow(row, false).cursor_pointer(), {
+    id,
+    handler: (_e, cx) => cx.open_url(url),
+  });
 }
 
 // Its status's look, with how many comments wait when that is its status.

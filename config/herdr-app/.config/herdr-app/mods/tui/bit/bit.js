@@ -10,6 +10,7 @@ import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, run, settings, theme } from "herdr";
 import { cellMetrics, statusColor, statusSymbol, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
+import { onClick } from "../clicks.js";
 import { Acting } from "../icons/acting.js";
 import { QUICK_FRAME_MS, gridRect, startSpriteClock } from "../icons/pixel-art.js";
 import { STAGE_COLUMNS, STAGE_ROWS } from "./body.js";
@@ -113,8 +114,9 @@ export class Bit extends View {
   // floor it stands on.
   scene(scale) {
     const mood = currentMood();
-    const clickable = v_flex()
-      .id("bit")
+    const id = "bit";
+    const floor = v_flex()
+      .id(id)
       .absolute()
       .left(0)
       .right(0)
@@ -122,13 +124,12 @@ export class Bit extends View {
       .h(STAGE_ROWS * scale + BAR_HEIGHT_PX)
       .justify_end()
       .child(moodBar(mood))
-      .cursor_pointer()
-      .on_click(() => this.answerClick());
+      .cursor_pointer();
 
     return div()
       .size_full()
       .child(stage({ frame: this.acting.frameFor(mood.pose), scale }))
-      .child(clickable);
+      .child(onClick(floor, { id, handler: () => this.answerClick() }));
   }
 
   // A click gets a small reaction, unless Bit is busy with one. Clicks that go on
