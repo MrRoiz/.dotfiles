@@ -9,7 +9,6 @@ import { div, svg, image } from "gpui-kit";
 import { agents, theme } from "herdr";
 import { cellMetrics } from "../cells.js";
 import { clawdIcon, clawdWidth, spriteFrames } from "./clawd/clawd.js";
-import { SPRITE_FRAME_MS } from "./pixel-art.js";
 
 const CLAUDE_KEY = "claude";
 const OPENCODE_KEY = "opencode";
@@ -136,23 +135,9 @@ export function iconColumnWidth(size) {
   return Math.max(size, clawdWidth(size));
 }
 
-// A view that shows program icons calls this once from init: it re-renders
-// whenever a Claude Code mascot, or a sprite of the view's own, moves to its
-// next frame, and stays idle otherwise. `ownFrames` returns the frames the
-// view's own sprites are on now.
-export function startSpriteClock(cx, ownFrames) {
-  let shownFrames = [];
-  cx.timer.every(SPRITE_FRAME_MS, (cx) => {
-    const frames = [...claudeSpriteFrames(), ...ownFrames()];
-    const hasMoved = frames.length !== shownFrames.length
-      || frames.some((frame, index) => frame !== shownFrames[index]);
-    shownFrames = frames;
-    if (hasMoved) cx.notify();
-  });
-}
-
-// The sprite frame each Claude Code agent is on now.
-function claudeSpriteFrames() {
+// The sprite frame each Claude Code agent is on now, for the clock of a view that
+// shows program icons.
+export function claudeSpriteFrames() {
   const mascots = agents()
     .filter((agent) => isMascot(agent.program))
     .map(({ status, pane }) => ({ status, key: pane }));

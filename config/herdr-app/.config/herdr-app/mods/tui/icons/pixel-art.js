@@ -1,6 +1,6 @@
 // What every pixel-art sprite shares: rectangles on a grid whose edges stay
 // sharp, inks for the shapes of a frame, and frames picked by the clock. A view
-// re-renders on each new frame (see startSpriteClock in program-icon.js).
+// re-renders on each new frame (startSpriteClock).
 import { div } from "gpui-kit";
 
 // The clock ticks every SPRITE_FRAME_MS; slower sprites hold a frame for
@@ -57,4 +57,18 @@ export function hold(frame, count) {
 export function currentFrame({ frames, frameMs, startedAt = 0 }) {
   const index = Math.floor((Date.now() - startedAt) / frameMs) % frames.length;
   return frames[index];
+}
+
+// A view with sprites calls this once from init: it re-renders whenever one of
+// them moves to its next frame, and stays idle otherwise. `currentFrames`
+// returns the frames they are on now.
+export function startSpriteClock(cx, currentFrames) {
+  let shownFrames = [];
+  cx.timer.every(SPRITE_FRAME_MS, (cx) => {
+    const frames = currentFrames();
+    const hasMoved = frames.length !== shownFrames.length
+      || frames.some((frame, index) => frame !== shownFrames[index]);
+    shownFrames = frames;
+    if (hasMoved) cx.notify();
+  });
 }

@@ -1,16 +1,17 @@
-// Bit, the sidebar's mascot, in the room left under the spaces: it acts out
+// Bit, the sidebar's mascot, in the room left under the spaces: a view of its
+// own, so that its frames redraw it and not the whole sidebar. It acts out
 // the most urgent state among all agents (mood.js), moving from one to the next
 // (icons/acting.js), over a bar that says which space it is about and counts
 // the rest. A click makes it react (reactions.js) and goes to the agent that
 // waits for you, if any; many quick clicks set off a show (outbursts/). It
 // shrinks with the room it has and hides when there is too little, or no agent
 // to tell of.
-import { div } from "gpui-kit";
+import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, run, settings, theme } from "herdr";
 import { cellMetrics, statusColor, statusSymbol, BORDER_PX, ROW_PADDING_PX } from "../cells.js";
 import { Acting } from "../icons/acting.js";
-import { QUICK_FRAME_MS, gridRect } from "../icons/pixel-art.js";
+import { QUICK_FRAME_MS, gridRect, startSpriteClock } from "../icons/pixel-art.js";
 import { STAGE_COLUMNS, STAGE_ROWS } from "./body.js";
 import { ClickStreak } from "./click-streak.js";
 import { currentMood, nextWaiting } from "./mood.js";
@@ -46,30 +47,30 @@ const INKS = {
 // How much of an ink covers what is under it; all of it unless listed.
 const INK_OPACITY = { shade: 0.3 };
 
-export class Bit {
-  constructor() {
+export class Bit extends View {
+  init(_given, cx) {
     this.room = { width: 0, height: 0 };
     this.acting = new Acting({ poses: POSES, transitions: TRANSITIONS });
     this.clicks = new ClickStreak();
     // The clip of the last outburst, to tell it from a small reaction.
     this.outburst = null;
+    startSpriteClock(cx, () => this.spriteFrames());
   }
 
-  // The frame Bit is on now, for the view's clock; none while it is hidden.
+  // The frame Bit is on now, for its clock; none while it is hidden.
   spriteFrames() {
     if (!this.scale()) return [];
     return [this.acting.frameFor(currentMood().pose)];
   }
 
-  // Fills the room left in the list, and draws over it so that Bit's own size
-  // never changes the room.
+  // Fills the room it is given, and draws over it so that Bit's own size never
+  // changes the room.
   render() {
     const scale = this.scale();
     return div()
       .id("bit-room")
       .relative()
-      .flex_1()
-      .min_h_0()
+      .size_full()
       .overflow_hidden()
       .on_size_change((size, cx) => {
         const { zoom } = settings();
@@ -122,7 +123,7 @@ export class Bit {
       .justify_end()
       .child(moodBar(mood))
       .cursor_pointer()
-      .on_click(() => this.answerClick(mood));
+      .on_click(() => this.answerClick());
 
     return div()
       .size_full()
@@ -132,13 +133,14 @@ export class Bit {
 
   // A click gets a small reaction, unless Bit is busy with one. Clicks that go on
   // and on set off the outburst instead, and stop switching agents.
-  answerClick({ waiting }) {
+  answerClick() {
     this.clicks.add();
     if (this.clicks.isPestering()) {
       this.burstOut();
       return;
     }
 
+    const { waiting } = currentMood();
     if (this.acting.isLooping()) this.play(REACTIONS);
     if (waiting.length) run("agent.focus", { terminal: nextWaiting(waiting).address });
   }

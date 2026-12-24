@@ -8,7 +8,8 @@ import { props, theme } from "herdr";
 import { cellMetrics } from "./cells.js";
 import { SpacesList } from "./sidebar.js";
 import { TabBar } from "./tabs.js";
-import { startSpriteClock } from "./icons/program-icon.js";
+import { startSpriteClock } from "./icons/pixel-art.js";
+import { claudeSpriteFrames } from "./icons/program-icon.js";
 import { PrefixMode } from "./prefix/mode.js";
 import { KeybindsSheet } from "./prefix/keybinds.js";
 import { GotoNavigator } from "./goto/navigator.js";
@@ -36,7 +37,7 @@ export default class Tui extends View {
     if (!entry) throw new Error(`tui: no part named "${part}" (layout props.part)`);
 
     this.view = entry.create(cx);
-    if (entry.hasIcons) startSpriteClock(cx, () => this.view.spriteFrames?.() ?? []);
+    if (entry.hasIcons) startSpriteClock(cx, claudeSpriteFrames);
   }
 
   async close() {

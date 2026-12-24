@@ -45,16 +45,11 @@ let sharedAgentOrder = "";
 export class SpacesList {
   constructor(cx) {
     this.pullRequests = new PullRequestFeed(cx);
-    this.bit = new Bit();
+    this.bit = cx.new(Bit);
     this.reorder = new Reorder({
       axis: "y",
       move: ({ id, index }) => run("space.move", { id, index }),
     });
-  }
-
-  // The frames of the list's own sprites, for the view's clock.
-  spriteFrames() {
-    return this.bit.spriteFrames();
   }
 
   render() {
@@ -80,8 +75,13 @@ export class SpacesList {
       .overflow_y_scrollbar()
       .child(listHeading({ spaceCount: allSpaces.length, agentCount: allAgents.length }))
       .children(boxes)
-      .child(this.bit.render()));
+      .child(bitRoom(this.bit)));
   }
+}
+
+// The room left under the boxes, for Bit to draw in.
+function bitRoom(bit) {
+  return div().flex_1().min_h_0().child(bit);
 }
 
 // Hands the app the sidebar's agent order (for its next and previous agent)
