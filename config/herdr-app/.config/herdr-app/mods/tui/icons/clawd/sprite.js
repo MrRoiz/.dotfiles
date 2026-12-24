@@ -34,23 +34,31 @@ export const ARMS_UP = [TORSO, [2, -1, 2, 2], [12, -1, 2, 2]];
 // A frame of a pose that moves its whole body: how far it is lifted, its arms
 // and its legs. A frame held for a while is one object, so the clock sees
 // nothing change.
-export const STAND = grounded(0, ARMS_OUT);
+const STAND = grounded(0, ARMS_OUT);
+// The same with its eyes closed for a moment.
+const BLINK = { ...STAND, isBlinking: true };
 const HALF_CROUCH = grounded(-0.5, ARMS_OUT);
 const CROUCH = grounded(-1, ARMS_OUT);
 
+// Idle: it stands still and blinks every three and a half seconds or so.
+const IDLE_STILL_FRAMES = 31;
+export const IDLE_FRAMES = [...Array(IDLE_STILL_FRAMES).fill(STAND), BLINK];
+
 // Waving: it dips, swings its arms up, wags them over its head three times,
-// stretching up with each, then lowers them and rests before waving again.
+// stretching up with each, then lowers them and rests, blinking once, before
+// waving again.
 const REACH = grounded(0.5, ARMS_UP);
 const SPREAD = grounded(0, ARMS_WIDE);
 const WAG = [REACH, REACH, REACH, REACH, SPREAD, SPREAD, SPREAD, SPREAD];
-const WAVE_REST_FRAMES = 24;
+const WAVE_HALF_REST_FRAMES = 11;
+const WAVE_REST = Array(WAVE_HALF_REST_FRAMES).fill(STAND);
 export const WAVE_FRAMES = [
   HALF_CROUCH, HALF_CROUCH,
   grounded(0, ARMS_HALFWAY), SPREAD,
   ...WAG, ...WAG, ...WAG,
   grounded(0, ARMS_HALFWAY),
   HALF_CROUCH, HALF_CROUCH,
-  ...Array(WAVE_REST_FRAMES).fill(STAND),
+  ...WAVE_REST, BLINK, BLINK, BLINK, ...WAVE_REST,
 ];
 
 // Celebrating: it crouches, leaps with its arms swinging up, hangs a moment at
@@ -127,3 +135,9 @@ const ARMS_LEVEL = { nearArm: [0, 6, 2, 2], farArm: [0, 8, 2, 1] };
 const FAR_ARM_TAPS = { nearArm: [0, 5, 2, 2], farArm: [0, 8, 2, 2] };
 const NEAR_ARM_TAPS = { nearArm: [0, 7, 2, 2], farArm: [0, 5, 2, 2] };
 export const TYPING_FRAMES = [ARMS_LEVEL, FAR_ARM_TAPS, NEAR_ARM_TAPS, NEAR_ARM_TAPS];
+// The same over and over, with a blink in the last round.
+const ROUNDS_BEFORE_BLINK = 7;
+export const TYPING_LOOP = [
+  ...Array(ROUNDS_BEFORE_BLINK).fill(TYPING_FRAMES).flat(),
+  { ...ARMS_LEVEL, isBlinking: true }, FAR_ARM_TAPS, NEAR_ARM_TAPS, NEAR_ARM_TAPS,
+];

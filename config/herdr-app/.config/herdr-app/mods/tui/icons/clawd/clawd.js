@@ -11,14 +11,11 @@
 //
 // The shapes live in sprite.js, each grid pixel a whole number of screen
 // pixels so it stays crisp. A sprite's view re-renders on each frame (see
-// startSpriteClock in icons/program-icon.js). Blinks are native loops. A loop only
-// swings smoothly between two values, so a blink slides its eyelid into a
-// clipped slot from far above: it is out of sight for most of the period and
-// shows only near the end of the swing.
+// startSpriteClock in icons/program-icon.js). Blinks are frames too: a native
+// loop redraws the window all the time, even while the eyes are open.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme } from "herdr";
-import { TRANSPARENT } from "../../cells.js";
 import { Acting } from "../acting.js";
 import { gridRect, SPRITE_FRAME_MS } from "../pixel-art.js";
 import * as sprite from "./sprite.js";
@@ -26,19 +23,16 @@ import { TRANSITIONS } from "./transitions.js";
 
 // The logo's own color (icons/claude.svg), not a theme color.
 const CLAWD_COLOR = "#D97757";
-const TYPING_FRAME_MS = SPRITE_FRAME_MS * 3;
+const SLOW_FRAME_MS = SPRITE_FRAME_MS * 3;
 const SHADE_OPACITY = 0.3;
-const BLINK_PERIOD_MS = 3400;
-// How many of its own heights a blink travels; the larger, the shorter it shows.
-const BLINK_TRAVEL = 20;
 // The theme color of each ink in transitions.js but the body's and its shade's.
 const INKS = { hole: "background", laptop: "muted", cheer: "done" };
 const RESTING_POSE = "idle";
 
 const POSES = {
   working: {
-    frames: sprite.TYPING_FRAMES,
-    frameMs: TYPING_FRAME_MS,
+    frames: sprite.TYPING_LOOP,
+    frameMs: SLOW_FRAME_MS,
     parts: typingParts,
   },
   blocked: {
@@ -54,8 +48,8 @@ const POSES = {
     parts: celebratingParts,
   },
   [RESTING_POSE]: {
-    frames: [sprite.STAND],
-    frameMs: SPRITE_FRAME_MS,
+    frames: sprite.IDLE_FRAMES,
+    frameMs: SLOW_FRAME_MS,
     parts: openEyedParts,
   },
 };
@@ -97,7 +91,7 @@ export function clawdIcon({ status, size, key }) {
   return new ClawdDrawing({ status, size, key }).render();
 }
 
-// One mascot at one size: its status, scale and the ids of its moving parts.
+// One mascot at one size.
 class ClawdDrawing {
   constructor({ status, size, key }) {
     this.t = theme();
@@ -141,44 +135,26 @@ class ClawdDrawing {
     return this.rect(shape, this.t[INKS[ink]]);
   }
 
-  // Open eyes, each with an eyelid that blinks over it.
-  eyes(parts) {
-    return parts.flatMap((part, index) => [
-      this.rect(part, this.t.background),
-      this.blink(part, `blink-${index}`),
-    ]);
-  }
-
-  id(part) {
-    return `clawd-${this.key}-${part}`;
+  // Open eyes, none while it blinks.
+  eyes(parts, { isBlinking = false }) {
+    if (isBlinking) return [];
+    return parts.map((part) => this.rect(part, this.t.background));
   }
 
   rect(shape, color) {
     return gridRect({ shape, scale: this.scale, color });
   }
-
-  // An eyelid that drops over its eye for a moment each blink period.
-  blink(part, name) {
-    const height = part[3];
-    const drop = {
-      from: -BLINK_TRAVEL * height * this.scale,
-      to: 0,
-      period: BLINK_PERIOD_MS,
-      easing: "linear",
-    };
-    const lid = div().id(this.id(name)).relative().size_full().bg(CLAWD_COLOR).loop("top", drop);
-    return this.rect(part, TRANSPARENT).overflow_hidden().child(lid);
-  }
 }
 
 // Turned to the laptop, the frame's arms tapping the keys in turn.
-function typingParts(drawing, { nearArm, farArm }) {
+function typingParts(drawing, frame) {
+  const { nearArm, farArm } = frame;
   const laptop = sprite.LAPTOP.map((part) => drawing.rect(part, drawing.t.muted));
   return [
     drawing.body(sprite.TURNED_BODY),
     ...sprite.TURNED_LEGS.map((part) => drawing.body(part)),
     ...sprite.TURNED_SHADES.map((part) => drawing.shade(part)),
-    ...drawing.eyes(sprite.TURNED_EYES),
+    ...drawing.eyes(sprite.TURNED_EYES, frame),
     drawing.body(farArm),
     drawing.shade(farArm),
     drawing.body(nearArm),
@@ -186,15 +162,15 @@ function typingParts(drawing, { nearArm, farArm }) {
   ];
 }
 
-// On its way from one pose to the next, blinking only when a frame says so.
+// On its way from one pose to the next.
 function movingParts(drawing, frame) {
   return frame.map((part) => drawing.inked(part));
 }
 
-// Facing you, its eyes open.
+// Facing you, its eyes open but for a blink.
 function openEyedParts(drawing, frame) {
   const eyes = sprite.lifted(sprite.EYES, frame.liftRows);
-  return [...standingBody(drawing, frame), ...drawing.eyes(eyes)];
+  return [...standingBody(drawing, frame), ...drawing.eyes(eyes, frame)];
 }
 
 function celebratingParts(drawing, frame) {
