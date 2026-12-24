@@ -108,8 +108,9 @@ and the audio helpers (headset mic, HDMI).
   draws Bit, the mascot: `mood.js` picks the most urgent state among all
   agents (needs you, finished, working, idle; it works harder with 3 and with 5
   agents at work), `poses.js` loops it,
-  `transitions.js` moves into and out of each pose through one plain stance
-  (played by `icons/acting.js`), and `body.js` is the drawing they share.
+  `transitions.js` moves into and out of each pose through one plain stance,
+  and `body.js` is the drawing they share. Claude's mascot does the same beside
+  each Claude agent (`icons/clawd/`); `icons/acting.js` plays both.
   It shrinks and then hides as the spaces fill the sidebar. Prefix keys are
   listed once in
   `prefix/actions.js`; overlays live in `goto/`, `prompts/`, `search/` and
@@ -118,7 +119,7 @@ and the audio helpers (headset mic, HDMI).
   as the program it runs.
   Colors are `theme()` names only (`DESTRUCTIVE_COLOR` in `cells.js` for
   closes); the one exception is Claude's mascot, `CLAWD_COLOR` in
-  `icons/clawd.js`.
+  `icons/clawd/clawd.js`.
 - Mod API limits: the app interrupts a script that runs too long (search reads
   `terminalRows` in chunks), its find bar takes no input from mods, there's no
   in-app drag source (`reorder.js` tracks the pointer) and layout `colors`

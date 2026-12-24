@@ -1,7 +1,7 @@
 // Claude Code's mascot as grid data, after the official sprite (16×10, plus
 // an empty row above it): every shape a rectangle of grid pixels,
 // [x, y, width, height], and the frames of each pose that moves frame by
-// frame. icons/clawd.js draws them.
+// frame. clawd.js draws them.
 
 export const GRID_COLUMNS = 16;
 export const GRID_ROWS = 11;
@@ -11,10 +11,10 @@ export const SIDE_COLUMNS = 3;
 
 // Standing: a tall head with two tall eyes, arms out low on both sides, then
 // two pairs of legs.
-export const HEAD = [2, 1, 12, 4];
+const HEAD = [2, 1, 12, 4];
 const ARMS = [0, 5, 16, 2];
-export const LOWER_BODY = [2, 7, 12, 2];
-const LEGS = [[3, 9, 1, 2], [5, 9, 1, 2], [10, 9, 1, 2], [12, 9, 1, 2]];
+const LOWER_BODY = [2, 7, 12, 2];
+export const LEGS = [[3, 9, 1, 2], [5, 9, 1, 2], [10, 9, 1, 2], [12, 9, 1, 2]];
 export const EYES = [[4, 3, 1, 2], [11, 3, 1, 2]];
 // Happy, its eyes squint into arches, "^^": each a pixel atop the open eye
 // and one at either side below it.
@@ -26,10 +26,10 @@ export const HAPPY_EYES = [
 // Its arms out at its sides, partway up beside the head, or up on the head's
 // corners; raised, they poke one grid row above the grid.
 const TORSO = [2, 5, 12, 2];
-const ARMS_OUT = [ARMS];
-const ARMS_HALFWAY = armsBeside(3);
-const ARMS_WIDE = armsBeside(0);
-const ARMS_UP = [TORSO, [2, -1, 2, 2], [12, -1, 2, 2]];
+export const ARMS_OUT = [ARMS];
+export const ARMS_HALFWAY = armsBeside(3);
+export const ARMS_WIDE = armsBeside(0);
+export const ARMS_UP = [TORSO, [2, -1, 2, 2], [12, -1, 2, 2]];
 
 // A frame of a pose that moves its whole body: how far it is lifted, its arms
 // and its legs. A frame held for a while is one object, so the clock sees
@@ -74,15 +74,25 @@ export const CELEBRATE_FRAMES = [
   ...Array(CELEBRATE_REST_FRAMES).fill(STAND),
 ];
 
-function airborne(liftRows, arms) {
+// The body `liftRows` off the ground.
+export function airborne(liftRows, arms) {
   return { liftRows, arms, legs: LEGS };
 }
 
 // The body rises or sinks on legs longer or shorter by as much, so the feet
 // stay on the ground.
-function grounded(liftRows, arms) {
+export function grounded(liftRows, arms) {
   const legs = LEGS.map(([x, y, width, height]) => [x, y, width, height + liftRows]);
   return { liftRows, arms, legs };
+}
+
+// Every shape of the body in such a frame, eyes aside.
+export function standingShapes({ liftRows, arms, legs }) {
+  return lifted([HEAD, ...arms, LOWER_BODY, ...legs], liftRows);
+}
+
+export function lifted(shapes, rows) {
+  return shapes.map(([x, y, width, height]) => [x, y - rows, width, height]);
 }
 
 function armsBeside(row) {

@@ -1,14 +1,14 @@
 // A program's icon (an agent harness's logo), for a program whose table
 // entry has one: at text size, or `size` pixels when given. One-color glyphs
 // are muted, the same in every view. Claude Code's mascot acts out the
-// agent's status, a full line high by default so its moves show; `key` names
-// it uniquely in the view.
+// agent's status, a full line high by default so its moves show; `key` is its
+// pane, so it acts the same in every view.
 // While OpenCode works, a band of light slides across its glyph, the About
 // logo's sheen in miniature.
 import { div, svg, image } from "gpui-kit";
 import { agents, theme } from "herdr";
 import { cellMetrics } from "../cells.js";
-import { clawdIcon, clawdWidth, spriteFrame } from "./clawd.js";
+import { clawdIcon, clawdWidth, spriteFrames } from "./clawd/clawd.js";
 import { SPRITE_FRAME_MS } from "./pixel-art.js";
 
 const CLAUDE_KEY = "claude";
@@ -151,9 +151,10 @@ export function startSpriteClock(cx, ownFrames) {
   });
 }
 
-// The sprite frame each Claude Code agent is on now (null when still).
+// The sprite frame each Claude Code agent is on now.
 function claudeSpriteFrames() {
-  return agents()
+  const mascots = agents()
     .filter((agent) => isMascot(agent.program))
-    .map((agent) => spriteFrame(agent.status));
+    .map(({ status, pane }) => ({ status, key: pane }));
+  return spriteFrames(mascots);
 }

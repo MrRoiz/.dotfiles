@@ -171,7 +171,7 @@ function agentRow(agent, space) {
   const icon = () => programIcon({
     program,
     status: agent.status,
-    key: agent.address,
+    key: agent.pane,
     size: avatarSize,
   });
 

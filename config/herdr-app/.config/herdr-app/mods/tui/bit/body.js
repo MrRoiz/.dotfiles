@@ -2,8 +2,8 @@
 // shape is a rectangle of grid pixels, [x, y, width, height], with the ink it
 // is drawn in (INKS in bit.js); a frame is the list of them. The loops in
 // poses.js and the moves between them in transitions.js are made of these.
+import { TURNED_BODY, TYPING_FRAMES } from "../icons/clawd/sprite.js";
 import { inked } from "../icons/pixel-art.js";
-import { TURNED_BODY, TYPING_FRAMES } from "../icons/sprite.js";
 
 export const STAGE_COLUMNS = 32;
 export const STAGE_ROWS = 18;
