@@ -119,7 +119,8 @@ and the audio helpers (headset mic, HDMI).
   drawing and moves they share. Bit runs over the sidebar's whole width, and what
   points at the waiting agent points down at its name in the bar. Claude's mascot
   acts the same way beside each Claude agent (`icons/clawd/`); `icons/acting.js`
-  plays both.
+  plays both. In the sidebar each one is a nested view too (`icons/mascots.js`):
+  the app drops a tooltip when the view under the pointer redraws.
   It shrinks and then hides as the spaces fill the sidebar, and hides when there
   are no agents. Prefix keys are
   listed once in

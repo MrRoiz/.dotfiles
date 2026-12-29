@@ -135,11 +135,17 @@ export function iconColumnWidth(size) {
   return Math.max(size, clawdWidth(size));
 }
 
-// The sprite frame each Claude Code agent is on now, for the clock of a view that
-// shows program icons.
-export function claudeSpriteFrames() {
+// Each Claude Code agent's mascot, as { key, status, frame }: the sprite frame
+// it is on now.
+export function claudeSprites() {
   const mascots = agents()
     .filter((agent) => isMascot(agent.program))
     .map(({ status, pane }) => ({ status, key: pane }));
-  return spriteFrames(mascots);
+  const frames = spriteFrames(mascots);
+  return mascots.map((mascot, index) => ({ ...mascot, frame: frames[index] }));
+}
+
+// Their frames alone, for the clock of a view that redraws whole.
+export function claudeSpriteFrames() {
+  return claudeSprites().map(({ frame }) => frame);
 }

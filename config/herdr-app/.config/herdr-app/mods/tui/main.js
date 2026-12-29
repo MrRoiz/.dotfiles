@@ -2,7 +2,8 @@
 // layout; each layout block picks its part with `props.part`. Opened with no
 // part (the prefix key's `mod.open:tui`), it is the prefix-mode overlay.
 // Extend: add a part module and its entry in VIEWS; set `hasIcons` when it
-// shows program icons, whose mascot moves frame by frame.
+// shows program icons, whose mascot moves frame by frame, unless it draws them
+// through icons/mascots.js.
 import { View, div } from "gpui-kit";
 import { props, theme } from "herdr";
 import { cellMetrics } from "./cells.js";
@@ -20,7 +21,7 @@ import { TerminalSearch } from "./search/search.js";
 const PREFIX_PART = "prefix";
 
 const VIEWS = {
-  spaces: { create: (cx) => new SpacesList(cx), hasIcons: true },
+  spaces: { create: (cx) => new SpacesList(cx), hasIcons: false },
   tabs: { create: () => new TabBar(), hasIcons: true },
   [PREFIX_PART]: { create: (cx) => new PrefixMode(cx), hasIcons: false },
   goto: { create: (cx) => new GotoNavigator(cx), hasIcons: true },

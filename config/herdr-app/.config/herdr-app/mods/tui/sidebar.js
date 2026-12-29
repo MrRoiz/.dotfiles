@@ -19,6 +19,7 @@ import {
   FRAME_RADIUS_PX,
 } from "./cells.js";
 import { onClick } from "./clicks.js";
+import { Mascots } from "./icons/mascots.js";
 import { programIcon, hasAgentIcon, isMascot, iconColumnWidth } from "./icons/program-icon.js";
 import { stripTitle, dropSharedTicket } from "./titles.js";
 import { openContextMenu } from "./overlay.js";
@@ -46,6 +47,7 @@ let sharedAgentOrder = "";
 export class SpacesList {
   constructor(cx) {
     this.pullRequests = new PullRequestFeed(cx);
+    this.mascots = new Mascots(cx, { size: avatarHeight });
     this.bit = cx.new(Bit);
     this.reorder = new Reorder({
       axis: "y",
@@ -63,7 +65,7 @@ export class SpacesList {
     const boxes = allSpaces.map((space, index) => {
       const spaceAgents = allAgents.filter((agent) => agent.space === space.id);
       const rows = spaceAgents.length
-        ? spaceAgents.map((agent) => agentRow(agent, space))
+        ? spaceAgents.map((agent) => agentRow({ agent, space, mascots: this.mascots }))
         : terminalRows(space, allPanes);
       const pullRequests = pullRequestRows(this.pullRequests.entries(space));
       const box = spaceBox(space, [...rows, ...pullRequests]);
@@ -166,19 +168,13 @@ function spaceTitle(space) {
 }
 
 // An agent: its avatar beside its name and state, then its detail.
-function agentRow(agent, space) {
+function agentRow({ agent, space, mascots }) {
   const t = theme();
   const program = agent.program;
   const { name, detail } = agentLabel(agent, space);
-  const avatarSize = avatarHeight();
-  const icon = () => programIcon({
-    program,
-    status: agent.status,
-    key: agent.pane,
-    size: avatarSize,
-  });
 
-  const column = avatarColumn().when(hasAgentIcon(program), (el) => el.child(icon()));
+  const column = avatarColumn()
+    .when(hasAgentIcon(program), (el) => el.child(mascots.icon(agent)));
   const avatar = isMascot(program) ? column.justify_end() : column.justify_center();
   const heading = [
     div().flex_1().truncate().text_color(t.foreground).child(name),
