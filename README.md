@@ -71,7 +71,7 @@ bash ~/.dotfiles/scripts/omarchy.sh
 3. **Configures**:
    - Stows only the packages whose apps are installed on Omarchy
      (`kitty`, `herdr-app`, `herdr-core`, `opencode`, `mega`, `starship`,
-     `hunk`)
+     `hunk`, `chromium-theme`)
      and removes `~/.config/<pkg>` for them (except `herdr-app`, whose folder
      the app keeps its own state in) and for the dropped apps
      (`hyprland`, `swaync`, `vicinae`, `waybar`, `wlogout`, `satty`,
@@ -83,6 +83,8 @@ bash ~/.dotfiles/scripts/omarchy.sh
      [HDMI audio](#hdmi-audio)).
    - Runs `omarchy-theme-refresh`, so Omarchy writes its theme into the
      Herdr app's folder that Stow just created.
+   - Loads the `chromium-theme` package's extension in Chromium and
+     blanks the color Omarchy sets by policy, which would win over it.
    - Sets `omarchy-default-browser zen` and `omarchy-default-terminal
      kitty` (the same commands the Omarchy launcher's defaults menu uses),
      `omarchy-icons-set Original` so apps keep their own icons instead

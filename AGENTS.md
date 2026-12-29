@@ -35,6 +35,8 @@ and the audio helpers (headset mic, HDMI).
   `wireplumber`, `alsa-card-profile`).
 - `templates/<app>/` — settings merged into files an app rewrites itself (not
   stowed): `templates/claude/settings.json`, `templates/herdr-app/settings.json`.
+  `templates/chromium/zz-theme.json` is the exception: the installer copies it
+  to `/etc` as root, and `refresh-templates` doesn't touch it.
 - `agent/` — instructions and skills shared by Claude Code and OpenCode (see
   [Agents](#agents)). `.agents/skills/` holds this repo's own skills, read by
   Claude Code through the `.claude/skills` symlink.
@@ -64,11 +66,12 @@ and the audio helpers (headset mic, HDMI).
 
 - `~/.config/<app>` is usually a symlink into the repo, so tools that write
   there write into the repo.
-- `omarchy-themes`, `omarchy-menu` and `hunk` link into `~/.config/omarchy`,
-  which Omarchy owns: `omarchy.sh` and `restow` create `themes/`, `extensions/`
-  and `themed/` first so Stow descends instead of folding the folder into the
-  repo. `hunk`'s `config.toml` links to the file Omarchy renders from its
-  template, so it resolves only once a theme is set (the installer refreshes).
+- `omarchy-themes`, `omarchy-menu`, `hunk` and `chromium-theme` link into
+  `~/.config/omarchy`, which Omarchy owns: `omarchy.sh` and `restow` create
+  `themes/`, `extensions/` and `themed/` first so Stow descends instead of
+  folding the folder into the repo. `hunk`'s `config.toml` and
+  `chromium-theme`'s `manifest.json` link to files Omarchy renders from their
+  templates, so they resolve only once a theme is set (the installer refreshes).
 - `herdr-app` links single files into `~/.config/herdr-app`, where the app
   keeps state: `keys.json`, `layouts/tui.json` + `tui.svg`, and `mods/tui/`
   (a folder link). It is never wiped
@@ -179,6 +182,13 @@ and the audio helpers (headset mic, HDMI).
 - kitty includes Omarchy's generated `kitty.conf`; starship uses ANSI names;
   Hunk's config is an Omarchy template (`hunk` package, see `KNOWN-GAPS.md`);
   bar, notifications, launcher, lock screen and GTK are themed by Omarchy.
+- Chromium's colors are a theme extension (`chromium-theme`): Omarchy renders
+  `themed/chromium-theme.json.tpl` and `~/.config/chromium-theme/manifest.json`
+  links to the result. Chromium reads it at start, so restart it after a theme
+  change. `setup_chromium_theme` adds the folder to `--load-extension` in the
+  untracked `~/.config/chromium-flags.conf` and blanks Omarchy's
+  `BrowserThemeColor` policy with `zz-theme.json`: that policy beats any theme
+  and takes one color, which Chromium lightens to gray or blue.
 - `omarchy-themes` adds **Nightfall** (Ayu Dark with Ayu's blue as accent,
   matching rnvim): `colors.toml` is the palette, the first background by name
   is the selector tile.

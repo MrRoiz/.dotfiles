@@ -78,7 +78,7 @@ AGENT_SKILLS=()
 # vicinae, waybar, wlogout, satty, sherlock) is dropped because those apps
 # are no longer installed here — Omarchy's own stack replaces them or they
 # were never omarchy-relevant.
-STOW_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents hunk)
+STOW_PACKAGES=(kitty herdr-app herdr-core opencode mega bin starship spotify claude-desktop omarchy-themes omarchy-menu claude agents hunk chromium-theme)
 
 # =============================================================================
 # Local Helpers
@@ -605,10 +605,10 @@ stow_personal_dotfiles() {
   # Drop the old Omarchy XCompose overrides; compose sequences are not used here.
   rm -f "$HOME/.XCompose"
 
-  # The omarchy-themes, omarchy-menu and hunk packages live under ~/.config/omarchy,
-  # which Omarchy owns and populates. Ensure the parents are real directories,
-  # or Stow folds them into symlinks pointing at the repo and Omarchy then
-  # writes its configs in here.
+  # The omarchy-themes, omarchy-menu, hunk and chromium-theme packages live under
+  # ~/.config/omarchy, which Omarchy owns and populates. Ensure the parents are
+  # real directories, or Stow folds them into symlinks pointing at the repo and
+  # Omarchy then writes its configs in here.
   mkdir -p "$HOME/.config/omarchy/themes" "$HOME/.config/omarchy/extensions" "$HOME/.config/omarchy/themed"
   # The checkout is canonical for the menu extension. Back up a plain user file
   # before Stow replaces it with a symlink.
@@ -648,6 +648,46 @@ stow_personal_dotfiles() {
   # Omarchy links each agent harness's global instructions (~/.claude/CLAUDE.md,
   # OpenCode's AGENTS.md, ...) to the stowed ~/.agents/AGENTS.md.
   omarchy-agent-instructions
+}
+
+# Use the chromium-theme package's extension instead of the single color Omarchy
+# sets by policy, which Chromium always lightens to gray or blue.
+setup_chromium_theme() {
+  print_substep "Setting up the Chromium theme"
+  load_chromium_theme_extension
+  disable_chromium_color_policy
+}
+
+# Chromium uses only the last --load-extension, so the theme joins the line that
+# loads Omarchy's extensions, when there is one. Omarchy's migrations edit this
+# file too, so it is changed in place rather than stowed.
+load_chromium_theme_extension() {
+  local flags_file="$HOME/.config/chromium-flags.conf"
+  local theme_dir="$HOME/.config/chromium-theme"
+
+  touch "$flags_file"
+  if grep -qF "$theme_dir" "$flags_file"; then
+    print_ok "Theme extension already in $flags_file"
+    return
+  fi
+
+  if grep -q '^--load-extension=' "$flags_file"; then
+    sed -i "s|^--load-extension=.*|&,$theme_dir|" "$flags_file"
+  else
+    printf '%s\n' "--load-extension=$theme_dir" >> "$flags_file"
+  fi
+  print_ok "Theme extension added to $flags_file"
+}
+
+# A color set by policy wins over any theme. Omarchy rewrites its color.json on
+# every theme change, so a file that sorts after it blanks the color instead.
+# Copied, not linked: a link into $HOME would let any program change the policy.
+disable_chromium_color_policy() {
+  local template="$DOTFILES_DIR/templates/chromium/zz-theme.json"
+  local policy_file=/etc/chromium/policies/managed/zz-theme.json
+
+  sudo install -D -m 0644 -o root -g root -T "$template" "$policy_file"
+  print_ok "Omarchy's Chromium color policy is off"
 }
 
 # Install every AGENT_SKILLS entry, at its pinned commit, into every
@@ -794,6 +834,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
   stow_hypr_overrides
   setup_headset_mic
   setup_hdmi_audio
+  setup_chromium_theme
   # Mega's user systemd unit was just stowed into ~/.config/systemd/user;
   # enable + start it now that the file is in place.
   if command -v mega-cmd &>/dev/null; then

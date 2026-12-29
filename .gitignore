@@ -15,3 +15,6 @@
 # Herdr app type files it writes into every mod folder
 **/herdr-app/mods/**/jsconfig.json
 **/herdr-app/mods/**/*.d.ts
+
+# Chromium's cache of the built theme, written into the extension folder
+**/chromium-theme/Cached Theme.pak
