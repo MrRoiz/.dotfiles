@@ -4,6 +4,7 @@
 @~/.dotfiles/agent/instructions/PATTERNS.md
 @~/.dotfiles/agent/instructions/CONFIGURATION.md
 @~/.dotfiles/agent/instructions/CHANGES.md
+@~/.dotfiles/agent/instructions/RESOURCES.md
 @~/.dotfiles/agent/instructions/GIT.md
 @~/.dotfiles/agent/instructions/NOTIFY.md
 @~/.dotfiles/agent/instructions/COMMUNICATION.md
