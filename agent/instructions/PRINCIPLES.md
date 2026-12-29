@@ -23,17 +23,8 @@ is easier to read and navigate.
 - **SOLID, proportionately,** where the language and task allow. In existing
   code, follow its conventions and apply SOLID to what the change touches
   without twisting a working design; new code applies all five from the start.
-  - **Single responsibility:** one job, one reason to change. If its one-line
-    description needs "and", split it.
-  - **Open/closed:** extend by adding code, not by branching a working unit;
-    build the seam when the second real case exists.
-  - **Liskov substitution:** a substitute honours the whole contract — inputs,
-    outputs, errors, side effects. Needing exceptions means the abstraction is
-    wrong.
-  - **Interface segregation:** give each consumer the small interface it uses,
-    not one wide shared one.
-  - **Dependency inversion:** depend on abstractions, not concretions; the
-    higher-level code owns the interface and lower-level code implements it.
+  YAGNI sets the threshold for abstractions: build the seam or interface when
+  the second real case exists, not before.
 - **Readability first:** code a reader gets in one pass beats fewer lines.
   - Names say what, not how: verbs for functions (`load_config`), questions for
     booleans (`is_ready`), units in values (`timeout_ms`). Spell words out

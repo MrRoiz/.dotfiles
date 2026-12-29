@@ -4,13 +4,12 @@ Use a known design pattern when the problem already has its shape, and declare
 it so the next agent extends the design instead of working around it.
 
 - **Pick by the problem, not by habit,** and only for a problem the code has
-  today: the YAGNI and open/closed thresholds in `PRINCIPLES.md` decide when.
+  today: the YAGNI threshold in `PRINCIPLES.md` decides when.
   Use the catalog's names
   (<https://refactoring.guru/design-patterns/catalog>) so every agent means
   the same thing. If no pattern fits the problem, don't force one; SOLID
   (`PRINCIPLES.md`) and the object rules in `MODULARITY.md` still shape the
   code.
-  Flyweight only once memory is measured as the problem.
   Outside the catalog, Repository sits between domain logic and storage.
 - **Prefer the language's idiom** for the pattern: a function value over a
   one-method Strategy or Command class, a dict of handlers over a Factory
